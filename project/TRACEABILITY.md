@@ -1,0 +1,22 @@
+# Requirement traceability
+
+The master brief is retained verbatim in docs/product/MASTER_BUILD_BRIEF.md. REQUIREMENTS.md catalogs its numbered and bulleted requirements. No requirement is marked fully verified merely because a function exists.
+
+| Brief area | Implementation | Evidence | Remaining gate |
+|---|---|---|---|
+| Safe discovery / charter | Local repository, disk inventory, charter and risk records | Session log | Reverify disk before any future write |
+| Persistent memory | project records and Git checkpoint | Repository | Maintain on every session |
+| Architecture | Browser-first local development service; experimental native wrapper | DECISIONS, native build | VM feasibility, native lifecycle, all platform adapters |
+| Encrypted vault | packages/vault/vault.mjs | vault tests, live backup restore | Wrapped keys, recovery, review, migrations |
+| Identity | One saved profile plus memory-only temporary session | Three temporary-session tests | Multiple isolated profiles and credentials |
+| Local AI | packages/model-router/router.mjs | Pinned model/blob hashes, live smoke, browser and native chat | Broad evaluations, other runtime/providers |
+| Knowledge | Text/Markdown imports and bounded lexical retrieval | HTTP test, actual browser sample import/cited answer | PDF/Office, malware checks, encrypted vector index |
+| UI | apps/command-center/public | Browser typing, draft persistence, chat, document flows | Full accessibility audit, all workspaces |
+| Permissions | Explicit file selection; no shell execution or cloud adapter | Host/Origin/auth negative tests | Full broker, OS enforcement, clipboard/device policy |
+| Modes / privacy | Local AI label; no enforced Offline claim | Source review | Firewall, VPN/Tor, leak tests, real isolation |
+| Backups | Verified local encrypted backup; restore only to empty destination | Vault test, live smoke and browser backup/restore | Native chooser reliability, disaster recovery exercises |
+| Browser | Not implemented as a separate profile-isolated browser | Feature checklist | Entire module |
+| Productivity / creative / automation / lab | Not implemented | Feature checklist | Entire modules and their acceptance tests |
+| Release / SSD / cross-platform | No production release or SSD deployment | Compatibility matrix | Signing, SBOM, clean host, disconnect, rollback |
+
+Browser hosting the command center does not satisfy the separate Browser workspace requirement. Guest memory sessions do not satisfy the full Disposable mode security/cleanup mandate. A single encrypted file does not satisfy the final credential-vault mandate.

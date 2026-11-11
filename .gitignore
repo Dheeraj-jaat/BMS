@@ -1,0 +1,10 @@
+.DS_Store
+runtime/
+releases/
+node_modules/
+*.log
+.env*
+*.tmp
+
+__pycache__/
+*.pyc

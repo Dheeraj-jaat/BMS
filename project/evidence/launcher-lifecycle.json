@@ -1,0 +1,6 @@
+{
+  "start_reuse": true,
+  "safe_shutdown": true,
+  "fresh_session_on_restart": true,
+  "vault_unchanged": true
+}

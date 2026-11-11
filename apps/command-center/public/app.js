@@ -1,0 +1,88 @@
+const $ = id => document.getElementById(id);
+let token = location.hash.slice(1), state = null, view = 'home', sending = false, stateFingerprint='', refreshInFlight=false, activityAt=0;
+if(token)sessionStorage.setItem('ai-core-session',token);else token=sessionStorage.getItem('ai-core-session')||'';
+history.replaceState(null,'',location.pathname);
+async function api(route, payload) {
+  const response = await fetch('/api/'+route,{method:payload===undefined?'GET':'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:payload===undefined?undefined:JSON.stringify(payload)});
+  const data = await response.json();
+  if(!response.ok) throw new Error(data.error || 'Request failed.');
+  return data;
+}
+function notice(message) { $('notice').textContent=message; $('notice').hidden=!message; }
+function element(tag,text,className) { const e=document.createElement(tag); if(text!==undefined)e.textContent=text; if(className)e.className=className; return e; }
+function showView(name) {
+  view=name;
+  if(name==='features')guard(async()=>{const list=await api('features');$('feature-list').replaceChildren();for(const f of list){const row=element('article',undefined,'feature-row');row.append(element('h2',f.name),element('span',f.status,'feature-status'),element('p',f.detail));if(f.view){const button=element('button','Open →','text-button');button.onclick=()=>showView(f.view);row.append(button);}$('feature-list').append(row);}});
+  document.querySelectorAll('.view').forEach(e=>e.hidden=e.id!==name);
+  document.querySelectorAll('.nav-item').forEach(e=>e.classList.toggle('active',e.dataset.view===name));
+  $('breadcrumb').textContent='Workspace / '+({home:'Overview',chat:'Ask AI',files:'Knowledge',models:'Models & runtime',security:'Privacy & recovery',features:'Feature checklist'}[name]);
+}
+function requireUnlock() { if(!state?.unlocked){openUnlock();return false;} return true; }
+function openUnlock() {
+  const exists=state?.exists;
+  $('unlock-title').textContent=exists?'Welcome back.':'Create your personal space';
+  $('unlock-description').textContent=exists?'Unlock your saved notes and conversations.':'Choose a strong passphrase for your encrypted profile.';
+  $('unlock-submit').textContent=exists?'Unlock workspace →':'Create encrypted profile →';
+  $('name-label').hidden=!!exists; $('confirm-label').hidden=!!exists; $('password-confirm').required=!exists;
+  $('restore-label').hidden=!!exists; $('unlock-error').textContent='';
+  if(!$('unlock-dialog').open)$('unlock-dialog').showModal();
+}
+function render() {
+  $('profile-name').textContent=state.profile || 'Personal workspace';
+  $('profile-status').textContent=state.guest?'Temporary · not saved':state.unlocked?'Unlocked · encrypted storage':'Locked · encrypted storage';
+  $('runtime-pill').textContent=state.model.available?'● Local model ready':state.model.connected?'Model not installed':'Runtime not running';
+  $('host-pill').textContent=state.host.arch+' / '+state.host.memoryGB+' GB';
+  $('hardware').textContent=state.host.platform+' · '+state.host.arch+' · '+state.host.memoryGB+' GB RAM';
+  $('model-detail').textContent=state.model.available?'Ready for local conversations':state.model.connected?'Runtime connected; the verified qwen3:4b model is unavailable.':'Start the AI runtime using the project launcher.';
+  $('pulse-title').textContent=state.unlocked?'Your workspace is open':'Your workspace is locked';
+  $('pulse-text').textContent=state.unlocked?`${state.documents.length} documents · ${state.messages.filter(m=>m.role==='assistant').length} answers · ${state.guest?'temporary, not saved':'encrypted on disk'}`:'Unlock, create a profile, or try a temporary session.';
+  $('messages').replaceChildren();
+  if(!state.messages?.length)$('messages').append(element('p','A fresh page. Ask a question or bring in a note.','empty'));
+  for(const m of state.messages||[]) {
+    const box=element('article',undefined,'message '+m.role);box.append(element('span',m.role==='user'?'YOU':'AI_CORE · QWEN3','speaker'),element('div',m.content));
+    if(m.sources?.length){const sources=element('details',undefined,'sources');sources.append(element('summary','Retrieved source excerpts · verify model citations'));for(const s of m.sources){sources.append(element('strong',`[${s.citation}] ${s.name} · characters ${s.offset+1}–${s.offset+s.text.length}`),element('blockquote',s.text));}box.append(sources);}
+    $('messages').append(box);
+  }
+  $('documents').replaceChildren();
+  for(const doc of state.documents||[]){const row=element('div',undefined,'document');const label=element('div',doc.name);label.append(element('small',doc.characters.toLocaleString()+(state.guest?' characters · temporary':' characters · encrypted')));const remove=element('button','Remove','text-button');remove.addEventListener('click',()=>guard(async()=>{if(!confirm('Remove this document and clear the conversation containing its references? Existing backup copies are not changed.'))return;await api('document/delete',{id:doc.id});await refresh();}));row.append(label,remove);$('documents').append(row);}
+  $('audit').replaceChildren();
+  for(const event of (state.audit||[]).slice().reverse().slice(0,12)){const row=element('div',undefined,'audit-row');row.append(element('span',event.event),element('time',new Date(event.at).toLocaleString()));$('audit').append(row);}
+}
+async function refresh(){
+  if(refreshInFlight)return;
+  refreshInFlight=true;
+  try {
+    const wasUnlocked=state?.unlocked;const next=await api('state');
+    const fingerprint=JSON.stringify(next);state=next;
+    if(fingerprint!==stateFingerprint){stateFingerprint=fingerprint;render();}
+    if(wasUnlocked&&!state.unlocked){$('message-input').value='';$('quick-input').value='';notice('Your workspace locked. Unlock it to continue.');}
+  } finally {refreshInFlight=false;}
+}
+async function guard(fn){try{await fn();}catch(e){notice(e.message);}}
+async function send(message){
+  if(!message.trim()||sending||!requireUnlock())return;
+  sending=true;showView('chat');notice('');$('send').disabled=true;$('cancel').hidden=false;$('chat-hint').textContent='Preparing the local model…'; const startedAt=Date.now(); const progress=setInterval(()=>{$('chat-hint').textContent=`Working locally · ${Math.floor((Date.now()-startedAt)/1000)}s · Stop is available`;},1000);
+  const pending=element('article',undefined,'message');pending.append(element('span','YOU · SENDING','speaker'),element('div',message));$('messages').append(pending);pending.scrollIntoView({block:'nearest'});
+  try{await api('chat',{message});$('message-input').value='';$('quick-input').value='';await refresh();$('messages').scrollTop=$('messages').scrollHeight;}
+  catch(e){pending.remove();notice(e.message);await refresh();}
+  finally{clearInterval(progress);sending=false;$('send').disabled=false;$('cancel').hidden=true;$('chat-hint').textContent='Document excerpts are retrieved locally.';}
+}
+document.querySelectorAll('[data-view]').forEach(button=>button.addEventListener('click',()=>showView(button.dataset.view)));
+document.querySelectorAll('[data-prompt]').forEach(button=>button.addEventListener('click',()=>{showView('chat');$('message-input').value=button.dataset.prompt;$('message-input').focus();}));
+$('profile-button').onclick=()=>{if(state?.guest&&state?.exists){notice('Lock this temporary session before unlocking your saved profile. Locking discards temporary chats and imports.');return;}state?.unlocked&&!state?.guest?showView('security'):openUnlock();};
+$('explore').onclick=()=>$('unlock-dialog').close();
+$('try-guest').onclick=()=>guard(async()=>{await api('guest',{});$('password').value='';$('password-confirm').value='';$('unlock-dialog').close();await refresh();notice('Temporary session: chats and imported notes are not saved. Locking, idle timeout, or stopping the service discards them.');showView('chat');$('message-input').focus();});
+$('unlock-form').onsubmit=async e=>{e.preventDefault();$('unlock-error').textContent='';const password=$('password').value;if(!state.exists&&password!==$('password-confirm').value){$('unlock-error').textContent='The passphrases do not match.';return;}$('unlock-submit').disabled=true;try{await api(state.exists?'unlock':'create',{password,profile:$('profile-input').value});$('password').value='';$('password-confirm').value='';$('unlock-dialog').close();notice('');await refresh();}catch(e){$('unlock-error').textContent=e.message;}finally{$('unlock-submit').disabled=false;}};
+async function lock(){await api('lock',{});$('password').value='';$('password-confirm').value='';await refresh();openUnlock();}
+$('lock').onclick=()=>guard(lock);
+document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='l'){e.preventDefault();guard(lock);}});
+$('quick-form').onsubmit=e=>{e.preventDefault();guard(()=>send($('quick-input').value));};
+$('chat-form').onsubmit=e=>{e.preventDefault();guard(()=>send($('message-input').value));};
+$('cancel').onclick=()=>guard(async()=>{await api('cancel',{});notice('Stop requested.');});
+$('clear-history').onclick=()=>guard(async()=>{if(!requireUnlock()||!confirm('Clear this conversation? Existing backups are not changed.'))return;await api('history/clear',{});await refresh();});
+$('import-file').onchange=e=>guard(async()=>{const file=e.target.files[0];e.target.value='';if(!file||!requireUnlock())return;if(file.size>800000)throw new Error('File is too large. Choose a smaller text document.');const bytes=await file.arrayBuffer();const text=new TextDecoder('utf-8',{fatal:true}).decode(bytes);await api('document',{name:file.name,text});notice(state.guest?'Document imported into this temporary session.':'Document imported and encrypted.');await refresh();});
+$('backup').onclick=()=>guard(async()=>{if(!requireUnlock())return;const backup=await api('backup/create',{});notice(`Encrypted backup saved and verified by the server: ${backup.path}. Copy it to separate storage to protect against drive loss.`);});
+$('restore-file').onchange=e=>guard(async()=>{const file=e.target.files[0];e.target.value='';if(!file)return;const password=$('password').value;if(password.length<12)throw new Error('Enter the backup passphrase first, then choose the backup.');if(file.size>12*1024*1024)throw new Error('Backup exceeds the prototype limit.');await api('restore',{backup:await file.text(),password});$('password').value='';await refresh();openUnlock();$('unlock-description').textContent='Backup restored. Unlock it using its original passphrase.';});
+document.addEventListener('input',()=>{if(state?.unlocked&&Date.now()-activityAt>30000){activityAt=Date.now();guard(()=>api('activity',{}));}});
+setInterval(()=>{if(!sending&&!document.hidden)guard(refresh);},15000);
+guard(async()=>{await refresh();if(!state.unlocked)openUnlock();});

@@ -1,0 +1,25 @@
+{
+  "verifiedAt": "2026-11-11T10:05:28.165854+00:00",
+  "automatedTests": {
+    "passed": 18,
+    "failed": 0
+  },
+  "checks": {
+    "javascriptSyntax": "passed",
+    "pythonCompile": "passed",
+    "experimentalNativeBuild": "passed",
+    "browserBackupCreation": "passed",
+    "backupCiphertextEquality": "passed",
+    "browserRestoreAndUnlock": "passed",
+    "restoredDocumentCount": 1,
+    "restartedServiceAnswer": "4",
+    "browserConsoleErrorsObserved": 0,
+    "featureChecklist": "passed"
+  },
+  "limits": [
+    "Native cold start and file dialogs remain inconsistent",
+    "Full product scope is incomplete",
+    "No SSD deployment",
+    "No independent security review"
+  ]
+}

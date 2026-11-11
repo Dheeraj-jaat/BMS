@@ -1,0 +1,26 @@
+{
+  "date": "2026-11-11T09:02:32.228Z",
+  "model": "qwen3:4b",
+  "digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+  "results": [
+    {
+      "check": "basic arithmetic",
+      "passed": true,
+      "elapsedMs": 8357
+    },
+    {
+      "check": "retrieval with source citation",
+      "passed": true,
+      "elapsedMs": 4373
+    },
+    {
+      "check": "encrypted backup restored to independent directory",
+      "passed": true
+    },
+    {
+      "check": "lock and reopen preserves conversation",
+      "passed": true
+    }
+  ],
+  "limitations": "Small synthetic smoke set, not a general model quality or safety evaluation."
+}

@@ -1,0 +1,19 @@
+export const FEATURES = [
+  {name:'Ask AI',status:'Working core',detail:'Local Qwen3 4B chat, cancellation, and source excerpts. Answers still need checking.',view:'chat'},
+  {name:'Files & knowledge',status:'Partial',detail:'Selected text and Markdown imports, retrieval, and removal. PDF, Office formats, full file management, and malware scanning are missing.',view:'files'},
+  {name:'Models',status:'Partial',detail:'One installed, pinned local model. Model browsing, installation UI, hardware recommendations, and provider routing are missing.',view:'models'},
+  {name:'Privacy & recovery',status:'Partial',detail:'Encrypted profile, temporary sessions, lock, and encrypted backup/restore. Recovery keys, independent security review, and enforced network modes are missing.',view:'security'},
+  {name:'Browser',status:'Not built',detail:'A separate browser with isolated profile storage is not implemented. The current browser hosts the command center.'},
+  {name:'Email',status:'Not built',detail:'OAuth providers, separate account tokens, message handling, and send approvals are not implemented.'},
+  {name:'Coding Studio',status:'Not built',detail:'Editor, scoped terminal, Git, debugging, execution isolation, and AI-assisted code workflows are not implemented.'},
+  {name:'Research Studio',status:'Not built',detail:'Web collection, PDF analysis, citation management, and research exports are not implemented. Text retrieval is available in Knowledge.'},
+  {name:'Documents',status:'Not built',detail:'Document, spreadsheet, presentation creation and format conversion are not implemented.'},
+  {name:'Image Studio',status:'Not built',detail:'Generation, editing, model/asset licenses, and provenance are not implemented.'},
+  {name:'Video Studio',status:'Not built',detail:'Generation, editing, rendering, and hardware-aware workloads are not implemented.'},
+  {name:'Audio & Voice',status:'Not built',detail:'Transcription, audio cleanup, speech, and music workflows are not implemented.'},
+  {name:'Automation Center',status:'Not built',detail:'Workflow editing, schedules, permissions, approvals, retries, and rollback are not implemented.'},
+  {name:'Security Lab',status:'Not built',detail:'Authorized scope handling, isolated lab targets, and defensive tools are not implemented.'},
+  {name:'Terminal',status:'Not built',detail:'No command execution is exposed by this workspace.'},
+  {name:'Settings & profiles',status:'Partial',detail:'One saved profile and a temporary session. Multiple isolated identities and policy settings are not implemented.'},
+  {name:'Portable releases',status:'Not built',detail:'Signed, installation-free Windows/macOS/Linux packages, SSD deployment, updates, and full disconnect recovery are not verified.'}
+];

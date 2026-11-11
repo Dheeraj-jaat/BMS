@@ -1,0 +1,140 @@
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
+import { fileURLToPath } from 'node:url';
+import { randomBytes, timingSafeEqual, randomUUID } from 'node:crypto';
+import { Vault, atomicWrite } from '../../packages/vault/vault.mjs';
+import { MODEL, retrieve, modelStatus, chatLocal } from '../../packages/model-router/router.mjs';
+import { ensureRuntime } from '../../packages/model-router/runtime-service.mjs';
+import { FEATURES } from '../../packages/shared-ui/features.mjs';
+
+const PUBLIC = fileURLToPath(new URL('./public/', import.meta.url));
+const MAX_BODY = 12 * 1024 * 1024;
+async function body(req) {
+  const chunks = []; let size = 0;
+  for await (const chunk of req) { size += chunk.length; if (size > MAX_BODY) throw new Error('Request too large.'); chunks.push(chunk); }
+  try { return JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch { throw new Error('Invalid JSON request.'); }
+}
+function equal(a,b) { return typeof a === 'string' && Buffer.byteLength(a) === Buffer.byteLength(b) && timingSafeEqual(Buffer.from(a),Buffer.from(b)); }
+export function createApp({ dataRoot, infer = chatLocal, status = modelStatus, idleMs = 10 * 60 * 1000 } = {}) {
+  const vault = new Vault(dataRoot), token = randomBytes(32).toString('hex');
+  let lastActivity = Date.now(), active = null, generation = 0, mutation = false, failureCount = 0, retryAt = 0;
+  const lock = () => { generation++; active?.abort(); active = null; vault.lock(); };
+  const audit = (state,event) => { state.audit = [...state.audit, { at: new Date().toISOString(), event }].slice(-100); };
+  const timer = setInterval(() => { if (vault.unlocked && (Date.now() - lastActivity > idleMs || (!vault.ephemeral && !vault.exists))) lock(); }, Math.min(idleMs,1000)); timer.unref();
+  const server = http.createServer(async (req,res) => {
+    const send = (code,data) => { if (!res.headersSent) { res.writeHead(code, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(data)); } };
+    res.setHeader('Cache-Control','no-store'); res.setHeader('X-Content-Type-Options','nosniff'); res.setHeader('Referrer-Policy','no-referrer');
+    res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
+    const expectedHost = `127.0.0.1:${server.address().port}`;
+    if (req.headers.host !== expectedHost) return send(403,{ error: 'Host rejected.' });
+    if (req.headers.origin && req.headers.origin !== `http://${expectedHost}`) return send(403,{ error: 'Origin rejected.' });
+    const url = new URL(req.url, `http://${expectedHost}`);
+    if (!url.pathname.startsWith('/api/')) {
+      const files = { '/':'index.html', '/app.js':'app.js', '/style.css':'style.css' };
+      if (req.method !== 'GET' || !files[url.pathname]) return send(404,{ error: 'Not found.' });
+      const name = files[url.pathname];
+      res.setHeader('Content-Type',name.endsWith('.js') ? 'text/javascript' : name.endsWith('.css') ? 'text/css' : 'text/html');
+      return res.end(fs.readFileSync(path.join(PUBLIC,name)));
+    }
+    if (!equal(req.headers.authorization,`Bearer ${token}`)) return send(401,{ error: 'Open AI_CORE using its launcher.' });
+    if (!['GET','POST'].includes(req.method)) return send(405,{error:'Method not allowed.'});
+    let held = false;
+    try {
+      if (req.method === 'GET' && url.pathname === '/api/state') {
+        const model = await status();
+        return send(200,{ exists:vault.exists, unlocked:vault.unlocked, guest:vault.ephemeral, profile:vault.state?.profile, documents:vault.state?.documents.map(({id,name,text}) => ({id,name,characters:text.length})), messages:vault.state?.messages, audit:vault.state?.audit, busy:!!active, model, host:{ platform:os.platform(), arch:os.arch(), memoryGB:Math.round(os.totalmem()/1024**3) }, mode:'Local AI · network unrestricted', version:'0.1.1-dev' });
+      }
+      if (req.method === 'GET' && url.pathname === '/api/features') return send(200,FEATURES);
+      if (req.method === 'GET' && url.pathname === '/api/backup') {
+        if (!vault.unlocked) return send(423,{error:'Unlock your profile first.'});
+        if (vault.ephemeral) return send(409,{error:'Temporary sessions have no saved vault. Create an encrypted profile before exporting a backup.'});
+        res.setHeader('Content-Disposition','attachment; filename="AI_CORE-backup.aicore"'); res.setHeader('Content-Type','application/octet-stream');
+        return res.end(fs.readFileSync(vault.file));
+      }
+      if (req.method !== 'POST') return send(404,{error:'Not found.'});
+      if (url.pathname === '/api/shutdown') { lock();send(200,{ok:true});server.emit('shutdown');return; }
+      if (url.pathname === '/api/lock') { lock(); return send(200,{ok:true}); }
+      if (url.pathname === '/api/cancel') { generation++; active?.abort(); active=null; return send(200,{ok:true}); }
+      if (url.pathname === '/api/activity') { if(vault.unlocked)lastActivity=Date.now(); return send(200,{ok:true}); }
+      if (mutation) return send(409,{error:'Another change is in progress. Try again.'});
+      mutation=true; held=true;
+      if (!req.headers['content-type']?.startsWith('application/json')) return send(415,{error:'JSON content required.'});
+      const requestGeneration = generation;
+      const b = await body(req);
+      if (requestGeneration !== generation) return send(409,{error:'Workspace changed while the request was arriving. Please retry.'});
+      lastActivity = Date.now();
+      if(url.pathname==='/api/guest') { vault.startGuest();return send(200,{ok:true}); }
+      if (['/api/create','/api/unlock','/api/restore'].includes(url.pathname)) {
+        if (Date.now() < retryAt) return send(429,{error:'Too many unlock attempts. Wait a moment before retrying.'});
+        try {
+          if (url.pathname === '/api/create') vault.create(b.password,b.profile);
+          else if (url.pathname === '/api/restore') vault.restore(b.backup,b.password);
+          else vault.unlock(b.password);
+          failureCount=0; retryAt=0;
+        } catch (e) { failureCount++; retryAt=Date.now()+Math.min(30000, Math.max(0,failureCount-2)*1000); throw e; }
+        return send(200,{ok:true});
+      }
+      if (!vault.unlocked) return send(423,{error:'Unlock your profile first.'});
+      if(url.pathname==='/api/backup/create') {
+        if(vault.ephemeral)return send(409,{error:'Save this temporary session as an encrypted profile before making a backup.'});
+        const raw=fs.readFileSync(vault.file);
+        const destination=path.join(vault.root,'backups',`AI_CORE-${new Date().toISOString().replace(/[:.]/g,'-')}-${randomBytes(4).toString('hex')}.aicore`);
+        atomicWrite(destination,raw);
+        if(!fs.readFileSync(destination).equals(raw))throw new Error('Backup verification failed. Keep the original profile and retry on healthy storage.');
+        return send(200,{ok:true,path:destination,bytes:raw.length});
+      }
+      if (active) return send(409,{error:'Stop the current answer before changing your workspace.'});
+      const next = structuredClone(vault.state);
+      if (url.pathname === '/api/document') {
+        if (typeof b.name !== 'string' || !/\.(txt|md)$/i.test(b.name) || b.name.length>200 || typeof b.text !== 'string' || !b.text.trim() || b.text.length>200000 || b.text.includes('\0')) throw new Error('Choose a non-empty UTF-8 .txt or .md file, up to 200,000 characters.');
+        if (next.documents.length>=30) throw new Error('This prototype supports up to 30 documents.');
+        next.documents.push({id:randomUUID(), name:b.name, text:b.text}); audit(next,'Document imported'); vault.commit(next);
+      } else if (url.pathname === '/api/document/delete') {
+        if (!next.documents.some(d=>d.id===b.id)) throw new Error('Document not found.');
+        next.documents=next.documents.filter(d=>d.id!==b.id);
+        // Remove derived conversation excerpts as well as the original document.
+        next.messages=[]; audit(next,'Document and conversation references removed'); vault.commit(next);
+      } else if (url.pathname === '/api/history/clear') {
+        next.messages=[]; audit(next,'Conversation cleared'); vault.commit(next);
+      } else if (url.pathname === '/api/chat') {
+        if (typeof b.message !== 'string' || !b.message.trim() || b.message.length>8000) throw new Error('Enter a message of 1–8,000 characters.');
+        const sources = retrieve(b.message,next.documents);
+        const messages = [...next.messages,{role:'user',content:b.message}];
+        const controller = new AbortController(); active=controller; const epoch=generation;
+        const timeout=setTimeout(()=>controller.abort(),120000);
+        mutation=false; held=false;
+        try {
+          const answer=await infer(messages,sources,controller.signal);
+          if (epoch !== generation || !vault.unlocked || controller.signal.aborted) return send(409,{error:'Answer cancelled or profile locked. Nothing was saved.'});
+          next.messages=[...messages,{role:'assistant',content:answer,sources}].slice(-200);
+          audit(next,'Local answer saved'); vault.commit(next);
+        } finally { clearTimeout(timeout); if (active===controller) active=null; }
+      } else return send(404,{error:'Not found.'});
+      send(200,{ok:true});
+    } catch (error) {
+      const known = error.name === 'AbortError' || error.name === 'TimeoutError' ? 'The answer stopped or timed out. Nothing was saved. Try again with a shorter question.' : error.code ? 'Storage operation failed. Check that the data drive is connected and has free space.' : error.message;
+      send(400,{error:known});
+    } finally { if (held) mutation=false; }
+  });
+  server.on('close',()=>{clearInterval(timer);lock();});
+  server.requestTimeout=150000; server.headersTimeout=10000;
+  return {server,token,vault,lock};
+}
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const root = path.resolve(process.env.AI_CORE_DATA || new URL('../../runtime/user/',import.meta.url).pathname);
+  const runtimePromise=process.env.AI_CORE_RUNTIME ? ensureRuntime(path.resolve(process.env.AI_CORE_RUNTIME)) : Promise.resolve({stop(){}});
+  const app=createApp({dataRoot:root});
+  app.server.listen(0,'127.0.0.1',()=>{
+    const url=`http://127.0.0.1:${app.server.address().port}/#${app.token}`;
+    if(process.env.AI_CORE_LAUNCHER==='1') process.stdout.write(JSON.stringify({url})+'\n');
+    else {
+      fs.mkdirSync(root,{recursive:true,mode:0o700});
+      fs.writeFileSync(path.join(root,'session.json'),JSON.stringify({url}),{mode:0o600});
+      console.log('AI_CORE started. Open runtime/user/session.json locally for the private session URL.');
+    }
+  });
+  app.server.on('shutdown',()=>{runtimePromise.then(r=>r.stop());app.server.close();setTimeout(()=>process.exit(0),1000).unref();});
+  for(const signal of ['SIGINT','SIGTERM']) process.on(signal,()=>{app.lock();runtimePromise.then(r=>r.stop());app.server.close();setTimeout(()=>process.exit(0),1000).unref();});
+}

@@ -1,0 +1,27 @@
+# Test matrix
+
+| Test | Current evidence | Status |
+|---|---|---|
+| Syntax | npm run check | Passing |
+| Vault encrypt/save/lock/reopen | tests/vault.test.mjs | Passing |
+| Wrong password / tamper / invalid format | tests/vault.test.mjs | Passing |
+| Empty-destination backup restore | Vault test + live smoke + browser file chooser/unlock | Passing |
+| Backup creation and ciphertext equality | HTTP test + browser UI + disk comparison | Passing |
+| Missing storage / symlink write refusal | tests/vault.test.mjs | Passing simulated cases |
+| API auth / foreign origin / forged host | tests/server.test.mjs | Passing |
+| Import / cite / remove derived history | HTTP test + actual browser | Passing |
+| Lock and cancel during generation | tests/server.test.mjs | Passing |
+| Failed inference leaves no saved answer | tests/server.test.mjs | Passing |
+| Idle lock | tests/server.test.mjs | Passing |
+| Guest session, save-to-vault, existing-vault protection | tests/server.test.mjs | Passing |
+| Actual local-model answer and citation | scripts/live-smoke.mjs | Passing on M4 |
+| Browser typing and retention across polling | CUA browser interaction | Passing |
+| Browser document import and source answer | CUA file chooser + local model | Passing |
+| Native compile / development signature | npm run build:mac | Passing build |
+| Native typing and answer | CUA interaction | Passed warm run |
+| Native cold-start / file chooser | CUA interaction | Inconsistent; release blocker |
+| Real SSD unplug / low space / readonly filesystem | Not exercised | Pending |
+| Network isolation / DNS-WebRTC leaks | Not implemented | Pending |
+| Accessibility, clean-host, endurance, Windows/Linux | Not exercised | Pending |
+
+Run npm test for the complete current automated count. These results concern the development slice, not the complete requirements catalog. Never summarize all tests as passing while omitting the known native blocker.
