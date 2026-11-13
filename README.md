@@ -7,7 +7,7 @@ A local command center with encrypted profiles, local Qwen chat, and text-docume
 1. Open **Start AI_CORE.command**. It starts or reuses the local service and opens the workspace in your browser. The model runtime starts automatically.
 2. Choose **Try a temporary session** to use chat immediately without setting a passphrase. Temporary chats and imports are kept in memory until lock, timeout, or service shutdown.
 3. For saved work, create an encrypted profile using a unique passphrase of at least 12 characters. Keep it safe: this development version has no password-reset or recovery-key flow.
-4. Import a .txt or .md file in **Knowledge**, then ask a question in **Ask AI**. examples/cedar.md is a harmless sample.
+4. In **Knowledge**, import a .txt or .md file or choose **New note**. Open any note to read or edit it; **Search notes** searches names and contents. Save before locking. Then ask questions in **Ask AI**. examples/cedar.md is a harmless sample.
 5. Use **Privacy & recovery** to create an encrypted backup from a saved profile. The app shows its exact local path; copy it to another drive for recovery from drive loss.
 6. Open **Stop AI_CORE.command** when finished. Saved encrypted data stays on disk.
 
@@ -21,7 +21,8 @@ Profiles are stored in runtime/user/profile.aicore. The per-launch session secre
 
 - One encrypted profile: AES-256-GCM, scrypt-derived key, atomic file replacement.
 - Local Qwen inference through a replaceable Ollama adapter; no cloud route.
-- Text/Markdown import, lexical retrieval and source excerpts alongside model answers.
+- Create, read, edit, and search text/Markdown notes; import files and retrieve source excerpts alongside model answers.
+- Stale edits are rejected; editing a saved note clears the current conversation to remove outdated source excerpts.
 - Lock, ten-minute idle lock, cancellation, conversation clearing, document deletion.
 - Encrypted local backup creation and restore into an empty data directory.
 - Loopback-only API, per-launch bearer token, Host and Origin validation, CSP, plain-text rendering.

@@ -17,6 +17,10 @@
 | Actual local-model answer and citation | scripts/live-smoke.mjs | Passing on M4 |
 | Browser typing and retention across polling | CUA browser interaction | Passing |
 | Browser document import and source answer | CUA file chooser + local model | Passing |
+| Note create/read/search/edit and reopen | HTTP tests + browser UI | Passing |
+| Stale edits / failed writes / locked note reads | HTTP failure tests | Passing |
+| Guest profile save during inference | HTTP concurrency test | Passing |
+| Editor draft retention and text-only rendering | Browser UI | Passing |
 | Native compile / development signature | npm run build:mac | Passing build |
 | Native typing and answer | CUA interaction | Passed warm run |
 | Native cold-start / file chooser | CUA interaction | Inconsistent; release blocker |

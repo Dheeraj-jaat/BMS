@@ -8,7 +8,8 @@ async function api(route, payload) {
   if(!response.ok) throw new Error(data.error || 'Request failed.');
   return data;
 }
-function notice(message) { $('notice').textContent=message; $('notice').hidden=!message; }
+let editingNote=null, editorDirty=false, editorSaving=false, noteRequest=0, searchRequest=0, searchResults=null;
+function notice(message) { if($('unlock-dialog').open)$('unlock-error').textContent=message; $('notice').textContent=message; $('notice').hidden=!message; }
 function element(tag,text,className) { const e=document.createElement(tag); if(text!==undefined)e.textContent=text; if(className)e.className=className; return e; }
 function showView(name) {
   view=name;
@@ -43,8 +44,7 @@ function render() {
     if(m.sources?.length){const sources=element('details',undefined,'sources');sources.append(element('summary','Retrieved source excerpts · verify model citations'));for(const s of m.sources){sources.append(element('strong',`[${s.citation}] ${s.name} · characters ${s.offset+1}–${s.offset+s.text.length}`),element('blockquote',s.text));}box.append(sources);}
     $('messages').append(box);
   }
-  $('documents').replaceChildren();
-  for(const doc of state.documents||[]){const row=element('div',undefined,'document');const label=element('div',doc.name);label.append(element('small',doc.characters.toLocaleString()+(state.guest?' characters · temporary':' characters · encrypted')));const remove=element('button','Remove','text-button');remove.addEventListener('click',()=>guard(async()=>{if(!confirm('Remove this document and clear the conversation containing its references? Existing backup copies are not changed.'))return;await api('document/delete',{id:doc.id});await refresh();}));row.append(label,remove);$('documents').append(row);}
+  renderDocuments();
   $('audit').replaceChildren();
   for(const event of (state.audit||[]).slice().reverse().slice(0,12)){const row=element('div',undefined,'audit-row');row.append(element('span',event.event),element('time',new Date(event.at).toLocaleString()));$('audit').append(row);}
 }
@@ -55,7 +55,7 @@ async function refresh(){
     const wasUnlocked=state?.unlocked;const next=await api('state');
     const fingerprint=JSON.stringify(next);state=next;
     if(fingerprint!==stateFingerprint){stateFingerprint=fingerprint;render();}
-    if(wasUnlocked&&!state.unlocked){$('message-input').value='';$('quick-input').value='';notice('Your workspace locked. Unlock it to continue.');}
+    if(wasUnlocked&&!state.unlocked){resetKnowledge();$('message-input').value='';$('quick-input').value='';notice('Your workspace locked. Unlock it to continue.');}
   } finally {refreshInFlight=false;}
 }
 async function guard(fn){try{await fn();}catch(e){notice(e.message);}}
@@ -63,7 +63,7 @@ async function send(message){
   if(!message.trim()||sending||!requireUnlock())return;
   sending=true;showView('chat');notice('');$('send').disabled=true;$('cancel').hidden=false;$('chat-hint').textContent='Preparing the local model…'; const startedAt=Date.now(); const progress=setInterval(()=>{$('chat-hint').textContent=`Working locally · ${Math.floor((Date.now()-startedAt)/1000)}s · Stop is available`;},1000);
   const pending=element('article',undefined,'message');pending.append(element('span','YOU · SENDING','speaker'),element('div',message));$('messages').append(pending);pending.scrollIntoView({block:'nearest'});
-  try{await api('chat',{message});$('message-input').value='';$('quick-input').value='';await refresh();$('messages').scrollTop=$('messages').scrollHeight;}
+  try{await api('chat',{message});if($('message-input').value===message)$('message-input').value='';if($('quick-input').value===message)$('quick-input').value='';await refresh();$('messages').scrollTop=$('messages').scrollHeight;}
   catch(e){pending.remove();notice(e.message);await refresh();}
   finally{clearInterval(progress);sending=false;$('send').disabled=false;$('cancel').hidden=true;$('chat-hint').textContent='Document excerpts are retrieved locally.';}
 }
@@ -73,16 +73,88 @@ $('profile-button').onclick=()=>{if(state?.guest&&state?.exists){notice('Lock th
 $('explore').onclick=()=>$('unlock-dialog').close();
 $('try-guest').onclick=()=>guard(async()=>{await api('guest',{});$('password').value='';$('password-confirm').value='';$('unlock-dialog').close();await refresh();notice('Temporary session: chats and imported notes are not saved. Locking, idle timeout, or stopping the service discards them.');showView('chat');$('message-input').focus();});
 $('unlock-form').onsubmit=async e=>{e.preventDefault();$('unlock-error').textContent='';const password=$('password').value;if(!state.exists&&password!==$('password-confirm').value){$('unlock-error').textContent='The passphrases do not match.';return;}$('unlock-submit').disabled=true;try{await api(state.exists?'unlock':'create',{password,profile:$('profile-input').value});$('password').value='';$('password-confirm').value='';$('unlock-dialog').close();notice('');await refresh();}catch(e){$('unlock-error').textContent=e.message;}finally{$('unlock-submit').disabled=false;}};
-async function lock(){await api('lock',{});$('password').value='';$('password-confirm').value='';await refresh();openUnlock();}
+async function lock(){resetKnowledge();await api('lock',{});$('password').value='';$('password-confirm').value='';await refresh();openUnlock();}
 $('lock').onclick=()=>guard(lock);
 document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='l'){e.preventDefault();guard(lock);}});
 $('quick-form').onsubmit=e=>{e.preventDefault();guard(()=>send($('quick-input').value));};
 $('chat-form').onsubmit=e=>{e.preventDefault();guard(()=>send($('message-input').value));};
 $('cancel').onclick=()=>guard(async()=>{await api('cancel',{});notice('Stop requested.');});
 $('clear-history').onclick=()=>guard(async()=>{if(!requireUnlock()||!confirm('Clear this conversation? Existing backups are not changed.'))return;await api('history/clear',{});await refresh();});
-$('import-file').onchange=e=>guard(async()=>{const file=e.target.files[0];e.target.value='';if(!file||!requireUnlock())return;if(file.size>800000)throw new Error('File is too large. Choose a smaller text document.');const bytes=await file.arrayBuffer();const text=new TextDecoder('utf-8',{fatal:true}).decode(bytes);await api('document',{name:file.name,text});notice(state.guest?'Document imported into this temporary session.':'Document imported and encrypted.');await refresh();});
+$('import-file').onchange=e=>guard(async()=>{const file=e.target.files[0];e.target.value='';if(!file||!requireUnlock())return;if(file.size>800000)throw new Error('File is too large. Choose a smaller text document.');const bytes=await file.arrayBuffer();const text=new TextDecoder('utf-8',{fatal:true}).decode(bytes);await api('document',{name:file.name,text});searchRequest++;searchResults=null;$('note-query').value='';$('search-summary').textContent='';notice(state.guest?'Document imported into this temporary session.':'Document imported and encrypted.');await refresh();});
 $('backup').onclick=()=>guard(async()=>{if(!requireUnlock())return;const backup=await api('backup/create',{});notice(`Encrypted backup saved and verified by the server: ${backup.path}. Copy it to separate storage to protect against drive loss.`);});
 $('restore-file').onchange=e=>guard(async()=>{const file=e.target.files[0];e.target.value='';if(!file)return;const password=$('password').value;if(password.length<12)throw new Error('Enter the backup passphrase first, then choose the backup.');if(file.size>12*1024*1024)throw new Error('Backup exceeds the prototype limit.');await api('restore',{backup:await file.text(),password});$('password').value='';await refresh();openUnlock();$('unlock-description').textContent='Backup restored. Unlock it using its original passphrase.';});
 document.addEventListener('input',()=>{if(state?.unlocked&&Date.now()-activityAt>30000){activityAt=Date.now();guard(()=>api('activity',{}));}});
 setInterval(()=>{if(!sending&&!document.hidden)guard(refresh);},15000);
 guard(async()=>{await refresh();if(!state.unlocked)openUnlock();});
+
+function resetKnowledge() {
+  noteRequest++;searchRequest++;editingNote=null;editorDirty=false;searchResults=null;
+  $('note-editor').hidden=true;$('note-name').value='';$('note-text').value='';
+  $('editor-error').textContent='';$('note-query').value='';$('search-summary').textContent='';
+}
+function canLeaveEditor() {
+  return !editorSaving && (!editorDirty || confirm('Discard your unsaved note edits?'));
+}
+function renderDocuments() {
+  const documents=state?.unlocked?(searchResults ?? state.documents ?? []):[];
+  $('documents').replaceChildren();
+  if(!documents.length)$('documents').append(element('p',state?.unlocked?(searchResults?'No matching notes. Try another search.':'No notes yet. Import a document or create your first note.'):'Unlock your workspace to read your notes.','empty'));
+  for(const doc of documents){
+    const row=element('div',undefined,'document'), copy=element('div',undefined,'document-copy');
+    const open=element('button',doc.name,'text-button document-name');open.onclick=()=>guard(()=>openNote(doc.id));
+    copy.append(open,element('small',doc.characters.toLocaleString()+(state.guest?' characters · temporary':' characters · encrypted')));
+    if(doc.excerpt!==undefined)copy.append(element('p',doc.excerpt,'document-excerpt'));
+    const actions=element('div',undefined,'document-actions'),remove=element('button','Remove','text-button');
+    remove.setAttribute('aria-label','Remove '+doc.name);
+    remove.onclick=()=>guard(async()=>{
+      if(editorSaving)return;
+      if(!confirm('Remove this document and clear the conversation containing its references? Existing backup copies are not changed.'))return;
+      await api('document/delete',{id:doc.id});
+      if(editingNote?.id===doc.id)resetKnowledge();
+      searchResults=null;await refresh();renderDocuments();
+    });
+    actions.append(remove);row.append(copy,actions);$('documents').append(row);
+  }
+}
+function populateEditor(doc) {
+  editingNote=doc;editorDirty=false;
+  $('note-name').value=doc.name;$('note-text').value=doc.text;
+  $('editor-title').textContent=doc.id?'Edit note':'New note';
+  $('editor-status').textContent=doc.id?(state.guest?'Saved in this temporary session.':'Saved in your encrypted profile.'):'Not saved yet.';
+  $('editor-error').textContent='';$('note-editor').hidden=false;
+}
+async function openNote(id) {
+  if(!requireUnlock()||!canLeaveEditor())return;
+  const request=++noteRequest;
+  const doc=await api('document/read',{id});
+  if(request!==noteRequest||!state?.unlocked)return;
+  populateEditor(doc);$('note-editor').scrollIntoView({block:'start'});$('note-text').focus();
+}
+$('new-note').onclick=()=>{
+  if(!requireUnlock()||!canLeaveEditor())return;
+  noteRequest++;populateEditor({name:'Untitled.md',text:''});
+  $('note-editor').scrollIntoView({block:'start'});$('note-name').focus();
+};
+$('close-note').onclick=()=>{if(canLeaveEditor()){noteRequest++;editingNote=null;editorDirty=false;$('note-editor').hidden=true;$('note-text').value='';$('note-name').value='';}};
+for(const id of ['note-name','note-text'])$(id).addEventListener('input',()=>{editorDirty=true;$('editor-status').textContent='Unsaved changes';});
+$('note-form').onsubmit=async event=>{
+  event.preventDefault();if(editorSaving||!requireUnlock())return;
+  if(editingNote?.id&&state.messages?.length&&!confirm('Save this edit and clear the current AI conversation? Old source excerpts will be removed.'))return;
+  const request=++noteRequest, draft={...editingNote,name:$('note-name').value,text:$('note-text').value};
+  editorSaving=true;$('save-note').disabled=true;$('note-name').disabled=true;$('note-text').disabled=true;$('editor-error').textContent='';
+  try{
+    const result=await api(draft.id?'document/update':'document',draft);
+    if(request!==noteRequest||!state?.unlocked)return;
+    populateEditor(result.document);searchRequest++;searchResults=null;$('note-query').value='';$('search-summary').textContent='';
+    await refresh();renderDocuments();
+  }catch(error){if(request===noteRequest)$('editor-error').textContent=error.message;}
+  finally{editorSaving=false;$('save-note').disabled=false;$('note-name').disabled=false;$('note-text').disabled=false;}
+};
+$('search-notes').onsubmit=event=>{event.preventDefault();guard(async()=>{
+  if(!requireUnlock())return;const request=++searchRequest;
+  const result=await api('document/search',{query:$('note-query').value});
+  if(request!==searchRequest||!state?.unlocked)return;
+  searchResults=result.results;$('search-summary').textContent=`${result.results.length} matching notes`;renderDocuments();
+});};
+$('reset-search').onclick=()=>{searchRequest++;searchResults=null;$('note-query').value='';$('search-summary').textContent='';renderDocuments();};
+window.addEventListener('beforeunload',event=>{if(editorDirty){event.preventDefault();event.returnValue='';}});

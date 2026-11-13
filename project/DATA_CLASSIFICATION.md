@@ -7,3 +7,5 @@ Operational: model ID/digest, hardware platform/architecture/memory totals, sani
 Public: code, docs, license texts, model provenance. Model weights are not user secrets and are stored outside the encrypted vault.
 
 Deletion: removing a document clears the current conversation to remove saved source excerpts. Prior encrypted backups remain unchanged. SSD secure erasure is not claimed. CLI session.json contains an active bearer secret and is private runtime data, excluded from Git. Native launcher passes readiness through a private process pipe.
+
+Note contents and search results are returned only to authenticated, unlocked sessions. Search terms travel in POST bodies, not URLs. Editor drafts remain in browser memory and are cleared on observed lock; they are not persisted in localStorage. Markdown/HTML-like text is rendered as text. Edits clear the stored conversation to remove obsolete excerpts.

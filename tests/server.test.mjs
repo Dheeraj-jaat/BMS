@@ -97,3 +97,69 @@ test('backup creation writes a distinct encrypted copy and protects existing dat
   assert.deepEqual(fs.readFileSync(one.path),before);assert.deepEqual(fs.readFileSync(vault.file),before);
   await call('lock',{});assert.equal((await call('backup/create',{})).status,423);
 });
+
+test('notes can be opened, searched, edited, and reopened without changing the vault format',async t=>{
+  const {call,vault}=await fixture(t);await call('create',{password});
+  const added=await (await call('document',{name:'Field notes.md',text:'The observatory is in Kyoto. <script>alert(1)</script>'})).json();
+  assert.ok(added.document.id);assert.equal(added.document.revision.length,64);
+  const original=await (await call('document/read',{id:added.document.id})).json();
+  assert.equal(original.text,added.document.text);
+  const matches=await (await call('document/search',{query:'KYOTO'})).json();
+  assert.equal(matches.results.length,1);assert.match(matches.results[0].excerpt,/Kyoto/);
+  assert.equal((await (await call('document/search',{query:'not present'})).json()).results.length,0);
+  assert.equal((await (await call('document/search',{query:'field notes'})).json()).results.length,1);
+  await call('chat',{message:'Where is the observatory?'});
+  const edited=await (await call('document/update',{...original,text:'The observatory is in Osaka.'})).json();
+  assert.notEqual(edited.document.revision,original.revision);
+  assert.equal((await (await call('state')).json()).messages.length,0);
+  assert.ok(!fs.readFileSync(vault.file,'utf8').includes('Osaka'));
+  await call('lock',{});
+  for(const [route,payload] of [['document/read',{id:original.id}],['document/search',{query:'Osaka'}],['document/update',edited.document]])assert.equal((await call(route,payload)).status,423);
+  await call('unlock',{password});
+  assert.equal((await (await call('document/read',{id:original.id})).json()).text,'The observatory is in Osaka.');
+});
+test('stale or invalid note edits preserve both the saved note and conversation',async t=>{
+  const {call,vault}=await fixture(t);await call('create',{password});
+  const original=(await (await call('document',{name:'a.md',text:'Original note.'})).json()).document;
+  const current=(await (await call('document/update',{...original,text:'Newer note.'})).json()).document;
+  await call('chat',{message:'hello'});const before=fs.readFileSync(vault.file);
+  assert.equal((await call('document/update',{...original,text:'Stale overwrite.'})).status,409);
+  assert.equal((await call('document/update',{...current,text:''})).status,400);
+  assert.equal((await call('document/update',{...current,name:'invalid.html'})).status,400);
+  assert.equal((await call('document/update',{...current,id:'missing'})).status,404);
+  assert.equal((await call('document/read',{id:'missing'})).status,404);
+  assert.equal((await call('document/search',{query:'x'.repeat(201)})).status,400);
+  assert.deepEqual(fs.readFileSync(vault.file),before);
+  assert.equal((await (await call('state')).json()).messages.length,2);
+});
+test('editing is blocked during inference but reading and searching remain available',async t=>{
+  let release,start;const started=new Promise(r=>start=r);
+  const {call}=await fixture(t,{infer:async()=>{start();return new Promise(r=>release=r);}});
+  await call('guest',{});const doc=(await (await call('document',{name:'a.md',text:'Original note.'})).json()).document;
+  const pending=call('chat',{message:'hello'});await started;
+  assert.equal((await call('document/update',{...doc,text:'Changed.'})).status,409);
+  assert.equal((await call('document/read',{id:doc.id})).status,200);
+  assert.equal((await call('document/search',{query:'Original'})).status,200);
+  await call('cancel',{});release('late answer');assert.equal((await pending).status,409);
+  assert.equal((await call('document/update',{...doc,text:'Changed after stop.'})).status,200);
+});
+test('failed note save preserves prior content and permits retry after storage recovers',async t=>{
+  const {call,vault}=await fixture(t);await call('create',{password});
+  const doc=(await (await call('document',{name:'a.md',text:'Keep this note.'})).json()).document;
+  const before=fs.readFileSync(vault.file), stored=vault.file+'.held';
+  fs.renameSync(vault.file,stored);fs.symlinkSync(stored,vault.file);
+  assert.equal((await call('document/update',{...doc,text:'Failed edit.'})).status,400);
+  assert.equal(vault.state.documents[0].text,'Keep this note.');assert.deepEqual(fs.readFileSync(stored),before);
+  fs.unlinkSync(vault.file);fs.renameSync(stored,vault.file);
+  assert.equal((await call('document/update',{...doc,text:'Successful retry.'})).status,200);
+});
+test('saving a guest profile during generation is refused without losing the guest state',async t=>{
+  let release,start;const started=new Promise(r=>start=r);
+  const {call,vault}=await fixture(t,{infer:async()=>{start();return new Promise(r=>release=r);}});
+  await call('guest',{});const pending=call('chat',{message:'hello'});await started;
+  assert.equal((await call('create',{password,profile:'Saved'})).status,409);
+  assert.equal(vault.exists,false);assert.equal(vault.ephemeral,true);
+  release('Completed answer');assert.equal((await pending).status,200);
+  assert.equal((await call('create',{password,profile:'Saved'})).status,200);
+  assert.equal(vault.state.profile,'Saved');assert.equal(vault.state.messages.length,2);
+});

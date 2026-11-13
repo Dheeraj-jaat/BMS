@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { randomBytes, timingSafeEqual, randomUUID } from 'node:crypto';
+import { randomBytes, timingSafeEqual, randomUUID, createHash } from 'node:crypto';
 import { Vault, atomicWrite } from '../../packages/vault/vault.mjs';
 import { MODEL, retrieve, modelStatus, chatLocal } from '../../packages/model-router/router.mjs';
 import { ensureRuntime } from '../../packages/model-router/runtime-service.mjs';
@@ -17,6 +17,10 @@ async function body(req) {
   try { return JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch { throw new Error('Invalid JSON request.'); }
 }
 function equal(a,b) { return typeof a === 'string' && Buffer.byteLength(a) === Buffer.byteLength(b) && timingSafeEqual(Buffer.from(a),Buffer.from(b)); }
+const documentRevision = doc => createHash('sha256').update(JSON.stringify([doc.id,doc.name,doc.text])).digest('hex');
+function validateDocument(doc) {
+  if (typeof doc.name !== 'string' || !/\.(txt|md)$/i.test(doc.name) || doc.name.length>200 || typeof doc.text !== 'string' || !doc.text.trim() || doc.text.length>200000 || doc.text.includes('\0')) throw new Error('Choose a non-empty UTF-8 .txt or .md file, up to 200,000 characters.');
+}
 export function createApp({ dataRoot, infer = chatLocal, status = modelStatus, idleMs = 10 * 60 * 1000 } = {}) {
   const vault = new Vault(dataRoot), token = randomBytes(32).toString('hex');
   let lastActivity = Date.now(), active = null, generation = 0, mutation = false, failureCount = 0, retryAt = 0;
@@ -44,7 +48,7 @@ export function createApp({ dataRoot, infer = chatLocal, status = modelStatus, i
     try {
       if (req.method === 'GET' && url.pathname === '/api/state') {
         const model = await status();
-        return send(200,{ exists:vault.exists, unlocked:vault.unlocked, guest:vault.ephemeral, profile:vault.state?.profile, documents:vault.state?.documents.map(({id,name,text}) => ({id,name,characters:text.length})), messages:vault.state?.messages, audit:vault.state?.audit, busy:!!active, model, host:{ platform:os.platform(), arch:os.arch(), memoryGB:Math.round(os.totalmem()/1024**3) }, mode:'Local AI · network unrestricted', version:'0.1.1-dev' });
+        return send(200,{ exists:vault.exists, unlocked:vault.unlocked, guest:vault.ephemeral, profile:vault.state?.profile, documents:vault.state?.documents.map(({id,name,text}) => ({id,name,characters:text.length})), messages:vault.state?.messages, audit:vault.state?.audit, busy:!!active, model, host:{ platform:os.platform(), arch:os.arch(), memoryGB:Math.round(os.totalmem()/1024**3) }, mode:'Local AI · network unrestricted', version:'0.1.2-dev' });
       }
       if (req.method === 'GET' && url.pathname === '/api/features') return send(200,FEATURES);
       if (req.method === 'GET' && url.pathname === '/api/backup') {
@@ -67,6 +71,7 @@ export function createApp({ dataRoot, infer = chatLocal, status = modelStatus, i
       lastActivity = Date.now();
       if(url.pathname==='/api/guest') { vault.startGuest();return send(200,{ok:true}); }
       if (['/api/create','/api/unlock','/api/restore'].includes(url.pathname)) {
+        if(active)return send(409,{error:'Stop the current answer before changing your profile.'});
         if (Date.now() < retryAt) return send(429,{error:'Too many unlock attempts. Wait a moment before retrying.'});
         try {
           if (url.pathname === '/api/create') vault.create(b.password,b.profile);
@@ -85,12 +90,40 @@ export function createApp({ dataRoot, infer = chatLocal, status = modelStatus, i
         if(!fs.readFileSync(destination).equals(raw))throw new Error('Backup verification failed. Keep the original profile and retry on healthy storage.');
         return send(200,{ok:true,path:destination,bytes:raw.length});
       }
+      if (url.pathname === '/api/document/read') {
+        const doc=vault.state.documents.find(d=>d.id===b.id);
+        if(!doc)return send(404,{error:'Document not found. It may have been removed in another tab.'});
+        return send(200,{...doc,revision:documentRevision(doc)});
+      }
+      if (url.pathname === '/api/document/search') {
+        if(typeof b.query!=='string'||b.query.length>200)throw new Error('Search must be at most 200 characters.');
+        const query=b.query.trim().toLowerCase();
+        const results=vault.state.documents.flatMap(doc=>{
+          const offset=doc.text.toLowerCase().indexOf(query);
+          if(query&&!doc.name.toLowerCase().includes(query)&&offset<0)return [];
+          const start=Math.max(0,offset-60);
+          return [{id:doc.id,name:doc.name,characters:doc.text.length,excerpt:doc.text.slice(start,start+240)}];
+        });
+        return send(200,{results});
+      }
       if (active) return send(409,{error:'Stop the current answer before changing your workspace.'});
       const next = structuredClone(vault.state);
       if (url.pathname === '/api/document') {
-        if (typeof b.name !== 'string' || !/\.(txt|md)$/i.test(b.name) || b.name.length>200 || typeof b.text !== 'string' || !b.text.trim() || b.text.length>200000 || b.text.includes('\0')) throw new Error('Choose a non-empty UTF-8 .txt or .md file, up to 200,000 characters.');
+        validateDocument(b);
         if (next.documents.length>=30) throw new Error('This prototype supports up to 30 documents.');
-        next.documents.push({id:randomUUID(), name:b.name, text:b.text}); audit(next,'Document imported'); vault.commit(next);
+        const doc={id:randomUUID(),name:b.name,text:b.text};
+        next.documents.push(doc); audit(next,'Document added'); vault.commit(next);
+        return send(200,{ok:true,document:{...doc,revision:documentRevision(doc)}});
+      } else if (url.pathname === '/api/document/update') {
+        const index=next.documents.findIndex(d=>d.id===b.id);
+        if(index<0)return send(404,{error:'Document not found. Your draft has not been saved.'});
+        if(b.revision!==documentRevision(next.documents[index]))return send(409,{error:'This note changed in another tab. Your draft is still here. Copy it before reopening the saved note.'});
+        validateDocument(b);
+        const doc={id:b.id,name:b.name,text:b.text};
+        next.documents[index]=doc;
+        // Old source excerpts must not silently refer to revised text.
+        next.messages=[];audit(next,'Document edited and conversation cleared');vault.commit(next);
+        return send(200,{ok:true,document:{...doc,revision:documentRevision(doc)}});
       } else if (url.pathname === '/api/document/delete') {
         if (!next.documents.some(d=>d.id===b.id)) throw new Error('Document not found.');
         next.documents=next.documents.filter(d=>d.id!==b.id);

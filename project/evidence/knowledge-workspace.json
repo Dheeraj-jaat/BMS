@@ -1,0 +1,19 @@
+{
+  "verifiedAt": "2026-11-13T04:37:51.938056+00:00",
+  "automatedTestsPassed": 23,
+  "browserChecks": [
+    "create note",
+    "read note",
+    "content search",
+    "HTML-like text remains literal",
+    "draft retained across polling",
+    "edit and save",
+    "lock clears editor",
+    "unlock and reopen persists edit",
+    "local answer uses updated note"
+  ],
+  "localAnswer": "The observatory moved to Osaka [1].",
+  "consoleErrorsObserved": 0,
+  "vaultFormatChanged": false,
+  "externalVolumeWrites": false
+}

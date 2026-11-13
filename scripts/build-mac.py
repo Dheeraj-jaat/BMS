@@ -9,7 +9,7 @@ resources.mkdir(parents=True, exist_ok=True)
 for name in ['apps/command-center','packages/vault','packages/model-router','packages/shared-ui']:
     shutil.copytree(root/name, resources/name, dirs_exist_ok=True)
 with (app/'Contents'/'Info.plist').open('wb') as f:
-    plistlib.dump({'CFBundleIdentifier':'local.aicore.development','CFBundleName':'AI_CORE','CFBundleExecutable':'AI_CORE','CFBundlePackageType':'APPL','CFBundleShortVersionString':'0.1.1','CFBundleVersion':'2','LSMinimumSystemVersion':'13.0','NSHighResolutionCapable':True,'NSAppTransportSecurity':{'NSAllowsLocalNetworking':True}},f)
+    plistlib.dump({'CFBundleIdentifier':'local.aicore.development','CFBundleName':'AI_CORE','CFBundleExecutable':'AI_CORE','CFBundlePackageType':'APPL','CFBundleShortVersionString':'0.1.2','CFBundleVersion':'2','LSMinimumSystemVersion':'13.0','NSHighResolutionCapable':True,'NSAppTransportSecurity':{'NSAllowsLocalNetworking':True}},f)
 subprocess.run(['swiftc','-O','-framework','Cocoa','-framework','WebKit',str(root/'apps/launcher/main.swift'),'-o',str(mac/'AI_CORE')],check=True)
 subprocess.run(['codesign','--force','--sign','-',str(app)],check=True)
 subprocess.run(['codesign','--verify','--deep','--strict',str(app)],check=True)
