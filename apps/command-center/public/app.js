@@ -34,14 +34,14 @@ function render() {
   $('runtime-pill').textContent=state.model.available?'● Local model ready':state.model.connected?'Model not installed':'Runtime not running';
   $('host-pill').textContent=state.host.arch+' / '+state.host.memoryGB+' GB';
   $('hardware').textContent=state.host.platform+' · '+state.host.arch+' · '+state.host.memoryGB+' GB RAM';
-  $('model-detail').textContent=state.model.available?'Ready for local conversations':state.model.connected?'Runtime connected; the verified qwen3:4b model is unavailable.':'Start the AI runtime using the project launcher.';
+  $('model-detail').textContent=state.model.available?'Ready for local conversations':state.model.connected?'Runtime connected; the verified Qwen3 4B Instruct model is unavailable.':'Start the AI runtime using the project launcher.';
   $('pulse-title').textContent=state.unlocked?'Your workspace is open':'Your workspace is locked';
   $('pulse-text').textContent=state.unlocked?`${state.documents.length} documents · ${state.messages.filter(m=>m.role==='assistant').length} answers · ${state.guest?'temporary, not saved':'encrypted on disk'}`:'Unlock, create a profile, or try a temporary session.';
   $('messages').replaceChildren();
   if(!state.messages?.length)$('messages').append(element('p','A fresh page. Ask a question or bring in a note.','empty'));
   for(const m of state.messages||[]) {
     const box=element('article',undefined,'message '+m.role);box.append(element('span',m.role==='user'?'YOU':'AI_CORE · QWEN3','speaker'),element('div',m.content));
-    if(m.sources?.length){const sources=element('details',undefined,'sources');sources.append(element('summary','Retrieved source excerpts · verify model citations'));for(const s of m.sources){sources.append(element('strong',`[${s.citation}] ${s.name} · characters ${s.offset+1}–${s.offset+s.text.length}`),element('blockquote',s.text));}box.append(sources);}
+    if(m.sources?.length){const sources=element('details',undefined,'sources');sources.append(element('summary','Retrieved source excerpts · verify model citations'));for(const s of m.sources){sources.append(element('strong',`[${s.citation}] ${s.name} · characters ${s.offset+1}–${s.offset+s.text.length}`),element('blockquote',s.text));const openSource=element('button','Open source note','text-button');openSource.onclick=()=>guard(async()=>{showView('files');await openNote(s.documentId);});sources.append(openSource);}box.append(sources);}
     $('messages').append(box);
   }
   renderDocuments();

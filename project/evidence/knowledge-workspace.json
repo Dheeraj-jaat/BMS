@@ -15,5 +15,11 @@
   "localAnswer": "The observatory moved to Osaka [1].",
   "consoleErrorsObserved": 0,
   "vaultFormatChanged": false,
-  "externalVolumeWrites": false
+  "externalVolumeWrites": false,
+  "additionalBrowserChecks": [
+    "new chat draft retained while delayed answer completes",
+    "citation opens original note",
+    "invalid file name rejects save and preserves draft",
+    "corrected file name saves preserved draft"
+  ]
 }

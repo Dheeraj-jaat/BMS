@@ -1,5 +1,5 @@
 export const FEATURES = [
-  {name:'Ask AI',status:'Working core',detail:'Local Qwen3 4B chat, cancellation, and source excerpts. Answers still need checking.',view:'chat'},
+  {name:'Ask AI',status:'Working core',detail:'Local Qwen3 4B Instruct chat, cancellation, and source excerpts. Answers still need checking.',view:'chat'},
   {name:'Files & knowledge',status:'Partial',detail:'Create, read, edit, search, and import text/Markdown notes with retrieval and removal. PDF, Office formats, full file management, and malware scanning are missing.',view:'files'},
   {name:'Models',status:'Partial',detail:'One installed, pinned local model. Model browsing, installation UI, hardware recommendations, and provider routing are missing.',view:'models'},
   {name:'Privacy & recovery',status:'Partial',detail:'Encrypted profile, temporary sessions, lock, and encrypted backup/restore. Recovery keys, independent security review, and enforced network modes are missing.',view:'security'},

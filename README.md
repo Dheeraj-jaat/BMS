@@ -11,7 +11,7 @@ A local command center with encrypted profiles, local Qwen chat, and text-docume
 5. Use **Privacy & recovery** to create an encrypted backup from a saved profile. The app shows its exact local path; copy it to another drive for recovery from drive loss.
 6. Open **Stop AI_CORE.command** when finished. Saved encrypted data stays on disk.
 
-Host prerequisites: Node.js >=22, Python 3, and Ollama. This Mac already has them. Qwen3 4B is downloaded and verified under runtime/models. The launcher does not automatically download software/models. It binds only to 127.0.0.1 and does not open a public service.
+Host prerequisites: Node.js >=22, Python 3, and Ollama. This Mac already has them. Qwen3 4B Instruct 2507 (Q4_K_M) is downloaded and verified under runtime/models. The launcher does not automatically download software/models. It binds only to 127.0.0.1 and does not open a public service.
 
 **Native window:** the Swift wrapper is experimental because cold startup and file dialogs were inconsistent during testing. The default launcher uses the verified browser interface. Native build artifacts are under releases/; building requires Apple command-line tools. An ad-hoc signature is not a production signature or notarization.
 
@@ -39,6 +39,8 @@ Only text and Markdown imports are supported. No PDF/Office parser, malware scan
 npm run check
 npm test
 npm run build:mac
+node scripts/verify-model.mjs
+node scripts/evaluate-local.mjs
 ```
 
 No npm runtime dependencies. Test fixtures use temporary directories and do not touch your profile. Native build artifacts are in releases/. Project continuity and exact verification status are in project/.
@@ -48,3 +50,5 @@ No npm runtime dependencies. Test fixtures use temporary directories and do not 
 Close the application. Preserve the existing profile directory as a separate backup; never overwrite it blindly. Start with an empty data directory (CLI: AI_CORE_DATA=/absolute/new/directory npm start). On the first-run screen enter the backup's passphrase, then choose Restore an encrypted backup. Unlock after restoration. The server refuses restore over an existing vault. Restoration passed automated and browser file-picker tests with a synthetic encrypted profile. Native file-picker restore remains unverified.
 
 No production deployment or destructive disk operation is implicit in running these launchers.
+
+The default model uses the explicit qwen3:4b-instruct-2507-q4_K_M tag and a pinned manifest. The previous qwen3:4b Thinking model is retained locally for rollback; it repeatedly exhausted short-answer budgets. Model evaluation covers four synthetic cases, not general answer correctness.

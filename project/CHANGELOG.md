@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.3-dev
+- Replaced the cutoff-prone Thinking default with pinned Qwen3 4B Instruct 2507 and verified all model layers.
+- Added real-model evaluations and adapter tests for reasoning separation, cutoffs, empty/oversized output, and changed manifests.
+- Clarified actual app capabilities and citation instructions in the model prompt.
+- Added citation-to-note navigation; kept profile and lock controls visible at narrow widths.
+- Verified new chat drafts survive earlier answer completion, and invalid note saves preserve drafts.
+
 ## 0.1.2-dev
 - Added note creation, reading, editing, and content search in Knowledge.
 - Reject stale edits and clear obsolete AI source excerpts after edits.

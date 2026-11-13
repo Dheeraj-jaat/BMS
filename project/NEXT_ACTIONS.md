@@ -1,6 +1,6 @@
 # Next actions
 
-1. Broaden local-model evaluations beyond short factual answers; the UI has shown a truncated-answer error during user use. Retain explicit failure reporting and investigate before changing generation limits.
+1. Expand model evaluations to multi-turn, coding, multilingual and adversarial source cases. The Thinking/Instruct mismatch is repaired and four synthetic checks pass, but general answer and citation quality remain unverified.
 2. Extend browser coverage to accessibility, multi-tab editing, and longer sessions. Notes now support creation, reading, editing, and content search with failure-path tests.
 3. Resolve native cold-start/file-access behavior with an explicit storage chooser and real clean-host tests. Keep it experimental until these pass.
 4. Replace the development vault format with reviewed envelope encryption, separate wrapped data keys, recovery keys, and tested migration/rollback.

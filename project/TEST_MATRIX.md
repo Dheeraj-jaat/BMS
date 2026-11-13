@@ -15,6 +15,11 @@
 | Idle lock | tests/server.test.mjs | Passing |
 | Guest session, save-to-vault, existing-vault protection | tests/server.test.mjs | Passing |
 | Actual local-model answer and citation | scripts/live-smoke.mjs | Passing on M4 |
+| Instruct arithmetic, capabilities, seven-day plan, citation | scripts/evaluate-local.mjs | Four synthetic cases pass |
+| Instruct manifest and all layer hashes | scripts/verify-model.mjs | Passing |
+| Model cutoff/empty/oversized/reasoning handling | tests/router.test.mjs | Passing |
+| New draft during prior answer / failed note-save retry | Synthetic browser fixture | Passing |
+| Citation opens original note | Browser UI | Passing |
 | Browser typing and retention across polling | CUA browser interaction | Passing |
 | Browser document import and source answer | CUA file chooser + local model | Passing |
 | Note create/read/search/edit and reopen | HTTP tests + browser UI | Passing |

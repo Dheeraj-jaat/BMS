@@ -1,0 +1,26 @@
+{
+  "date": "2026-11-13T04:47:55.448736+00:00",
+  "model": "qwen3:4b",
+  "digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+  "reproductions": [
+    {
+      "prompt": "Explain what AI_CORE can currently do in five short bullets.",
+      "elapsedMs": 69516,
+      "outcome": "length cutoff, no saved answer"
+    },
+    {
+      "prompt": "Create a practical seven-day study plan for learning JavaScript, with daily exercises.",
+      "elapsedMs": 68082,
+      "outcome": "length cutoff, no saved answer"
+    },
+    {
+      "setting": "think:false, /no_think, 1024 tokens",
+      "outcome": "length cutoff, reasoning-like text in content; rejected configuration"
+    }
+  ],
+  "diagnosis": "Official tag list maps the pinned 4b digest to 4b-thinking-2507-q4_K_M. This is not the Instruct variant.",
+  "sources": [
+    "https://ollama.com/library/qwen3/tags",
+    "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507"
+  ]
+}

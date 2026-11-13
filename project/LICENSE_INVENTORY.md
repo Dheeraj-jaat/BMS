@@ -2,10 +2,10 @@
 
 | Component | Source/version | License | Distribution status |
 |---|---|---|---|
-| AI_CORE original source/UI | This repository 0.1.0-dev | No public license assigned by owner | Private development only |
+| AI_CORE original source/UI | This repository 0.1.3-dev | No public license assigned by owner | Private development only |
 | Node.js | Host v26.7.0; nodejs.org | MIT plus third-party notices | External prerequisite, not bundled |
 | Ollama | Host CLI 0.32.14; github.com/ollama/ollama | MIT plus dependencies/model licenses | External prerequisite, not bundled |
-| Qwen3 models | ollama.com/library/qwen3, upstream Qwen team | Apache-2.0 | Downloaded for local use; model digest and actual license captured separately |
+| Qwen3 models, including 4B Instruct 2507 | ollama.com/library/qwen3, upstream Qwen team | Apache-2.0 | Downloaded for local use; model digest and actual license captured separately |
 | Apple AppKit/WebKit | Host system frameworks | Apple platform terms | Linked as system frameworks, not redistributed |
 | Swift compiler | Host 6.3.3 | Apache-2.0 with runtime exceptions; toolchain notices | Build prerequisite |
 | Python | Host 3.14.7 | PSF and included notices | Build prerequisite |

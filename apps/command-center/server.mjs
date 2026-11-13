@@ -48,7 +48,7 @@ export function createApp({ dataRoot, infer = chatLocal, status = modelStatus, i
     try {
       if (req.method === 'GET' && url.pathname === '/api/state') {
         const model = await status();
-        return send(200,{ exists:vault.exists, unlocked:vault.unlocked, guest:vault.ephemeral, profile:vault.state?.profile, documents:vault.state?.documents.map(({id,name,text}) => ({id,name,characters:text.length})), messages:vault.state?.messages, audit:vault.state?.audit, busy:!!active, model, host:{ platform:os.platform(), arch:os.arch(), memoryGB:Math.round(os.totalmem()/1024**3) }, mode:'Local AI · network unrestricted', version:'0.1.2-dev' });
+        return send(200,{ exists:vault.exists, unlocked:vault.unlocked, guest:vault.ephemeral, profile:vault.state?.profile, documents:vault.state?.documents.map(({id,name,text}) => ({id,name,characters:text.length})), messages:vault.state?.messages, audit:vault.state?.audit, busy:!!active, model, host:{ platform:os.platform(), arch:os.arch(), memoryGB:Math.round(os.totalmem()/1024**3) }, mode:'Local AI · network unrestricted', version:'0.1.3-dev' });
       }
       if (req.method === 'GET' && url.pathname === '/api/features') return send(200,FEATURES);
       if (req.method === 'GET' && url.pathname === '/api/backup') {

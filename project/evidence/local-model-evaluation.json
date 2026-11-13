@@ -1,0 +1,36 @@
+{
+  "verifiedAt": "2026-11-13T14:42:15.212Z",
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
+  "results": [
+    {
+      "name": "arithmetic",
+      "elapsedMs": 1331,
+      "answer": "4"
+    },
+    {
+      "name": "capabilities",
+      "elapsedMs": 6809,
+      "answer": "1. Create local chat sessions for text-based interactions.  \n2. Generate and edit Markdown notes.  \n3. Read and edit existing documents.  \n4. Search within stored content.  \n5. Provide encrypted backup and restore of a single user profile.  \n\nAI_CORE is a development preview and does not support web browsing, shell execution, cloud integrations, or creative studios. It operates locally and has no sandbox or independently audited security. Its capabilities are limited to local processing and user-specific data handling."
+    },
+    {
+      "name": "seven-day plan",
+      "elapsedMs": 19625,
+      "answer": "Here\u2019s a practical 7-day JavaScript study plan with daily exercises:\n\n**Day 1: Basics**  \nLearn variables, data types, and operators.  \nExercise: Write a script that logs your name, age, and favorite color to the console.\n\n**Day 2: Control Flow**  \nStudy if/else, switch, and logical operators.  \nExercise: Create a program that checks if a number is even or odd.\n\n**Day 3: Functions**  \nLearn function declaration, parameters, and return values.  \nExercise: Build a function that calculates the area of a rectangle.\n\n**Day 4: Data Structures**  \nStudy arrays and objects.  \nExercise: Create an array of 5 fruits and an object with user info (name, age, city).\n\n**Day 5: DOM Basics**  \nLearn how to select and modify HTML elements.  \nExercise: Add a button to a page and change its text when clicked.\n\n**Day 6: Error Handling**  \nUnderstand try/catch and common errors.  \nExercise: Write a function that handles division by zero.\n\n**Day 7: Review & Mini Project**  \nReview all concepts.  \nExercise: Build a simple calculator with input and output using functions and DOM.\n\nThis plan builds foundational skills progressively. Each day includes hands-on coding to reinforce learning.  \n\n*Note: This is a development preview and not a secure or isolated environment.*"
+    },
+    {
+      "name": "revised note citation",
+      "elapsedMs": 1205,
+      "answer": "The observatory moved to Osaka. [1]"
+    }
+  ],
+  "limitations": "Four synthetic checks, not a broad model-quality or security benchmark.",
+  "browserVerification": {
+    "verifiedAt": "2026-11-13T14:45:22.867617+00:00",
+    "version": "0.1.3-dev",
+    "prompt": "Explain what AI_CORE can currently do in five short bullets.",
+    "completed": true,
+    "inventedNumberedCitationsObserved": false,
+    "consoleErrorsObserved": 0
+  }
+}

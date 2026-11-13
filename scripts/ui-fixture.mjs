@@ -4,7 +4,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { createApp } from '../apps/command-center/server.mjs';
 const root=fs.mkdtempSync(path.join(os.tmpdir(),'aicore-ui-fixture-'));
-const app=createApp({dataRoot:root});
+const slow=process.argv.includes('--slow-answer');
+const app=createApp({dataRoot:root,...(slow?{status:async()=>({available:true,connected:true}),infer:async()=>{await new Promise(resolve=>setTimeout(resolve,5000));return 'Synthetic delayed test answer.';}}:{})});
 const empty=process.argv.includes('--empty');
 if(!empty){
 app.vault.create('synthetic UI test passphrase','UI verification');

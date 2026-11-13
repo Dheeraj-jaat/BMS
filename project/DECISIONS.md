@@ -25,3 +25,9 @@ Initial Qwen3 0.6B candidate returned 2 for a 2+2 prompt during live smoke testi
 
 ## ADR-006 — Browser interface is the development default
 Native cold startup and file dialogs remain inconsistent. Start AI_CORE.command now starts or reuses the loopback service and opens the browser interface, whose typing, local chat, import, backup and restore flows have been exercised. The native wrapper remains explicitly experimental. This browser host does not implement the separate isolated Browser workspace in the product brief.
+
+
+## ADR-007 — Explicit non-thinking model for interactive chat
+The pinned qwen3:4b digest maps to qwen3:4b-thinking-2507-q4_K_M, as confirmed by the official Ollama tag list. Ordinary five-bullet and seven-day-plan prompts exhausted 768 output tokens with no final answer; think:false plus /no_think still produced reasoning-like text and exhausted 1024 tokens. The Instruct-2507 variant is explicitly non-thinking according to the upstream model card. Verified development default: qwen3:4b-instruct-2507-q4_K_M, pinned to 0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0. Keep the previous model files for rollback. Full layer hashing and synthetic arithmetic, capability, plan, and citation checks passed. An initial Instruct evaluation invented citations without sources; strengthened prompt rules and explicit assertions passed on rerun. Prompt rules are not a guarantee against hallucination. No cloud fallback is introduced. Output remains bounded and incomplete responses remain rejected.
+
+Sources: https://ollama.com/library/qwen3/tags and https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507 .
