@@ -243,3 +243,12 @@ test('stale model selection cannot silently route a chat to another model',async
   assert.equal((await call('chat',{message:'Hello',model:'qwen3:4b-instruct-2507-q4_K_M'})).status,409);
   assert.equal(called,false);assert.equal((await (await call('state')).json()).messages.length,0);
 });
+
+test('cancellation keeps the generation slot reserved until the worker exits',async t=>{
+  let release,start;const started=new Promise(r=>start=r);
+  const {call}=await fixture(t,{imageInfer:async()=>{start();return new Promise(r=>release=r);}});
+  await call('guest',{});const pending=call('image',{prompt:'Synthetic image'});await started;await call('cancel',{});
+  assert.equal((await (await call('state')).json()).busy,true);
+  assert.equal((await call('chat',{message:'Do not overlap workers'})).status,409);
+  release({});await pending;assert.equal((await (await call('state')).json()).busy,false);
+});

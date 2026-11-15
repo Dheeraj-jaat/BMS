@@ -26,7 +26,7 @@ export function createApp({ dataRoot, infer = chatLocal, status = modelStatus, i
   const vault = new Vault(dataRoot), token = randomBytes(32).toString('hex');
   let preview = null;
   let lastActivity = Date.now(), active = null, generation = 0, mutation = false, failureCount = 0, retryAt = 0;
-  const lock = () => { generation++; active?.abort(); active = null; preview=null; vault.lock(); };
+  const lock = () => { generation++; active?.abort(); preview=null; vault.lock(); };
   const audit = (state,event) => { state.audit = [...state.audit, { at: new Date().toISOString(), event }].slice(-100); };
   const timer = setInterval(() => { if (vault.unlocked && (Date.now() - lastActivity > idleMs || (!vault.ephemeral && !vault.exists))) lock(); }, Math.min(idleMs,1000)); timer.unref();
   const server = http.createServer(async (req,res) => {
@@ -63,7 +63,7 @@ export function createApp({ dataRoot, infer = chatLocal, status = modelStatus, i
       if (req.method !== 'POST') return send(404,{error:'Not found.'});
       if (url.pathname === '/api/shutdown') { lock();send(200,{ok:true});server.emit('shutdown');return; }
       if (url.pathname === '/api/lock') { lock(); return send(200,{ok:true}); }
-      if (url.pathname === '/api/cancel') { generation++; active?.abort(); active=null; return send(200,{ok:true}); }
+      if (url.pathname === '/api/cancel') { generation++; active?.abort(); return send(200,{ok:true}); }
       if (url.pathname === '/api/activity') { if(vault.unlocked)lastActivity=Date.now(); return send(200,{ok:true}); }
       if (mutation) return send(409,{error:'Another change is in progress. Try again.'});
       mutation=true; held=true;
@@ -72,7 +72,7 @@ export function createApp({ dataRoot, infer = chatLocal, status = modelStatus, i
       const b = await body(req);
       if (requestGeneration !== generation) return send(409,{error:'Workspace changed while the request was arriving. Please retry.'});
       lastActivity = Date.now();
-      if(url.pathname==='/api/guest') { vault.startGuest();return send(200,{ok:true}); }
+      if(url.pathname==='/api/guest') { if(active)return send(409,{error:'The previous generation is stopping. Try again in a moment.'});vault.startGuest();return send(200,{ok:true}); }
       if (['/api/create','/api/unlock','/api/restore'].includes(url.pathname)) {
         if(active)return send(409,{error:'Stop the current answer before changing your profile.'});
         if (Date.now() < retryAt) return send(429,{error:'Too many unlock attempts. Wait a moment before retrying.'});

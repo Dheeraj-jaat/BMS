@@ -1,7 +1,8 @@
 """Bounded local media worker. No prompt or output files are written."""
 import base64, contextlib, io, json, os, pathlib, subprocess, sys, wave
 root=pathlib.Path(__file__).resolve().parents[1]
-os.environ.update(HF_HUB_OFFLINE='1',TRANSFORMERS_OFFLINE='1',HF_HOME=str(root/'runtime/huggingface'),HF_HUB_DISABLE_TELEMETRY='1',TOKENIZERS_PARALLELISM='false',PYTORCH_ENABLE_MPS_FALLBACK='1')
+runtime=pathlib.Path(os.environ.get('AI_CORE_RUNTIME',root/'runtime'))
+os.environ.update(HF_HUB_OFFLINE='1',TRANSFORMERS_OFFLINE='1',HF_HOME=str(runtime/'huggingface'),HF_HUB_DISABLE_TELEMETRY='1',TOKENIZERS_PARALLELISM='false',PYTORCH_ENABLE_MPS_FALLBACK='1')
 r=json.load(sys.stdin)
 if r.get('kind') not in ['music','video']:raise ValueError('Unknown media type')
 if not isinstance(r.get('prompt'),str) or not 1<=len(r['prompt'].strip())<=1500:raise ValueError('Invalid prompt')
@@ -11,7 +12,7 @@ with contextlib.redirect_stdout(sys.stderr):
     torch.manual_seed(r['seed'])
     if r['kind']=='music':
         from transformers import AutoProcessor, MusicgenForConditionalGeneration
-        folder=root/'runtime/music-model'
+        folder=runtime/'music-model'
         processor=AutoProcessor.from_pretrained(folder,local_files_only=True)
         model=MusicgenForConditionalGeneration.from_pretrained(folder,local_files_only=True,use_safetensors=True)
         # CPU avoids unsupported MPS sampling operators and leaves RAM bounded.
@@ -27,7 +28,7 @@ with contextlib.redirect_stdout(sys.stderr):
         import imageio_ffmpeg
         device='mps' if torch.backends.mps.is_available() else 'cpu'
         dtype=torch.float16 if device=='mps' else torch.float32
-        pipe=TextToVideoSDPipeline.from_pretrained(root/'runtime/video-model',torch_dtype=dtype,variant='fp16',use_safetensors=True,local_files_only=True)
+        pipe=TextToVideoSDPipeline.from_pretrained(runtime/'video-model',torch_dtype=dtype,variant='fp16',use_safetensors=True,local_files_only=True)
         pipe.scheduler=DPMSolverMultistepScheduler.from_config(pipe.scheduler.config)
         pipe.enable_attention_slicing();pipe.enable_vae_slicing();pipe.to(device)
         with torch.inference_mode():frames=pipe(r['prompt'],num_inference_steps=15,height=256,width=256,num_frames=16,guidance_scale=7.5,output_type='np').frames[0]

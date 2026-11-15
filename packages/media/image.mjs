@@ -1,13 +1,15 @@
 import fs from 'node:fs';
+import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {spawn} from 'node:child_process';
 import {installationStatus} from '../model-router/installation.mjs';
 import {ENDPOINT} from '../model-router/router.mjs';
 const ROOT=fileURLToPath(new URL('../../',import.meta.url));
+const RUNTIME=path.resolve(process.env.AI_CORE_RUNTIME || path.join(ROOT,'runtime'));
 export const MEDIA_MODELS=JSON.parse(fs.readFileSync(ROOT+'packages/media/models.json','utf8')).map(m=>({...m,source:'https://huggingface.co/'+m.repo}));
 export const IMAGE_MODEL=MEDIA_MODELS.find(m=>m.kind==='image');
 export function mediaStatus(){return MEDIA_MODELS.map(model=>{
-  try {const marker=JSON.parse(fs.readFileSync(ROOT+'runtime/'+model.folder+'/verified.json','utf8'));return {...model,installation:installationStatus(model.id),available:marker.revision===model.revision && marker.tested===true && fs.existsSync(ROOT+'runtime/media-venv/bin/python')};}
+  try {const marker=JSON.parse(fs.readFileSync(path.join(RUNTIME,model.folder,'verified.json'),'utf8'));return {...model,installation:installationStatus(model.id),available:marker.revision===model.revision && marker.tested===true && fs.existsSync(path.join(RUNTIME,'media-venv/bin/python'))};}
   catch{return {...model,installation:installationStatus(model.id),available:false};}
 });}
 export function imageStatus(){return mediaStatus().find(m=>m.kind==='image');}
@@ -25,10 +27,10 @@ export async function generateMedia(prompt,signal,selectedTextModel,kind){
   }
   return new Promise((resolve,reject)=>{
     const seed=Math.floor(Math.random()*2147483647);
-    const child=spawn(ROOT+'runtime/media-venv/bin/python',[ROOT+(kind==='image'?'scripts/generate-image.py':'scripts/generate-media.py')],{cwd:ROOT,detached:process.platform!=='win32',stdio:['pipe','pipe','pipe'],signal,env:{...process.env,HF_HUB_DISABLE_TELEMETRY:'1'}});
+    const child=spawn(path.join(RUNTIME,'media-venv/bin/python'),[ROOT+(kind==='image'?'scripts/generate-image.py':'scripts/generate-media.py')],{cwd:ROOT,detached:process.platform!=='win32',stdio:['pipe','pipe','pipe'],signal,env:{...process.env,HF_HUB_DISABLE_TELEMETRY:'1',AI_CORE_RUNTIME:RUNTIME}});
     let output='',size=0,settled=false;
     const fail=error=>{if(!settled){settled=true;reject(error);}};
-    child.on('error',fail);child.stdin.on('error',()=>{});
+    child.on('error',error=>{if(error.name!=='AbortError')fail(error);});child.stdin.on('error',()=>{});
     // Do not persist library logs, which may contain the prompt.
     child.stderr.resume();
     child.stdout.on('data',chunk=>{size+=chunk.length;if(size>5*1024*1024){child.kill('SIGKILL');fail(new Error('Media exceeded the preview limit.'));}else output+=chunk;});

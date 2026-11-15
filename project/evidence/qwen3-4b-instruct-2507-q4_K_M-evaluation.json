@@ -1,0 +1,29 @@
+{
+  "at": "2026-11-15T11:39:16.252Z",
+  "results": [
+    {
+      "model": "qwen3:4b-instruct-2507-q4_K_M",
+      "test": "source-citation",
+      "milliseconds": 7320,
+      "answer": "The Cedar trip is going to Osaka [1]."
+    },
+    {
+      "model": "qwen3:4b-instruct-2507-q4_K_M",
+      "test": "arithmetic",
+      "milliseconds": 557,
+      "answer": "42"
+    },
+    {
+      "model": "qwen3:4b-instruct-2507-q4_K_M",
+      "test": "coding",
+      "milliseconds": 1236,
+      "answer": "def double_number(x):\n    return x * 2"
+    },
+    {
+      "model": "qwen3:4b-instruct-2507-q4_K_M",
+      "test": "poetry",
+      "milliseconds": 4104,
+      "answer": "Rain taps on the roof with a soft, slow beat,  \nDancing down in silver threads of light.  \nIt hums a lullaby the world can't hear,  \nWashing silence into the soil and night."
+    }
+  ]
+}
