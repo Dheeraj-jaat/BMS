@@ -1,0 +1,23 @@
+{
+  "at": "2026-11-15T11:30:13.312Z",
+  "results": [
+    {
+      "model": "qwen2.5-coder:1.5b-instruct-q4_K_M",
+      "test": "arithmetic",
+      "milliseconds": 2232,
+      "answer": "42"
+    },
+    {
+      "model": "qwen2.5-coder:1.5b-instruct-q4_K_M",
+      "test": "coding",
+      "milliseconds": 881,
+      "answer": "```python\ndef double_number(num):\n    return num * 2\n```"
+    },
+    {
+      "model": "qwen2.5-coder:1.5b-instruct-q4_K_M",
+      "test": "poetry",
+      "milliseconds": 1017,
+      "answer": "Raindrops gently fall,\nWhispers of the night,\nPeace in the quiet air,\nNature's gentle dance."
+    }
+  ]
+}

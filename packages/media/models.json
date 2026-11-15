@@ -1,0 +1,5 @@
+[
+  {"id":"flux2-klein-4b","kind":"image","label":"FLUX.2 Klein 4B · Images","license":"Apache-2.0","repo":"mflux-community/flux2-klein-4b-mflux-q4","revision":"794cd159538149ad9830848508c31f0ea7088e58","folder":"image-model","patterns":["*"],"description":"512 × 512 images · four diffusion steps"},
+  {"id":"musicgen-small","kind":"music","label":"MusicGen Small · Music","license":"CC-BY-NC-4.0 · noncommercial","repo":"facebook/musicgen-small","revision":"4c8334b02c6ec4e8664a91979669a501ec497792","folder":"music-model","patterns":["*.json","*.safetensors","*.model","README.md"],"description":"Five-second instrumental clips · free for noncommercial use"},
+  {"id":"modelscope-t2v","kind":"video","label":"ModelScope 1.7B · Video","license":"CC-BY-NC-4.0 · noncommercial","repo":"damo-vilab/text-to-video-ms-1.7b","revision":"8227dddca75a8561bf858d604cc5dae52b954d01","folder":"video-model","patterns":["*.json","*.txt","*.fp16.safetensors","README.md","LICENSE*"],"description":"Two-second silent clips · 256 × 256 · experimental quality · noncommercial"}
+]

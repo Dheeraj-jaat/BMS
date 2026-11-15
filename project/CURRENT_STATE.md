@@ -1,3 +1,15 @@
+# Work in progress — 2026-11-15
+
+Version 0.1.4-dev adds a visible model switcher, model-specific inference and answer attribution, and a Creative studio with image/music/video worker integrations. 34 automated tests pass. These tests use synthetic workers for media and do NOT establish successful real media inference.
+
+The previously verified Qwen3 Instruct model remains installed. Qwen Coder 1.5B is installed: manifest/all layers verified, arithmetic/code/poetry evaluations pass (about 2.2/0.9/1.0 seconds), and an actual browser coding reply passed with no console warnings/errors. Qwen Coder 7B and Qwen 2.5 7B downloads remain incomplete. FLUX.2 Klein 4B, MusicGen Small, and ModelScope 1.7B weights are incomplete. Media choices remain disabled until integrity verification and actual generation pass. Runtime dependencies are installed in runtime/media-venv. MusicGen/ModelScope weights are CC-BY-NC-4.0, not unrestricted commercial licenses.
+
+Repeated DNS errors, TLS/read timeouts, and IPv6 connection resets interrupted downloads. A bounded, resumable range installer preserves chunks and checks pinned file hashes; it uses IPv4 only within its process. No OS network configuration was changed. Latest retries are in progress; see runtime model files for actual installation state.
+
+Media previews are memory-only. Explicit export writes an unencrypted PNG/WAV/MP4 to runtime/user/exports. Lock clears the preview and cancels generation. Media is not included in encrypted profile backups. No SSD writes occurred.
+
+The older verified slice is documented below. This work is not a complete product or a zero-error guarantee.
+
 # Current state — 2026-11-13
 
 Version: 0.1.3-dev. Primary supported development launch: Start AI_CORE.command, which starts/reuses the local service and opens the command center in the user's browser. Stop AI_CORE.command terminates the service and its owned model process. Host Node.js/Python/Ollama prerequisites remain.

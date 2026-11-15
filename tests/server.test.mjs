@@ -163,3 +163,83 @@ test('saving a guest profile during generation is refused without losing the gue
   assert.equal((await call('create',{password,profile:'Saved'})).status,200);
   assert.equal(vault.state.profile,'Saved');assert.equal(vault.state.messages.length,2);
 });
+
+test('model selection persists, is attributed to answers, and rejects unknown and unavailable models',async t=>{
+  const {MODELS}=await import('../packages/model-router/router.mjs');
+  let received;
+  const {call}=await fixture(t,{status:async(_,id)=>({available:id!==MODELS[2].id,connected:true}),infer:async(_m,_s,_a,_e,id)=>{received=id;return 'Selected model answer';}});
+  assert.equal((await call('model/select',{model:MODELS[1].id})).status,423);
+  await call('create',{password});
+  assert.equal((await call('model/select',{model:'untrusted:latest'})).status,400);
+  assert.equal((await call('model/select',{model:MODELS[2].id})).status,409);
+  assert.equal((await call('model/select',{model:MODELS[1].id})).status,200);
+  await call('chat',{message:'Write a short function'});
+  assert.equal(received,MODELS[1].id);
+  let state=await (await call('state')).json();assert.equal(state.messages.at(-1).model,received);
+  await call('lock',{});await call('unlock',{password});
+  state=await (await call('state')).json();assert.equal(state.selectedModel,received);
+});
+test('model changes are blocked during inference and lock invalidates a pending selection',async t=>{
+  const {MODELS}=await import('../packages/model-router/router.mjs');
+  let release,start;const started=new Promise(r=>start=r);
+  const {call}=await fixture(t,{infer:async()=>{start();return new Promise(r=>release=r);}});
+  await call('guest',{});const pending=call('chat',{message:'hello'});await started;
+  assert.equal((await call('model/select',{model:MODELS[1].id})).status,409);
+  release('Done');await pending;
+  let finish,checking;const checked=new Promise(r=>checking=r);
+  const second=await fixture(t,{status:async()=>{checking();return new Promise(r=>finish=r);}});
+  await second.call('guest',{});const selection=second.call('model/select',{model:MODELS[1].id});await checked;
+  await second.call('lock',{});finish({available:true});assert.equal((await selection).status,409);
+});
+
+test('image previews export only on request, never enter profile backups, and are cleared by locking',async t=>{
+  const png='iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jGZkAAAAASUVORK5CYII=';
+  const {call,vault}=await fixture(t,{imageInfer:async()=>({mime:'image/png',data:png,seed:42})});
+  assert.equal((await call('image',{prompt:'A flower'})).status,423);
+  await call('create',{password});
+  assert.equal((await call('image',{prompt:''})).status,400);
+  const result=await (await call('image',{prompt:'A flower'})).json();assert.equal(result.data,png);
+  assert.equal(fs.existsSync(path.join(vault.root,'exports')),false);
+  assert.equal(vault.state.messages.length,0);assert.ok(!JSON.stringify(vault.state).includes(png));
+  assert.equal((await call('image/export',{seed:43})).status,409);
+  const exported=await (await call('image/export',{id:result.id})).json();assert.deepEqual(fs.readFileSync(exported.path),Buffer.from(png,'base64'));
+  await call('lock',{});await call('unlock',{password});assert.equal((await call('image/export',{id:result.id})).status,409);
+});
+test('cancel and lock discard late image results; image generation blocks chat and model changes',async t=>{
+  for(const action of ['cancel','lock']){
+    let release,start;const started=new Promise(r=>start=r);
+    const {call}=await fixture(t,{imageInfer:async()=>{start();return new Promise(r=>release=r);}});
+    await call('guest',{});const request=call('image',{prompt:'A flower'});await started;
+    assert.equal((await call('chat',{message:'Hello'})).status,409);
+    assert.equal((await call('model/select',{model:'qwen3:4b-instruct-2507-q4_K_M'})).status,409);
+    await call(action,{});release({mime:'image/png',data:'late',seed:1});assert.equal((await request).status,409);
+    if(action==='lock')await call('guest',{});
+    assert.equal((await call('image/export',{seed:1})).status,409);
+  }
+});
+test('image worker failures leave the workspace usable',async t=>{
+  const {call}=await fixture(t,{imageInfer:async()=>{throw new Error('Model not installed');}});await call('guest',{});
+  assert.equal((await call('image',{prompt:'A flower'})).status,400);
+  assert.equal((await (await call('state')).json()).busy,false);
+  assert.equal((await call('chat',{message:'Hello'})).status,200);
+});
+
+test('music and video route to the selected worker and export the right formats',async t=>{
+  const seen=[];
+  const {call,vault}=await fixture(t,{mediaInfer:async(prompt,signal,selected,kind)=>{seen.push(kind);return {mime:kind==='music'?'audio/wav':'video/mp4',kind,seed:1,data:Buffer.from('synthetic '+kind).toString('base64')};}});
+  await call('guest',{});
+  assert.equal((await call('media',{kind:'shell',prompt:'x'})).status,400);
+  for(const kind of ['music','video']){
+    const result=await (await call('media',{kind,prompt:'Synthetic test'})).json();assert.ok(result.id);
+    const saved=await (await call('media/export',{id:result.id})).json();assert.ok(saved.path.endsWith(kind==='music'?'.wav':'.mp4'));
+    assert.equal(fs.readFileSync(saved.path,'utf8'),'synthetic '+kind);
+  }
+  assert.deepEqual(seen,['music','video']);assert.equal(vault.state.messages.length,0);
+});
+
+test('stale model selection cannot silently route a chat to another model',async t=>{
+  let called=false;const {call}=await fixture(t,{infer:async()=>{called=true;return 'Unexpected';}});
+  await call('guest',{});await call('model/select',{model:'qwen2.5-coder:1.5b-instruct-q4_K_M'});
+  assert.equal((await call('chat',{message:'Hello',model:'qwen3:4b-instruct-2507-q4_K_M'})).status,409);
+  assert.equal(called,false);assert.equal((await (await call('state')).json()).messages.length,0);
+});

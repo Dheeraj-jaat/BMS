@@ -16,7 +16,8 @@ function showView(name) {
   if(name==='features')guard(async()=>{const list=await api('features');$('feature-list').replaceChildren();for(const f of list){const row=element('article',undefined,'feature-row');row.append(element('h2',f.name),element('span',f.status,'feature-status'),element('p',f.detail));if(f.view){const button=element('button','Open →','text-button');button.onclick=()=>showView(f.view);row.append(button);}$('feature-list').append(row);}});
   document.querySelectorAll('.view').forEach(e=>e.hidden=e.id!==name);
   document.querySelectorAll('.nav-item').forEach(e=>e.classList.toggle('active',e.dataset.view===name));
-  $('breadcrumb').textContent='Workspace / '+({home:'Overview',chat:'Ask AI',files:'Knowledge',models:'Models & runtime',security:'Privacy & recovery',features:'Feature checklist'}[name]);
+  if(state){if(name==='studio')renderMediaStatus();else $('model-select').value=view==='studio'?'studio:'+$('media-kind').value:state.selectedModel || state.model.model;}
+  $('breadcrumb').textContent='Workspace / '+({home:'Overview',chat:'Ask AI',files:'Knowledge',studio:'Creative studio',models:'Models & runtime',security:'Privacy & recovery',features:'Feature checklist'}[name]);
 }
 function requireUnlock() { if(!state?.unlocked){openUnlock();return false;} return true; }
 function openUnlock() {
@@ -29,18 +30,33 @@ function openUnlock() {
   if(!$('unlock-dialog').open)$('unlock-dialog').showModal();
 }
 function render() {
+  const choices = state.model.models || [{id:state.model.model,label:'Qwen3 4B · Everyday chat',available:state.model.available}];
+  $('model-select').replaceChildren(); $('model-catalog').replaceChildren();
+  for (const model of choices) {
+    const option=element('option',model.label+(model.available?'':' · '+installLabel(model.installation))); option.value=model.id;option.disabled=!model.available;$('model-select').append(option);
+    const card=element('article',undefined,'detail-card vertical');card.append(element('h2',model.label),element('p',model.purpose),element('strong',model.available?'Installed · local':installLabel(model.installation)));
+    if(model.source){const link=element('a','Model card · '+model.license);link.href=model.source;link.target='_blank';link.rel='noopener noreferrer';card.append(link);}
+    $('model-catalog').append(card);
+  }
+  for(const media of state.media || [state.image].filter(Boolean)){
+    const option=element('option',media.label+(media.available?'':' · '+installLabel(media.installation)));option.value='studio:'+media.kind;option.disabled=!media.available;$('model-select').append(option);
+  }
+  renderMediaStatus();
+  $('model-select').value=view==='studio'?'studio:'+$('media-kind').value:state.selectedModel || state.model.model;
+  $('model-select').disabled=!state.unlocked || state.busy || sending || imageSending;
+  $('selected-model-name').textContent=state.model.label || 'Qwen3 4B Instruct';
   $('profile-name').textContent=state.profile || 'Personal workspace';
   $('profile-status').textContent=state.guest?'Temporary · not saved':state.unlocked?'Unlocked · encrypted storage':'Locked · encrypted storage';
   $('runtime-pill').textContent=state.model.available?'● Local model ready':state.model.connected?'Model not installed':'Runtime not running';
   $('host-pill').textContent=state.host.arch+' / '+state.host.memoryGB+' GB';
   $('hardware').textContent=state.host.platform+' · '+state.host.arch+' · '+state.host.memoryGB+' GB RAM';
-  $('model-detail').textContent=state.model.available?'Ready for local conversations':state.model.connected?'Runtime connected; the verified Qwen3 4B Instruct model is unavailable.':'Start the AI runtime using the project launcher.';
+  $('model-detail').textContent=state.model.available?'Ready for local conversations':state.model.connected?'Runtime connected; the selected model is unavailable.':'Start the AI runtime using the project launcher.';
   $('pulse-title').textContent=state.unlocked?'Your workspace is open':'Your workspace is locked';
   $('pulse-text').textContent=state.unlocked?`${state.documents.length} documents · ${state.messages.filter(m=>m.role==='assistant').length} answers · ${state.guest?'temporary, not saved':'encrypted on disk'}`:'Unlock, create a profile, or try a temporary session.';
   $('messages').replaceChildren();
   if(!state.messages?.length)$('messages').append(element('p','A fresh page. Ask a question or bring in a note.','empty'));
   for(const m of state.messages||[]) {
-    const box=element('article',undefined,'message '+m.role);box.append(element('span',m.role==='user'?'YOU':'AI_CORE · QWEN3','speaker'),element('div',m.content));
+    const box=element('article',undefined,'message '+m.role);box.append(element('span',m.role==='user'?'YOU':'AI_CORE · '+(m.model || 'Qwen3 4B'),'speaker'),element('div',m.content));
     if(m.sources?.length){const sources=element('details',undefined,'sources');sources.append(element('summary','Retrieved source excerpts · verify model citations'));for(const s of m.sources){sources.append(element('strong',`[${s.citation}] ${s.name} · characters ${s.offset+1}–${s.offset+s.text.length}`),element('blockquote',s.text));const openSource=element('button','Open source note','text-button');openSource.onclick=()=>guard(async()=>{showView('files');await openNote(s.documentId);});sources.append(openSource);}box.append(sources);}
     $('messages').append(box);
   }
@@ -55,17 +71,17 @@ async function refresh(){
     const wasUnlocked=state?.unlocked;const next=await api('state');
     const fingerprint=JSON.stringify(next);state=next;
     if(fingerprint!==stateFingerprint){stateFingerprint=fingerprint;render();}
-    if(wasUnlocked&&!state.unlocked){resetKnowledge();$('message-input').value='';$('quick-input').value='';notice('Your workspace locked. Unlock it to continue.');}
+    if(wasUnlocked&&!state.unlocked){clearImage();resetKnowledge();$('message-input').value='';$('quick-input').value='';notice('Your workspace locked. Unlock it to continue.');}
   } finally {refreshInFlight=false;}
 }
 async function guard(fn){try{await fn();}catch(e){notice(e.message);}}
 async function send(message){
   if(!message.trim()||sending||!requireUnlock())return;
-  sending=true;showView('chat');notice('');$('send').disabled=true;$('cancel').hidden=false;$('chat-hint').textContent='Preparing the local model…'; const startedAt=Date.now(); const progress=setInterval(()=>{$('chat-hint').textContent=`Working locally · ${Math.floor((Date.now()-startedAt)/1000)}s · Stop is available`;},1000);
+  sending=true;$('model-select').disabled=true;showView('chat');notice('');$('send').disabled=true;$('cancel').hidden=false;$('chat-hint').textContent='Preparing the local model…'; const startedAt=Date.now(); const progress=setInterval(()=>{$('chat-hint').textContent=`Working locally · ${Math.floor((Date.now()-startedAt)/1000)}s · Stop is available`;},1000);
   const pending=element('article',undefined,'message');pending.append(element('span','YOU · SENDING','speaker'),element('div',message));$('messages').append(pending);pending.scrollIntoView({block:'nearest'});
-  try{await api('chat',{message});if($('message-input').value===message)$('message-input').value='';if($('quick-input').value===message)$('quick-input').value='';await refresh();$('messages').scrollTop=$('messages').scrollHeight;}
+  try{await api('chat',{message,model:state.selectedModel || state.model.model});if($('message-input').value===message)$('message-input').value='';if($('quick-input').value===message)$('quick-input').value='';await refresh();$('messages').scrollTop=$('messages').scrollHeight;}
   catch(e){pending.remove();notice(e.message);await refresh();}
-  finally{clearInterval(progress);sending=false;$('send').disabled=false;$('cancel').hidden=true;$('chat-hint').textContent='Document excerpts are retrieved locally.';}
+  finally{clearInterval(progress);sending=false;$('model-select').disabled=!state?.unlocked || !!state?.busy;$('send').disabled=false;$('cancel').hidden=true;$('chat-hint').textContent='Document excerpts are retrieved locally.';}
 }
 document.querySelectorAll('[data-view]').forEach(button=>button.addEventListener('click',()=>showView(button.dataset.view)));
 document.querySelectorAll('[data-prompt]').forEach(button=>button.addEventListener('click',()=>{showView('chat');$('message-input').value=button.dataset.prompt;$('message-input').focus();}));
@@ -158,3 +174,29 @@ $('search-notes').onsubmit=event=>{event.preventDefault();guard(async()=>{
 });};
 $('reset-search').onclick=()=>{searchRequest++;searchResults=null;$('note-query').value='';$('search-summary').textContent='';renderDocuments();};
 window.addEventListener('beforeunload',event=>{if(editorDirty){event.preventDefault();event.returnValue='';}});
+
+$('model-select').onchange=()=>guard(async()=>{const model=$('model-select').value;if(model.startsWith('studio:')){$('media-kind').value=model.split(':')[1];showView('studio');renderMediaStatus();return;}$('model-select').disabled=true;try{await api('model/select',{model});notice('Model changed. Your conversation stays available.');showView('chat');}finally{await refresh();render();}});
+
+let imageSending=false, imagePreview=null;
+function clearImage(){imagePreview=null;for(const id of ['generated-image','generated-audio','generated-video']){$(id).removeAttribute('src');$(id).hidden=true;}$('generated-audio').load();$('generated-video').load();$('image-result').hidden=true;$('image-prompt').value='';}
+$('image-form').onsubmit=event=>{event.preventDefault();guard(async()=>{
+  if(imageSending || !requireUnlock())return;
+  const prompt=$('image-prompt').value,kind=$('media-kind').value;imageSending=true;$('generate-image').disabled=true;$('stop-image').hidden=false;$('model-select').disabled=true;notice('Generating locally. This may take several minutes.');$('media-kind').disabled=true;
+  try{const result=await api('media',{prompt,kind});await refresh();if(!state.unlocked)return;imagePreview=result;for(const id of ['generated-image','generated-audio','generated-video']){$(id).removeAttribute('src');$(id).hidden=true;}const target=kind==='image'?'generated-image':kind==='music'?'generated-audio':'generated-video';$(target).src='data:'+result.mime+';base64,'+result.data;$(target).hidden=false;$('image-provenance').textContent=`${result.model} · seed ${result.seed}`;$('image-result').hidden=false;notice('Preview ready. Save it before locking or reloading.');}
+  finally{imageSending=false;$('media-kind').disabled=false;$('stop-image').hidden=true;await refresh();render();}
+});};
+$('stop-image').onclick=()=>guard(async()=>{await api('cancel',{});notice('Generation cancellation requested.');});
+$('export-image').onclick=()=>guard(async()=>{if(!imagePreview)return;const result=await api('media/export',{id:imagePreview.id});notice('Unencrypted media saved: '+result.path);});
+
+function renderMediaStatus(){
+  const kind=$('media-kind').value;
+  if(view==='studio')$('model-select').value='studio:'+kind;
+  const model=(state?.media || [state?.image].filter(Boolean)).find(m=>m.kind===kind);
+  $('image-status').textContent=model?.available?model.description:installLabel(model?.installation)+' · generation stays disabled until verification passes.';
+  $('media-license').replaceChildren();
+  if(model){const link=element('a',model.license+' · model card');link.href=model.source;link.target='_blank';link.rel='noopener noreferrer';$('media-license').append(link);}
+  $('generate-image').disabled=!state?.unlocked || !model?.available || state?.busy || imageSending;
+}
+$('media-kind').onchange=()=>renderMediaStatus();
+
+function installLabel(progress){if(!progress)return 'Not installed / unverified';if(progress.status==='downloaded')return 'Downloaded · awaiting verification';return (Date.now()-progress.updatedAt>120000?'Download paused / retrying · ':'Downloading · ')+progress.percent+'%';}

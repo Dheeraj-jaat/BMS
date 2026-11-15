@@ -1,3 +1,9 @@
+# Immediate continuation
+
+1. Complete pinned model downloads using scripts/download-media.py (text <exact ID>, image, music, video). Verify text with scripts/verify-model.mjs; media with scripts/verify-media.py.
+2. Run scripts/evaluate-models.mjs for real text tasks. Run runtime/media-venv/bin/python scripts/evaluate-media.py <kind> for real generation; do not mark media tested before success. Inspect actual images/audio/video and test each through the application.
+3. Retest the top-right picker, draft retention, cancellation, media playback/export and lock in the actual browser. Update feature availability and records from evidence, then commit the passing work.
+
 # Next actions
 
 1. Expand model evaluations to multi-turn, coding, multilingual and adversarial source cases. The Thinking/Instruct mismatch is repaired and four synthetic checks pass, but general answer and citation quality remain unverified.

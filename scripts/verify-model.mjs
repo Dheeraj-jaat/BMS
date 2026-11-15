@@ -2,13 +2,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
-import {MODEL,MODEL_DIGEST} from '../packages/model-router/router.mjs';
+import {MODEL,MODEL_DIGEST,getModel} from '../packages/model-router/router.mjs';
 const root=path.resolve('runtime/models');
-const [name,tag]=MODEL.split(':');
+const selected=getModel(process.argv[2] || MODEL);
+const [name,tag]=selected.id.split(':');
 const manifestPath=path.join(root,'manifests/registry.ollama.ai/library',name,tag);
 const raw=fs.readFileSync(manifestPath);
 const digest=createHash('sha256').update(raw).digest('hex');
-if(digest!==MODEL_DIGEST)throw new Error('Downloaded manifest does not match the pinned version.');
+if(digest!==selected.digest)throw new Error('Downloaded manifest does not match the pinned version.');
 const manifest=JSON.parse(raw),verified=[];
 for(const layer of [manifest.config,...manifest.layers]){
   if(!/^sha256:[a-f0-9]{64}$/.test(layer.digest))throw new Error('Invalid layer digest.');
@@ -21,8 +22,8 @@ for(const layer of [manifest.config,...manifest.layers]){
   if(layer.mediaType==='application/vnd.ollama.image.license'){
     const license=fs.readFileSync(file,'utf8');
     if(!license.includes('Apache License')||!license.includes('Version 2.0'))throw new Error('Review the model license before using this model.');
-    fs.writeFileSync('LICENSES/Qwen3-Instruct-Apache-2.0.txt',license);
+    fs.writeFileSync(`LICENSES/${name}-${tag}-Apache-2.0.txt`,license);
   }
 }
-fs.writeFileSync('project/evidence/instruct-model-integrity.json',JSON.stringify({verifiedAt:new Date().toISOString(),model:MODEL,manifestDigest:digest,layers:verified},null,2)+'\n');
-console.log('Pinned manifest and '+verified.length+' layers verified for '+MODEL);
+fs.writeFileSync(`project/evidence/${name}-${tag}-integrity.json`,JSON.stringify({verifiedAt:new Date().toISOString(),model:selected.id,manifestDigest:digest,layers:verified},null,2)+'\n');
+console.log('Pinned manifest and '+verified.length+' layers verified for '+selected.id);

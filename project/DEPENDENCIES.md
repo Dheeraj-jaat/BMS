@@ -9,3 +9,7 @@ Model default must match packages/model-router/router.mjs. Model acquisition is 
 Update policy: no automatic application/model update. Review source, license, hash, tests, and rollback before updating. Production update signing and rollback controller are unimplemented.
 
 Default model: qwen3:4b-instruct-2507-q4_K_M; manifest SHA-256 0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0. Full model/layer hashes are in project/evidence/instruct-model-integrity.json and its Apache license is in LICENSES/Qwen3-Instruct-Apache-2.0.txt. Older model files remain in runtime/models for rollback.
+
+## Creative runtime under test
+Isolated runtime/media-venv (Python 3.12.14) contains MFLUX 0.24.0, Diffusers 0.43.0, Accelerate 1.13.0, imageio-ffmpeg 0.6.0, SciPy 1.17.0, PyTorch and Transformers. Exact installed versions are captured in evidence/image-runtime-requirements.txt. No global Python packages or OS network settings changed. The downloaded host/runtime dependencies are not yet a signed portable distribution or complete license/SBOM bundle.
+Pinned Hugging Face media revisions and license labels are in packages/media/models.json. Normal generation sets Hugging Face/Transformers offline mode and uses local safetensors files; no trust_remote_code or generated-code execution is enabled. Full third-party dependency audit remains pending.

@@ -31,3 +31,20 @@ test('changed model manifest prevents sending document content for inference',as
   await assert.rejects(chatLocal([{role:'user',content:'Question'}],[{citation:1,name:'Note.md',text:'Synthetic private content'}],AbortSignal.timeout(2000),endpoint),/manifest changed/);
   assert.equal(requests.length,0);
 });
+
+test('each model is routed by exact ID and manifest; unknown choices never reach runtime',async t=>{
+  const {MODELS,modelStatus}=await import('../packages/model-router/router.mjs');
+  const seen=[];
+  const server=http.createServer(async(req,res)=>{
+    res.setHeader('Content-Type','application/json');
+    if(req.url==='/api/tags')return res.end(JSON.stringify({models:MODELS.map(m=>({name:m.id,digest:m.digest}))}));
+    let raw='';for await(const part of req)raw+=part;seen.push(JSON.parse(raw).model);
+    res.end(JSON.stringify({done:true,done_reason:'stop',message:{content:'Done'}}));
+  });
+  await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>{server.closeAllConnections();server.close();});
+  const endpoint=`http://127.0.0.1:${server.address().port}`;
+  for(const model of MODELS){assert.equal((await modelStatus(endpoint,model.id)).available,true);await chatLocal([{role:'user',content:'Hello'}],[],AbortSignal.timeout(2000),endpoint,model.id);}
+  assert.deepEqual(seen,MODELS.map(m=>m.id));
+  await assert.rejects(chatLocal([],[],AbortSignal.timeout(2000),endpoint,'unknown'),/supported/);
+  assert.equal(seen.length,MODELS.length);
+});

@@ -5,8 +5,9 @@ import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { randomBytes, timingSafeEqual, randomUUID, createHash } from 'node:crypto';
 import { Vault, atomicWrite } from '../../packages/vault/vault.mjs';
-import { MODEL, retrieve, modelStatus, chatLocal } from '../../packages/model-router/router.mjs';
+import { MODEL, getModel, retrieve, modelStatus, chatLocal } from '../../packages/model-router/router.mjs';
 import { ensureRuntime } from '../../packages/model-router/runtime-service.mjs';
+import { imageStatus, generateImage, mediaStatus, generateMedia } from '../../packages/media/image.mjs';
 import { FEATURES } from '../../packages/shared-ui/features.mjs';
 
 const PUBLIC = fileURLToPath(new URL('./public/', import.meta.url));
@@ -21,16 +22,17 @@ const documentRevision = doc => createHash('sha256').update(JSON.stringify([doc.
 function validateDocument(doc) {
   if (typeof doc.name !== 'string' || !/\.(txt|md)$/i.test(doc.name) || doc.name.length>200 || typeof doc.text !== 'string' || !doc.text.trim() || doc.text.length>200000 || doc.text.includes('\0')) throw new Error('Choose a non-empty UTF-8 .txt or .md file, up to 200,000 characters.');
 }
-export function createApp({ dataRoot, infer = chatLocal, status = modelStatus, idleMs = 10 * 60 * 1000 } = {}) {
+export function createApp({ dataRoot, infer = chatLocal, status = modelStatus, imageInfer = generateImage, imageHealth = imageStatus, mediaInfer = generateMedia, mediaHealth = mediaStatus, idleMs = 10 * 60 * 1000 } = {}) {
   const vault = new Vault(dataRoot), token = randomBytes(32).toString('hex');
+  let preview = null;
   let lastActivity = Date.now(), active = null, generation = 0, mutation = false, failureCount = 0, retryAt = 0;
-  const lock = () => { generation++; active?.abort(); active = null; vault.lock(); };
+  const lock = () => { generation++; active?.abort(); active = null; preview=null; vault.lock(); };
   const audit = (state,event) => { state.audit = [...state.audit, { at: new Date().toISOString(), event }].slice(-100); };
   const timer = setInterval(() => { if (vault.unlocked && (Date.now() - lastActivity > idleMs || (!vault.ephemeral && !vault.exists))) lock(); }, Math.min(idleMs,1000)); timer.unref();
   const server = http.createServer(async (req,res) => {
     const send = (code,data) => { if (!res.headersSent) { res.writeHead(code, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(data)); } };
     res.setHeader('Cache-Control','no-store'); res.setHeader('X-Content-Type-Options','nosniff'); res.setHeader('Referrer-Policy','no-referrer');
-    res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
+    res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; media-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
     const expectedHost = `127.0.0.1:${server.address().port}`;
     if (req.headers.host !== expectedHost) return send(403,{ error: 'Host rejected.' });
     if (req.headers.origin && req.headers.origin !== `http://${expectedHost}`) return send(403,{ error: 'Origin rejected.' });
@@ -47,8 +49,9 @@ export function createApp({ dataRoot, infer = chatLocal, status = modelStatus, i
     let held = false;
     try {
       if (req.method === 'GET' && url.pathname === '/api/state') {
-        const model = await status();
-        return send(200,{ exists:vault.exists, unlocked:vault.unlocked, guest:vault.ephemeral, profile:vault.state?.profile, documents:vault.state?.documents.map(({id,name,text}) => ({id,name,characters:text.length})), messages:vault.state?.messages, audit:vault.state?.audit, busy:!!active, model, host:{ platform:os.platform(), arch:os.arch(), memoryGB:Math.round(os.totalmem()/1024**3) }, mode:'Local AI · network unrestricted', version:'0.1.3-dev' });
+        const selectedModel = vault.state?.selectedModel || MODEL;
+        const model = await status(undefined, selectedModel);
+        return send(200,{ exists:vault.exists, unlocked:vault.unlocked, guest:vault.ephemeral, profile:vault.state?.profile, documents:vault.state?.documents.map(({id,name,text}) => ({id,name,characters:text.length})), messages:vault.state?.messages, audit:vault.state?.audit, busy:!!active, selectedModel, model, image: imageHealth(), media: mediaHealth(), host:{ platform:os.platform(), arch:os.arch(), memoryGB:Math.round(os.totalmem()/1024**3) }, mode:'Local AI · network unrestricted', version:'0.1.4-dev' });
       }
       if (req.method === 'GET' && url.pathname === '/api/features') return send(200,FEATURES);
       if (req.method === 'GET' && url.pathname === '/api/backup') {
@@ -82,6 +85,12 @@ export function createApp({ dataRoot, infer = chatLocal, status = modelStatus, i
         return send(200,{ok:true});
       }
       if (!vault.unlocked) return send(423,{error:'Unlock your profile first.'});
+      if(['/api/image/export','/api/media/export'].includes(url.pathname)) {
+        if(!preview || b.id!==preview.id)return send(409,{error:'Generate media in this session before saving it.'});
+        const destination=path.join(vault.root,'exports',`AI_CORE-${preview.kind || 'image'}-${randomUUID()}.${preview.mime==='audio/wav'?'wav':preview.mime==='video/mp4'?'mp4':'png'}`);
+        atomicWrite(destination,Buffer.from(preview.data,'base64'));
+        return send(200,{path:destination});
+      }
       if(url.pathname==='/api/backup/create') {
         if(vault.ephemeral)return send(409,{error:'Save this temporary session as an encrypted profile before making a backup.'});
         const raw=fs.readFileSync(vault.file);
@@ -108,7 +117,14 @@ export function createApp({ dataRoot, infer = chatLocal, status = modelStatus, i
       }
       if (active) return send(409,{error:'Stop the current answer before changing your workspace.'});
       const next = structuredClone(vault.state);
-      if (url.pathname === '/api/document') {
+      if (url.pathname === '/api/model/select') {
+        if (typeof b.model !== 'string') throw new Error('Choose a supported local model.');
+        const chosen = getModel(b.model);
+        const health = await status(undefined, chosen.id);
+        if (requestGeneration !== generation || !vault.unlocked) return send(409,{error:'Workspace changed. Please retry.'});
+        if (!health.available) return send(409,{error:'This model is not installed with its verified manifest.'});
+        next.selectedModel = chosen.id; audit(next,'Local model changed'); vault.commit(next);
+      } else if (url.pathname === '/api/document') {
         validateDocument(b);
         if (next.documents.length>=30) throw new Error('This prototype supports up to 30 documents.');
         const doc={id:randomUUID(),name:b.name,text:b.text};
@@ -131,7 +147,20 @@ export function createApp({ dataRoot, infer = chatLocal, status = modelStatus, i
         next.messages=[]; audit(next,'Document and conversation references removed'); vault.commit(next);
       } else if (url.pathname === '/api/history/clear') {
         next.messages=[]; audit(next,'Conversation cleared'); vault.commit(next);
+      } else if (['/api/image','/api/media'].includes(url.pathname)) {
+        if(typeof b.prompt !== 'string' || !b.prompt.trim() || b.prompt.length>1500) throw new Error('Enter a creative prompt of 1–1,500 characters.');
+        const kind=url.pathname==='/api/image'?'image':b.kind;
+        if(!['image','music','video'].includes(kind))throw new Error('Choose an available media type.');
+        const controller=new AbortController();active=controller;const epoch=generation;
+        const timeout=setTimeout(()=>controller.abort(),300000);mutation=false;held=false;
+        try {
+          const selected=getModel(next.selectedModel || MODEL).id;
+          const result=await (kind==='image'?imageInfer(b.prompt,controller.signal,selected):mediaInfer(b.prompt,controller.signal,selected,kind));
+          if(epoch!==generation || !vault.unlocked || controller.signal.aborted)return send(409,{error:'Generation cancelled or workspace locked.'});
+          preview={...result,id:randomUUID()};return send(200,preview);
+        } finally {clearTimeout(timeout);if(active===controller)active=null;}
       } else if (url.pathname === '/api/chat') {
+        if(b.model!==undefined && b.model!==(next.selectedModel || MODEL))return send(409,{error:'The model changed in another tab. Check the model picker and send again.'});
         if (typeof b.message !== 'string' || !b.message.trim() || b.message.length>8000) throw new Error('Enter a message of 1–8,000 characters.');
         const sources = retrieve(b.message,next.documents);
         const messages = [...next.messages,{role:'user',content:b.message}];
@@ -139,9 +168,9 @@ export function createApp({ dataRoot, infer = chatLocal, status = modelStatus, i
         const timeout=setTimeout(()=>controller.abort(),120000);
         mutation=false; held=false;
         try {
-          const answer=await infer(messages,sources,controller.signal);
+          const answer=await infer(messages,sources,controller.signal,undefined,getModel(next.selectedModel || MODEL).id);
           if (epoch !== generation || !vault.unlocked || controller.signal.aborted) return send(409,{error:'Answer cancelled or profile locked. Nothing was saved.'});
-          next.messages=[...messages,{role:'assistant',content:answer,sources}].slice(-200);
+          next.messages=[...messages,{role:'assistant',content:answer,sources,model:next.selectedModel || MODEL}].slice(-200);
           audit(next,'Local answer saved'); vault.commit(next);
         } finally { clearTimeout(timeout); if (active===controller) active=null; }
       } else return send(404,{error:'Not found.'});
