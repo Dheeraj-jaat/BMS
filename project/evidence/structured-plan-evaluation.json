@@ -1,0 +1,90 @@
+{
+  "verifiedAt": "2026-11-16T13:31:00.637Z",
+  "results": [
+    {
+      "model": "qwen3:4b-instruct-2507-q4_K_M",
+      "seed": 1,
+      "passed": true,
+      "elapsedMs": 7479,
+      "answer": "Day 1: Variables and Console Output\nDeclare two variables: one for a name and one for an age. Print them to the console using console.log().\n\nDay 2: Conditional Statements\nWrite a condition that checks if a person is over 18. If yes, print 'Adult', otherwise print 'Minor'.\n\nDay 3: For Loops\nCreate a for loop that counts from 1 to 5 and prints each number to the console.\n\nDay 4: Functions\nWrite a function that takes a number as input and returns its square. Test it with 4.\n\nDay 5: While Loops\nUse a while loop to print numbers from 1 to 3, increasing by 1 each time.\n\nDay 6: Function with Parameters\nCreate a function that takes two numbers and returns their sum. Call it with 5 and 3.\n\nDay 7: User Input and Message Display\nBuild a simple program that asks the user for their name and age, then prints a greeting message with their details."
+    },
+    {
+      "model": "qwen3:4b-instruct-2507-q4_K_M",
+      "seed": 42,
+      "passed": true,
+      "elapsedMs": 6569,
+      "answer": "Day 1: Variables and Console Output\nDeclare two variables: one for a name and one for an age. Print them to the console using console.log().\n\nDay 2: Conditional Statements\nWrite a condition that checks if a person is over 18. If yes, print 'Adult', otherwise print 'Minor'.\n\nDay 3: For Loops\nCreate a for loop that counts from 1 to 5 and prints each number to the console.\n\nDay 4: Functions\nWrite a function that takes a number as input and returns its square. Test it with 4.\n\nDay 5: While Loops\nUse a while loop to print numbers from 1 to 3, increasing by 1 each time.\n\nDay 6: Function with Parameters\nCreate a function that takes two numbers and returns their sum. Call it with 5 and 3.\n\nDay 7: User Input and Message Display\nBuild a simple program that asks the user for their name and age, then prints a greeting message with their details."
+    },
+    {
+      "model": "qwen3:4b-instruct-2507-q4_K_M",
+      "seed": 987,
+      "passed": true,
+      "elapsedMs": 6522,
+      "answer": "Day 1: Variables and Console Output\nDeclare two variables: one for a name and one for an age. Print them to the console using console.log().\n\nDay 2: Conditional Statements\nWrite a condition that checks if a person is over 18. If yes, print 'Adult', otherwise print 'Minor'.\n\nDay 3: For Loops\nCreate a for loop that counts from 1 to 5 and prints each number to the console.\n\nDay 4: Functions\nWrite a function that takes a number as input and returns its square. Test it with 4.\n\nDay 5: While Loops\nUse a while loop to print numbers from 1 to 3, increasing by 1 each time.\n\nDay 6: Function with Parameters\nCreate a function that takes two numbers and returns their sum. Call it with 5 and 3.\n\nDay 7: User Input and Message Display\nBuild a simple program that asks the user for their name and age, then prints a greeting message with their details."
+    },
+    {
+      "model": "qwen2.5-coder:7b-instruct-q4_K_M",
+      "seed": 1,
+      "passed": true,
+      "elapsedMs": 21784,
+      "answer": "Day 1: Introduction to JavaScript\nCreate a simple script that logs 'Hello, World!' to the console.\n\nDay 2: Variables and Data Types\nDeclare a variable for each of the following data types: string, number, boolean, and array. Log each variable to the console.\n\nDay 3: Conditional Statements\nWrite a script that checks if a number is even or odd and logs the result to the console.\n\nDay 4: Loops\nCreate a loop that logs the numbers 1 to 10 to the console.\n\nDay 5: Functions\nWrite a function that takes two numbers as arguments and returns their sum. Call the function with two numbers and log the result.\n\nDay 6: DOM Manipulation\nCreate an HTML file with a button. Write a script that changes the button's text to 'Clicked!' when it is clicked.\n\nDay 7: Event Handling\nWrite a script that logs the current time every second to the console when a button is clicked."
+    },
+    {
+      "model": "qwen2.5-coder:7b-instruct-q4_K_M",
+      "seed": 42,
+      "passed": true,
+      "elapsedMs": 14268,
+      "answer": "Day 1: Introduction to JavaScript\nCreate a simple script that logs 'Hello, World!' to the console.\n\nDay 2: Variables and Data Types\nDeclare a variable for each of the following data types: string, number, boolean, and array. Log each variable to the console.\n\nDay 3: Conditional Statements\nWrite a script that checks if a number is even or odd and logs the result to the console.\n\nDay 4: Loops\nCreate a loop that logs the numbers 1 to 10 to the console.\n\nDay 5: Functions\nWrite a function that takes two numbers as arguments and returns their sum. Call the function with two numbers and log the result.\n\nDay 6: DOM Manipulation\nCreate an HTML file with a button. Write a script that changes the button's text to 'Clicked!' when it is clicked.\n\nDay 7: Event Handling\nWrite a script that logs the current time every second to the console when a button is clicked."
+    },
+    {
+      "model": "qwen2.5-coder:7b-instruct-q4_K_M",
+      "seed": 987,
+      "passed": true,
+      "elapsedMs": 14133,
+      "answer": "Day 1: Introduction to JavaScript\nCreate a simple script that logs 'Hello, World!' to the console.\n\nDay 2: Variables and Data Types\nDeclare a variable for each of the following data types: string, number, boolean, and array. Log each variable to the console.\n\nDay 3: Conditional Statements\nWrite a script that checks if a number is even or odd and logs the result to the console.\n\nDay 4: Loops\nCreate a loop that logs the numbers 1 to 10 to the console.\n\nDay 5: Functions\nWrite a function that takes two numbers as arguments and returns their sum. Call the function with two numbers and log the result.\n\nDay 6: DOM Manipulation\nCreate an HTML file with a button. Write a script that changes the button's text to 'Clicked!' when it is clicked.\n\nDay 7: Event Handling\nWrite a script that logs the current time every second to the console when a button is clicked."
+    },
+    {
+      "model": "qwen2.5:7b-instruct-q4_K_M",
+      "seed": 1,
+      "passed": true,
+      "elapsedMs": 16651,
+      "answer": "Day 1: Variables and Data Types\nDeclare variables for different data types (number, string, boolean) and log them to the console.\n\nDay 2: Operators\nWrite expressions using arithmetic and comparison operators, and log the results.\n\nDay 3: Conditional Statements\nCreate a program that checks if a number is even or odd and logs the result.\n\nDay 4: Loops\nWrite a loop that logs numbers from 1 to 10.\n\nDay 5: Functions\nCreate a function that takes a number as an argument and returns its square.\n\nDay 6: Arrays\nDeclare an array with 5 elements and log each element to the console.\n\nDay 7: Objects\nCreate an object to represent a book (title, author, year) and log its properties to the console."
+    },
+    {
+      "model": "qwen2.5:7b-instruct-q4_K_M",
+      "seed": 42,
+      "passed": true,
+      "elapsedMs": 10495,
+      "answer": "Day 1: Variables and Data Types\nDeclare variables for different data types (number, string, boolean) and log them to the console.\n\nDay 2: Operators\nWrite expressions using arithmetic and comparison operators, and log the results.\n\nDay 3: Conditional Statements\nCreate a program that checks if a number is even or odd and logs the result.\n\nDay 4: Loops\nWrite a loop that logs numbers from 1 to 10.\n\nDay 5: Functions\nCreate a function that takes a number as an argument and returns its square.\n\nDay 6: Arrays\nDeclare an array with 5 elements and log each element to the console.\n\nDay 7: Objects\nCreate an object to represent a book (title, author, year) and log its properties to the console."
+    },
+    {
+      "model": "qwen2.5:7b-instruct-q4_K_M",
+      "seed": 987,
+      "passed": true,
+      "elapsedMs": 10530,
+      "answer": "Day 1: Variables and Data Types\nDeclare variables for different data types (number, string, boolean) and log them to the console.\n\nDay 2: Operators\nWrite expressions using arithmetic and comparison operators, and log the results.\n\nDay 3: Conditional Statements\nCreate a program that checks if a number is even or odd and logs the result.\n\nDay 4: Loops\nWrite a loop that logs numbers from 1 to 10.\n\nDay 5: Functions\nCreate a function that takes a number as an argument and returns its square.\n\nDay 6: Arrays\nDeclare an array with 5 elements and log each element to the console.\n\nDay 7: Objects\nCreate an object to represent a book (title, author, year) and log its properties to the console."
+    },
+    {
+      "model": "qwen2.5-coder:1.5b-instruct-q4_K_M",
+      "seed": 1,
+      "passed": true,
+      "elapsedMs": 5085,
+      "answer": "Day 1: Introduction to JavaScript\nCreate a simple JavaScript program that prints 'Hello, World!' to the console.\n\nDay 2: Variables\nWrite a program that declares and initializes a variable with a string value.\n\nDay 3: Data Types\nCreate a program that declares and initializes variables with different data types.\n\nDay 4: Conditionals\nWrite a program that uses if-else statements to check the value of a variable.\n\nDay 5: Loops\nWrite a program that uses for and while loops to iterate over an array.\n\nDay 6: Functions\nWrite a program that defines and calls a function to add two numbers.\n\nDay 7: Arrays\nWrite a program that uses arrays to store and manipulate data."
+    },
+    {
+      "model": "qwen2.5-coder:1.5b-instruct-q4_K_M",
+      "seed": 42,
+      "passed": true,
+      "elapsedMs": 3120,
+      "answer": "Day 1: Introduction to JavaScript\nCreate a simple JavaScript program that prints 'Hello, World!' to the console.\n\nDay 2: Variables\nWrite a program that declares and initializes a variable with a string value.\n\nDay 3: Data Types\nCreate a program that declares and initializes variables with different data types.\n\nDay 4: Conditionals\nWrite a program that uses if-else statements to check the value of a variable.\n\nDay 5: Loops\nWrite a program that uses for and while loops to iterate over an array.\n\nDay 6: Functions\nWrite a program that defines and calls a function to add two numbers.\n\nDay 7: Arrays\nWrite a program that uses arrays to store and manipulate data."
+    },
+    {
+      "model": "qwen2.5-coder:1.5b-instruct-q4_K_M",
+      "seed": 987,
+      "passed": true,
+      "elapsedMs": 3264,
+      "answer": "Day 1: Introduction to JavaScript\nCreate a simple JavaScript program that prints 'Hello, World!' to the console.\n\nDay 2: Variables\nWrite a program that declares and initializes a variable with a string value.\n\nDay 3: Data Types\nCreate a program that declares and initializes variables with different data types.\n\nDay 4: Conditionals\nWrite a program that uses if-else statements to check the value of a variable.\n\nDay 5: Loops\nWrite a program that uses for and while loops to iterate over an array.\n\nDay 6: Functions\nWrite a program that defines and calls a function to add two numbers.\n\nDay 7: Arrays\nWrite a program that uses arrays to store and manipulate data."
+    }
+  ],
+  "limitations": "Synthetic seven-day JavaScript plans across three seeds and four models. Checks structure and basic topic vocabulary, not instructional accuracy or general model reliability."
+}

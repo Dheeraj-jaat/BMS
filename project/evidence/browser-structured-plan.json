@@ -1,0 +1,23 @@
+{
+  "verifiedAt": "2026-11-16T13:35:05.516913+00:00",
+  "syntheticTemporarySession": true,
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "planPrompt": "Create a practical seven-day JavaScript study plan, with daily exercises.",
+  "dayHeadings": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "typedWhileGenerating": true,
+  "draftRetainedAfterCompletion": true,
+  "draftRetainedAcrossModelSwitch": true,
+  "switchedTo": "qwen2.5-coder:7b-instruct-q4_K_M",
+  "browserWarningsOrErrors": [],
+  "updatedAppOpened": true,
+  "restartOnlyWhileLockedAndIdle": true,
+  "limits": "Browser checks demonstrate this synthetic flow only; plan teaching quality was not graded."
+}

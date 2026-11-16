@@ -1,5 +1,5 @@
 {
-  "verifiedAt": "2026-11-16T10:21:07.735Z",
+  "verifiedAt": "2026-11-16T13:29:00.679Z",
   "model": "qwen3:4b-instruct-2507-q4_K_M",
   "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
   "results": [
@@ -7,29 +7,28 @@
       "name": "arithmetic",
       "seed": 42,
       "passed": true,
-      "elapsedMs": 3682,
+      "elapsedMs": 304,
       "answer": "4"
     },
     {
       "name": "capabilities",
       "seed": 42,
       "passed": true,
-      "elapsedMs": 3967,
+      "elapsedMs": 3329,
       "answer": "- AI_CORE is a development preview featuring local chat capabilities with text and Markdown note creation, reading, editing, search, and retrieval.  \n- It supports one encrypted profile for user data, with encryption at rest applied to stored notes and session data.  \n- Temporary sessions are available, allowing users to interact without persistent data retention.  \n- It enables encrypted backup and restore of user content, ensuring data integrity across devices.  \n- The system does not support web browsing, shell execution, or cloud integrations; all operations occur locally."
     },
     {
       "name": "seven-day plan",
       "seed": 42,
-      "passed": false,
-      "elapsedMs": 9118,
-      "answer": "**7-Day JavaScript Study Plan**\n\n**Day 1: Basics**  \n- Learn variables, data types, operators  \n- Exercise: Create a script that calculates the area of a rectangle  \n\n**Day 2: Control Flow**  \n- Study if/else, switch, loops (for, while)  \n- Exercise: Build a program that checks if a number is prime  \n\n**Day 3: Functions**  \n- Learn function declaration, parameters, return values  \n- Exercise: Write a function that reverses a string  \n\n**Day -4: Arrays & Objects**  \n- Study array methods (push, pop, map, filter) and object properties  \n- Exercise: Create a shopping list app with add/remove items  \n\n**Day 5: DOM Basics**  \n- Learn how to manipulate HTML elements in the browser  \n- Exercise: Add a button that changes the background color on click  \n\n**Day 6: Error Handling & Debugging**  \n- Study try/catch, console.log, debugging techniques  \n- Exercise: Write a script that handles division by zero  \n\n**Day 7: Review & Mini Project**  \n- Review all concepts  \n- Exercise: Build a simple calculator with input and output  \n\n*Note: All exercises should be implemented in a browser-based JavaScript environment (e.g., browser console or CodePen).*",
-      "error": "The input did not match the regular expression /Day 4/i. Input:\n\n'**7-Day JavaScript Study Plan**\\n' +\n  '\\n' +\n  '**Day 1: Basics**  \\n' +\n  '- Learn variables, data types, operators  \\n' +\n  '- Exercise: Create a script that calculates the area of a rectangle  \\n' +\n  '\\n' +\n  '**Day 2: Control Flow**  \\n' +\n  '- Study if/else, switch, loops (for, while)  \\n' +\n  '- Exercise: Build a program that checks if a number is prime  \\n' +\n  '\\n' +\n  '**Day 3: Functions**  \\n' +\n  '- Learn function declaration, parameters, return values  \\n' +\n  '- Exercise: Write a function that reverses a string  \\n' +\n  '\\n' +\n  '**Day -4: Arrays & Objects**  \\n' +\n  '- Study array methods (push, pop, map, filter) and object properties  \\n' +\n  '- Exercise: Create a shopping list app with add/remove items  \\n' +\n  '\\n' +\n  '**Day 5: DOM Basics**  \\n' +\n  '- Learn how to manipulate HTML elements in the browser  \\n' +\n  '- Exercise: Add a button that changes the background color on click  \\n' +\n  '\\n' +\n  '**Day 6: Error Handling & Debugging**  \\n' +\n  '- Study try/catch, console.log, debugging techniques  \\n' +\n  '- Exercise: Write a script that handles division by zero  \\n' +\n  '\\n' +\n  '**Day 7: Review & Mini Project**  \\n' +\n  '- Review all concepts  \\n' +\n  '- Exercise: Build a simple calculator with input and output  \\n' +\n  '\\n' +\n  '*Note: All exercises should be implemented in a browser-based JavaScript environment (e.g., browser console or CodePen).*'\n"
+      "passed": true,
+      "elapsedMs": 6618,
+      "answer": "Day 1: Basics of JavaScript Syntax\nWrite a function that adds two numbers and returns the result.\n\nDay 2: Conditional Statements\nCreate a program that checks if a number is even or odd and logs the result to the console.\n\nDay 3: Variables and Data Types\nBuild a function that takes a string and returns its length.\n\nDay 4: Loops and Iteration\nWrite a loop that prints numbers from 1 to 10.\n\nDay 5: Arrays and Functions\nCreate a function that takes an array and returns the sum of all elements.\n\nDay 6: Function Composition and Operations\nBuild a simple calculator that performs addition, subtraction, multiplication, and division.\n\nDay 7: User Interaction and Code Structure\nRefactor the calculator to use a menu system and handle user input via prompts."
     },
     {
       "name": "revised note citation",
       "seed": 42,
       "passed": true,
-      "elapsedMs": 859,
+      "elapsedMs": 874,
       "answer": "The observatory moved to Osaka [1]."
     }
   ],

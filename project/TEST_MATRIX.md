@@ -20,7 +20,11 @@
 | Idle lock | tests/server.test.mjs | Passing |
 | Guest session, save-to-vault, existing-vault protection | tests/server.test.mjs | Passing |
 | Actual local-model answer and citation | scripts/live-smoke.mjs | Passing on M4 |
-| Instruct arithmetic, capabilities, seven-day plan, citation | scripts/evaluate-local.mjs | Latest: 3/4 pass; seven-day numbering fails, recorded as a model-quality defect |
+| Instruct arithmetic, capabilities, seven-day plan, citation | scripts/evaluate-local.mjs | 4/4 pass; prior numbering failure retained in local-model-before-structured-plans.json |
+| Seven-day study plans, four text models, three seeds, short conversation | scripts/evaluate-plans.mjs | 12/12 pass; shape/basic topic checks, not instructional quality |
+| One/fourteen-day study-plan boundaries | plan-boundary-evaluation.json | Both pass on the default model, seed 42 |
+| Structured-plan routing, malformed response, count/field validation and cancellation | tests/plans.test.mjs, tests/router.test.mjs | Passing; custom formats and document-based answers remain ordinary chat |
+| Real browser plan, typing during generation, draft retention through completion/model switch | browser-structured-plan.json | Passing; sequential Day 1–7, no observed console warnings/errors |
 | Instruct manifest and all layer hashes | scripts/verify-model.mjs | Passing |
 | Model cutoff/empty/oversized/reasoning handling | tests/router.test.mjs | Passing |
 | New draft during prior answer / failed note-save retry | Synthetic browser fixture | Passing |

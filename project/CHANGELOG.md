@@ -1,11 +1,12 @@
 # Changelog
 
 ## 0.1.4-dev
+- Fixed misnumbered study-plan headings with schema-constrained entries, count validation and app-rendered numbering; retained earlier failing evidence.
 - Added a visible top-right switcher for four pinned local text models and three creative models.
 - Added local image, short music and short video previews with explicit PNG/WAV/MP4 exports.
 - Added real-media integrity/generation checks, offline model loading, license labels and generation progress.
 - Fixed cancellation and oversized-output races, preserved typing across model switches, and repaired media packaging/runtime paths.
-- Expanded failure-path coverage to 38 passing tests. Native remains experimental.
+- Expanded failure-path coverage to 44 passing tests. Native remains experimental.
 
 ## 0.1.3-dev
 - Replaced the cutoff-prone Thinking default with pinned Qwen3 4B Instruct 2507 and verified all model layers.

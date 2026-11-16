@@ -1,12 +1,12 @@
 # Immediate continuation
 
-1. Address the documented long-plan numbering defect and broader model capability/citation fidelity. The four-model short suite passes 20/20; the extended Qwen3 suite remains 3/4. Keep the failing evidence and exact assertions.
-2. Extend real-model coverage beyond the current synthetic set, including longer conversations, varied seeds, structured output and sustained use. Do not promise zero errors from the current checks.
+1. Broaden capability/citation fidelity checks, including unsupported app claims. The specific study-plan numbering defect is fixed for the narrow structured route: extended Qwen3 4/4, four-model short suite 20/20, varied-seed plans 12/12, default 1/14-day boundaries pass. Prior failures and original extended assertions are preserved.
+2. Extend real-model coverage to longer conversations, multilingual tasks, adversarial excerpts, custom-format plans and sustained use. Structured study-plan tests currently verify shape and basic topic relevance, not teaching quality. Do not promise zero errors from these checks.
 3. All seven selected models are installed; image/music/video generation, export, cancellation and lock have passed in the actual browser. The full product brief and native reliability still require the work below.
 
 # Next actions
 
-1. Expand model evaluations to multi-turn, coding, multilingual and adversarial source cases. The Thinking/Instruct mismatch is repaired and four synthetic checks pass, but general answer and citation quality remain unverified.
+1. Expand model evaluations to longer multi-turn, coding, multilingual and adversarial source cases. Short three-turn plan fixtures pass, but general answer and citation quality remain unverified.
 2. Extend browser coverage to accessibility, multi-tab editing, and longer sessions. Notes now support creation, reading, editing, and content search with failure-path tests.
 3. Resolve native cold-start/file-access behavior with an explicit storage chooser and real clean-host tests. Keep it experimental until these pass.
 4. Replace the development vault format with reviewed envelope encryption, separate wrapped data keys, recovery keys, and tested migration/rollback.

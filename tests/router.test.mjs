@@ -32,6 +32,27 @@ test('changed model manifest prevents sending document content for inference',as
   assert.equal(requests.length,0);
 });
 
+test('daily plans use a schema and render validated model content',async t=>{
+  const days=Array.from({length:7},(_,i)=>({title:`Topic ${i+1}`,exercise:'Write a small example.'}));
+  const {endpoint,requests}=await runtime(t,{done:true,message:{content:JSON.stringify({days})}});
+  const answer=await chatLocal([{role:'user',content:'Create a seven-day JavaScript study plan.'}],[],AbortSignal.timeout(2000),endpoint);
+  assert.deepEqual([...answer.matchAll(/^Day (\d+):/gm)].map(m=>Number(m[1])),[1,2,3,4,5,6,7]);
+  assert.equal(requests[0].format.properties.days.minItems,7);
+  assert.equal(requests[0].format.properties.days.maxItems,7);
+  assert.equal(requests[0].model,MODEL);
+  assert.equal(requests[0].options.temperature,0);
+});
+
+test('invalid model plans fail without returning partial output; other formats remain ordinary chat',async t=>{
+  const {endpoint,requests}=await runtime(t,{done:true,message:{content:'An ordinary answer.'}});
+  await assert.rejects(chatLocal([{role:'user',content:'Create a seven-day JavaScript study plan.'}],[],AbortSignal.timeout(2000),endpoint),/invalid daily plan/);
+  assert.equal(await chatLocal([{role:'user',content:'Create a seven-day plan in JSON.'}],[],AbortSignal.timeout(2000),endpoint),'An ordinary answer.');
+  assert.equal(requests[1].format,undefined);
+  const signal=AbortSignal.abort();
+  await assert.rejects(chatLocal([{role:'user',content:'Create a seven-day study plan.'}],[],signal,endpoint),{name:'AbortError'});
+  assert.equal(requests.length,2);
+});
+
 test('each model is routed by exact ID and manifest; unknown choices never reach runtime',async t=>{
   const {MODELS,modelStatus}=await import('../packages/model-router/router.mjs');
   const seen=[];

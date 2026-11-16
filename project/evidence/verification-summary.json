@@ -1,11 +1,11 @@
 {
-  "verifiedAt": "2026-11-16T10:32:54.409569+00:00",
+  "verifiedAt": "2026-11-16T13:33:43.573165+00:00",
   "version": "0.1.4-dev",
   "automatedTests": {
-    "passed": 38,
+    "passed": 44,
     "failed": 0
   },
-  "javascriptSyntaxFiles": 19,
+  "javascriptSyntaxFiles": 22,
   "pythonCompilation": "passed",
   "experimentalNativeBuildAndAdHocSignature": "passed",
   "textModelSmoke": {
@@ -14,11 +14,9 @@
     "seed": 42
   },
   "extendedDefaultModelQuality": {
-    "passed": 3,
+    "passed": 4,
     "total": 4,
-    "failedCases": [
-      "seven-day plan"
-    ]
+    "failedCases": []
   },
   "realMediaGeneration": [
     "image",
@@ -31,10 +29,32 @@
     "MP4"
   ],
   "knownLimits": [
-    "Long-plan model numbering defect remains",
+    "Ordinary chat may still misformat answers or make unsupported claims; structured plans do not guarantee content accuracy",
     "Music/video weights are noncommercial",
     "Media clips are short; generation takes time",
     "Native reliability and the full master brief remain incomplete"
   ],
-  "ssdWrites": false
+  "ssdWrites": false,
+  "structuredPlanQuality": {
+    "passed": 12,
+    "total": 12,
+    "seeds": [
+      1,
+      42,
+      987
+    ],
+    "textModels": 4,
+    "limits": "Shape and basic topic checks only; not instructional correctness."
+  },
+  "planBoundaryChecks": {
+    "passed": 2,
+    "total": 2,
+    "days": [
+      1,
+      14
+    ],
+    "model": "default",
+    "seed": 42
+  },
+  "browserStructuredPlanAndDraftRetention": "passed"
 }

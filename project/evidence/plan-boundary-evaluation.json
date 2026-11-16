@@ -1,0 +1,19 @@
+{
+  "verifiedAt": "2026-11-16T13:32:05.655Z",
+  "model": "qwen3:4b-instruct-2507-q4_K_M",
+  "seed": 42,
+  "results": [
+    {
+      "days": 1,
+      "passed": true,
+      "elapsedMs": 5152,
+      "answer": "Day 1: Filter Even Numbers in Array\nWrite a function that takes an array and returns a new array with only the even numbers."
+    },
+    {
+      "days": 14,
+      "passed": true,
+      "elapsedMs": 14799,
+      "answer": "Day 1: Basics of Arrays and Filtering\nWrite a function that takes an array and returns a new array with only the even numbers.\n\nDay 2: Understanding Primes and Conditionals\nCreate a function that checks if a number is prime and returns true or false.\n\nDay 3: Basic Arithmetic Operations\nBuild a simple calculator that performs addition, subtraction, multiplication, and division.\n\nDay 4: String Manipulation with Loops\nWrite a function that reverses a string using only loops.\n\nDay 5: Finding Maximum Without Built-Ins\nImplement a function that finds the maximum value in an array without using built-in methods.\n\nDay 6: Regex for Email Validation\nCreate a function that validates an email address using regular expressions.\n\nDay 7: Random Number Generation\nWrite a function that generates a random number between 1 and 100.\n\nDay 8: Palindrome Detection\nBuild a function that checks if a string is a palindrome (reads the same backward and forward).\n\nDay 9: Array Mapping with Loops\nCreate a function that maps an array of numbers to their squares using a loop.\n\nDay 10: Removing Duplicates with Loops\nWrite a function that removes duplicates from an array using a loop.\n\nDay 11: Recursion with Factorial\nImplement a function that calculates the factorial of a number recursively.\n\nDay 12: Decimal to Binary Conversion\nCreate a function that converts a decimal number to binary using loops.\n\nDay 13: String Character Validation\nWrite a function that checks if a string contains only letters and numbers.\n\nDay 14: Simple To-Do List with Functions\nBuild a simple to-do list app with add, remove, and display functions."
+    }
+  ]
+}
