@@ -1,5 +1,5 @@
 """Actual generation and format tests; only then mark the pinned media model ready."""
-import base64, io, json, pathlib, subprocess, sys, time, urllib.request, wave
+import base64, datetime, io, json, pathlib, subprocess, sys, time, urllib.request, wave
 root=pathlib.Path(__file__).resolve().parents[1];kind=sys.argv[1]
 model=next(m for m in json.loads((root/'packages/media/models.json').read_text()) if m['kind']==kind)
 marker=root/'runtime'/model['folder']/'verified.json';record=json.loads(marker.read_text());assert record['revision']==model['revision']
@@ -32,6 +32,6 @@ else:
     assert len(frames)==16 and np.std(frames)>10
     assert np.mean(np.abs(frames[0].astype(float)-frames[-1].astype(float)))>0.5, 'Video has no detectable motion'
 artifacts=root/'runtime/test-media';artifacts.mkdir(exist_ok=True);(artifacts/(kind+'.'+extension)).write_bytes(raw)
-record['tested']=True;record['test']={'seed':42,'elapsedSeconds':round(time.monotonic()-start,2),'bytes':len(raw),'mime':data['mime']};marker.write_text(json.dumps(record,indent=2))
+record['tested']=True;record['test']={'model':model['id'],'revision':model['revision'],'verifiedAt':datetime.datetime.now(datetime.timezone.utc).isoformat(),'seed':42,'elapsedSeconds':round(time.monotonic()-start,2),'bytes':len(raw),'mime':data['mime']};marker.write_text(json.dumps(record,indent=2))
 (root/'project/evidence'/('media-'+kind+'-generation.json')).write_text(json.dumps(record['test'],indent=2))
 print(kind,'generation PASS',record['test'])

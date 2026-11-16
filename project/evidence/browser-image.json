@@ -1,0 +1,11 @@
+{
+  "testedAt": "2026-11-16",
+  "checks": [
+    "Selected FLUX.2 in top-right picker",
+    "Actual 512x512 generation decoded in app",
+    "Elapsed time and Stop visible while running",
+    "Explicit PNG export exists",
+    "Export visually matches mountain bookshop watercolor prompt"
+  ],
+  "limitations": "Single synthetic image; output quality varies."
+}

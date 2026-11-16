@@ -1,0 +1,72 @@
+{
+  "revision": "8227dddca75a8561bf858d604cc5dae52b954d01",
+  "repo": "damo-vilab/text-to-video-ms-1.7b",
+  "verified": [
+    {
+      "file": "README.md",
+      "size": 6862,
+      "hash": "8c804a3e1c2e154b4fd03619c74f62e4a5a48eed"
+    },
+    {
+      "file": "model_index.json",
+      "size": 384,
+      "hash": "26ae1fd8a1af9dcf1ab631567bf64a4bff859019"
+    },
+    {
+      "file": "scheduler/scheduler_config.json",
+      "size": 465,
+      "hash": "5a470eb7600024f82ef81bd62bcc89c360110d4d"
+    },
+    {
+      "file": "text_encoder/config.json",
+      "size": 644,
+      "hash": "26222e0cc5cbc85f46dd18782e327b11ce3fa5d5"
+    },
+    {
+      "file": "text_encoder/model.fp16.safetensors",
+      "size": 680821102,
+      "hash": "6ab158327d06ce861b5c78843672c78433ea82fcf03f142097ba204b81251cd2"
+    },
+    {
+      "file": "tokenizer/merges.txt",
+      "size": 524619,
+      "hash": "76e821f1b6f0a9709293c3b6b51ed90980b3166b"
+    },
+    {
+      "file": "tokenizer/special_tokens_map.json",
+      "size": 460,
+      "hash": "ae0c5be6f35217e51c4c000fd325d8de0294e99c"
+    },
+    {
+      "file": "tokenizer/tokenizer_config.json",
+      "size": 755,
+      "hash": "3baf9da0bd70a98f4d11b784d094285246e2cc19"
+    },
+    {
+      "file": "tokenizer/vocab.json",
+      "size": 1059962,
+      "hash": "469be27c5c010538f845f518c4f5e8574c78f7c8"
+    },
+    {
+      "file": "unet/config.json",
+      "size": 787,
+      "hash": "a58a0e0e6959becb5996e8abc4aae21495b95258"
+    },
+    {
+      "file": "unet/diffusion_pytorch_model.fp16.safetensors",
+      "size": 2822650226,
+      "hash": "f972e78d39735baa09aab1cf60dd19f213e32f1c5a89382385e1a7f647b2e537"
+    },
+    {
+      "file": "vae/config.json",
+      "size": 657,
+      "hash": "039671ce08a88f9493c392fd39973a8997a993b6"
+    },
+    {
+      "file": "vae/diffusion_pytorch_model.fp16.safetensors",
+      "size": 167335350,
+      "hash": "c8b011e5a18c53888d51a81aa28223ddec87b450c14dc9650d9c3ebbcd17624e"
+    }
+  ],
+  "tested": false
+}

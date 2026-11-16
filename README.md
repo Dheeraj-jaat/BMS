@@ -1,6 +1,6 @@
 # AI_CORE — development preview
 
-A local command center with encrypted profiles, local Qwen chat, and text-document retrieval. This is a tested development slice, not the complete portable AI computer in the build brief.
+A local command center with an encrypted profile, selectable Qwen chat, text-document retrieval, and local image/music/video previews. This is a tested development slice, not the complete portable AI computer in the build brief.
 
 ## Start on this Mac
 
@@ -17,13 +17,13 @@ Host prerequisites: Node.js >=22, Python 3, and Ollama. This Mac already has the
 
 Profiles are stored in runtime/user/profile.aicore. The per-launch session secret is in runtime/user/session.json, excluded from Git. An earlier native preview used releases/runtime/user; do not overwrite that directory if you used it. Models live under runtime/models, runtime-owned configuration under runtime/ollama-home, and local diagnostics under runtime/*.log.
 
-## Model and creative expansion (in progress)
+## Models and creative previews
 
 The top-right **Model** picker routes to a pinned text model and preserves the current conversation. The catalog includes Qwen3 4B Instruct, Qwen Coder 1.5B/7B, and Qwen 2.5 7B. An unavailable choice is disabled; a catalog entry does not mean its weights are installed.
 
-The **Creative studio** integrates FLUX.2 Klein images, MusicGen short instrumentals and ModelScope short videos. Each media model remains disabled until its pinned files and a real generation test pass. Model downloads are still in progress as of November 15; do not interpret synthetic API tests as successful inference. MusicGen and ModelScope weights use CC-BY-NC-4.0 (noncommercial); FLUX.2 Klein 4B uses Apache-2.0. Model cards are linked in the app.
+The **Creative studio** integrates FLUX.2 Klein images, MusicGen short instrumentals and ModelScope short videos. Each media model remains disabled until its pinned files and a real generation test pass. All seven selected models are installed on this Mac as of November 16; real image, music and video generation checks passed. Chat quality evaluations and browser checks are recorded in project/evidence. MusicGen and ModelScope weights use CC-BY-NC-4.0 (noncommercial); FLUX.2 Klein 4B uses Apache-2.0. Model cards are linked in the app.
 
-Previews stay in memory and clear on lock/reload. **Save media to disk** explicitly writes an unencrypted PNG/WAV/MP4 under runtime/user/exports; these exports are not part of encrypted profile backups. Only one app generation runs at a time. Media inference runs in a bounded local child process, with cancellation and no cloud fallback. Image/video quality, memory pressure and generation time still need real-model verification on this machine.
+Previews stay in memory and clear on lock/reload. **Save media to disk** explicitly writes an unencrypted PNG/WAV/MP4 under runtime/user/exports; these exports are not part of encrypted profile backups. Only one app generation runs at a time. Media inference runs in a bounded local child process, with cancellation and no cloud fallback. Measured first image generation took about 65 seconds, music about 37 seconds, and a two-second video about 172 seconds. Times and output quality vary; these are short previews, not full-length productions.
 
 Installers and evaluators (explicit operations; normal launch never downloads):
 
@@ -52,7 +52,7 @@ The media installer also accepts `music` and `video`. The resumable installer us
 
 No independent security review. No password recovery key. The vault format is a prototype built on Node's standard cryptography API, not an audited vault product. JavaScript memory cannot guarantee secret erasure. Host compromise defeats the application boundary. Host network access remains unrestricted; this is not enforced Offline mode. Retrieved sources do not guarantee a model's claims are supported. A small model can give incorrect answers.
 
-Only text and Markdown imports are supported. No PDF/Office parser, malware scanner, separate browser, multiple profiles, cloud providers, studios, automated workflows, VPN/Tor, security lab, signed updater, or Windows/Linux release exists yet. SSD surprise-removal, sustained endurance, low-space behavior, and cross-platform operation are not fully verified.
+Only text and Markdown imports are supported. No PDF/Office parser, malware scanner, separate browser, multiple profiles, cloud providers, complete creative editors, automated workflows, VPN/Tor, security lab, signed updater, or Windows/Linux release exists yet. SSD surprise-removal, sustained endurance, low-space behavior, and cross-platform operation are not fully verified.
 
 ## Development
 

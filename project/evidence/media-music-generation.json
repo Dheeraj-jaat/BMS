@@ -1,0 +1,9 @@
+{
+  "seed": 42,
+  "elapsedSeconds": 36.68,
+  "bytes": 323884,
+  "mime": "audio/wav",
+  "model": "musicgen-small",
+  "revision": "4c8334b02c6ec4e8664a91979669a501ec497792",
+  "verifiedAt": "2026-11-15T13:09:11.710176+00:00"
+}

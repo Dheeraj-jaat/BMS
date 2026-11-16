@@ -1,0 +1,52 @@
+{
+  "revision": "4c8334b02c6ec4e8664a91979669a501ec497792",
+  "repo": "facebook/musicgen-small",
+  "verified": [
+    {
+      "file": "README.md",
+      "size": 12309,
+      "hash": "39a8aedec12016f9d880ff296fd473f6119d621f"
+    },
+    {
+      "file": "config.json",
+      "size": 7866,
+      "hash": "9664ce3a7ca28d1084f10413971b54481198589a"
+    },
+    {
+      "file": "generation_config.json",
+      "size": 224,
+      "hash": "45e996eaadd56e1cdaab46cb5e97d295541d40a3"
+    },
+    {
+      "file": "model.safetensors",
+      "size": 2364427288,
+      "hash": "1bdc99d43eb6c775967df24b65b0a9f847c0907e95664698d93b5a1c35f5090d"
+    },
+    {
+      "file": "preprocessor_config.json",
+      "size": 275,
+      "hash": "296a202be3a7ff052df56d1639995608e4f075f0"
+    },
+    {
+      "file": "special_tokens_map.json",
+      "size": 2201,
+      "hash": "2c19eb6e3b583f52d34b903b5978d3d30b6b7682"
+    },
+    {
+      "file": "spiece.model",
+      "size": 791656,
+      "hash": "d60acb128cf7b7f2536e8f38a5b18a05535c9e14c7a355904270e15b0945ea86"
+    },
+    {
+      "file": "tokenizer.json",
+      "size": 2422095,
+      "hash": "698d7a6a181bc68bbeb97703edc841c911e39a0c"
+    },
+    {
+      "file": "tokenizer_config.json",
+      "size": 2366,
+      "hash": "7e32cb31870e521addd427d5f5198e43e03a0473"
+    }
+  ],
+  "tested": false
+}

@@ -23,3 +23,32 @@ test('media readiness uses the configured workspace and requires matching tested
   assert.deepEqual(inspect()[0].installation,{status:'downloading',percent:38,updatedAt:1000});
   assert.ok(inspect().slice(1).every(m=>!m.available),'Other model markers are required independently');
 });
+
+for(const mode of ['cancel','overflow'])test(`real worker ${mode} releases its process before rejecting`,async t=>{
+  const {default:http}=await import('node:http');
+  const {pathToFileURL}=await import('node:url');
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'aicore-worker-'));
+  t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+  const runtime=http.createServer((req,res)=>{res.setHeader('Content-Type','application/json');res.end('{"models":[]}');});
+  await new Promise(r=>runtime.listen(0,'127.0.0.1',r));t.after(()=>runtime.close());
+  for(const folder of ['packages/media','packages/model-router','scripts','runtime/media-venv/bin','runtime/image-model'])fs.mkdirSync(path.join(root,folder),{recursive:true});
+  fs.copyFileSync(new URL('../packages/media/image.mjs',import.meta.url),path.join(root,'packages/media/image.mjs'));
+  fs.writeFileSync(path.join(root,'packages/media/models.json'),JSON.stringify(MEDIA_MODELS));
+  fs.writeFileSync(path.join(root,'packages/model-router/router.mjs'),`export const ENDPOINT='http://127.0.0.1:${runtime.address().port}';`);
+  fs.writeFileSync(path.join(root,'packages/model-router/installation.mjs'),'export function installationStatus(){return null}');
+  fs.symlinkSync(process.execPath,path.join(root,'runtime/media-venv/bin/python'));
+  fs.writeFileSync(path.join(root,'runtime/image-model/verified.json'),JSON.stringify({revision:MEDIA_MODELS[0].revision,tested:true}));
+  fs.writeFileSync(path.join(root,'scripts/generate-image.py'),`const fs=require('node:fs');fs.writeFileSync('worker.pid',String(process.pid));process.on('SIGTERM',()=>{});${mode==='overflow'?"process.stdout.write('x'.repeat(6*1024*1024));":''}setInterval(()=>{},1000);`);
+  const {generateMedia}=await import(pathToFileURL(path.join(root,'packages/media/image.mjs')));
+  const controller=new AbortController();const result=generateMedia('synthetic',controller.signal,'unused','image');
+  const rejected=assert.rejects(result,mode==='cancel'?/cancelled/:/preview limit/);
+  let pid;
+  for(let n=0;n<100;n++){
+    if(fs.existsSync(path.join(root,'worker.pid'))){pid=Number(fs.readFileSync(path.join(root,'worker.pid'),'utf8'));break;}
+    await new Promise(r=>setTimeout(r,10));
+  }
+  assert.ok(pid,'worker started');
+  if(mode==='cancel')controller.abort();
+  await rejected;
+  assert.throws(()=>process.kill(pid,0),{code:'ESRCH'},'generation promise must not reject before the worker is reaped');
+});

@@ -1,0 +1,15 @@
+{
+  "testedAt": "2026-11-16",
+  "applicationVersion": "0.1.4-dev",
+  "checks": [
+    "All four text models selectable through top-right picker",
+    "Unsent draft retained across model switches",
+    "No horizontal overflow at 842px viewport",
+    "No browser warnings or errors during switching",
+    "Final restarted app generated a correct square function using Coder 7B",
+    "Switched to Qwen 2.5 7B in the same conversation and received a four-line poem",
+    "Both replies carry their selected model IDs",
+    "Final browser console has no warnings/errors"
+  ],
+  "limitations": "Small synthetic prompts; not a general accuracy or writing-quality benchmark."
+}

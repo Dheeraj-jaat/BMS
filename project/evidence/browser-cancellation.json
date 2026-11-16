@@ -1,0 +1,12 @@
+{
+  "testedAt": "2026-11-16",
+  "checks": [
+    "Actual music worker observed running",
+    "Stop generation clicked in app",
+    "Worker process exited",
+    "Server busy false and workspace remains unlocked",
+    "Generate re-enabled and progress hidden after cancellation",
+    "Lock cleared media prompt and preview",
+    "No browser warnings/errors observed"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "check": "Actual browser music generation and explicit export",
+  "duration": 5.06,
+  "sampleRate": 32000,
+  "channels": 1,
+  "bytes": 323884,
+  "browserReadyState": 4,
+  "browserMediaError": null,
+  "consoleErrors": [],
+  "testedAt": "2026-11-15",
+  "limits": "Synthetic prompt; audio decoding/export verified, artistic quality not rated."
+}

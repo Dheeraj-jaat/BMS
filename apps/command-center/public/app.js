@@ -17,6 +17,7 @@ function showView(name) {
   document.querySelectorAll('.view').forEach(e=>e.hidden=e.id!==name);
   document.querySelectorAll('.nav-item').forEach(e=>e.classList.toggle('active',e.dataset.view===name));
   if(state){if(name==='studio')renderMediaStatus();else $('model-select').value=view==='studio'?'studio:'+$('media-kind').value:state.selectedModel || state.model.model;}
+  if(state)updateRuntimePill();
   $('breadcrumb').textContent='Workspace / '+({home:'Overview',chat:'Ask AI',files:'Knowledge',studio:'Creative studio',models:'Models & runtime',security:'Privacy & recovery',features:'Feature checklist'}[name]);
 }
 function requireUnlock() { if(!state?.unlocked){openUnlock();return false;} return true; }
@@ -47,7 +48,7 @@ function render() {
   $('selected-model-name').textContent=state.model.label || 'Qwen3 4B Instruct';
   $('profile-name').textContent=state.profile || 'Personal workspace';
   $('profile-status').textContent=state.guest?'Temporary · not saved':state.unlocked?'Unlocked · encrypted storage':'Locked · encrypted storage';
-  $('runtime-pill').textContent=state.model.available?'● Local model ready':state.model.connected?'Model not installed':'Runtime not running';
+  updateRuntimePill();
   $('host-pill').textContent=state.host.arch+' / '+state.host.memoryGB+' GB';
   $('hardware').textContent=state.host.platform+' · '+state.host.arch+' · '+state.host.memoryGB+' GB RAM';
   $('model-detail').textContent=state.model.available?'Ready for local conversations':state.model.connected?'Runtime connected; the selected model is unavailable.':'Start the AI runtime using the project launcher.';
@@ -182,11 +183,18 @@ function clearImage(){imagePreview=null;for(const id of ['generated-image','gene
 $('image-form').onsubmit=event=>{event.preventDefault();guard(async()=>{
   if(imageSending || !requireUnlock())return;
   const prompt=$('image-prompt').value,kind=$('media-kind').value;imageSending=true;$('generate-image').disabled=true;$('stop-image').hidden=false;$('model-select').disabled=true;notice('Generating locally. This may take several minutes.');$('media-kind').disabled=true;
+  const startedAt=Date.now();$('media-progress').hidden=false;$('media-progress').textContent='Starting local generation…';
+  const progress=setInterval(()=>{$('media-progress').textContent=`Generating locally · ${Math.floor((Date.now()-startedAt)/1000)}s · Stop is available`;},1000);
   try{const result=await api('media',{prompt,kind});await refresh();if(!state.unlocked)return;imagePreview=result;for(const id of ['generated-image','generated-audio','generated-video']){$(id).removeAttribute('src');$(id).hidden=true;}const target=kind==='image'?'generated-image':kind==='music'?'generated-audio':'generated-video';$(target).src='data:'+result.mime+';base64,'+result.data;$(target).hidden=false;$('image-provenance').textContent=`${result.model} · seed ${result.seed}`;$('image-result').hidden=false;notice('Preview ready. Save it before locking or reloading.');}
-  finally{imageSending=false;$('media-kind').disabled=false;$('stop-image').hidden=true;await refresh();render();}
+  finally{clearInterval(progress);$('media-progress').hidden=true;imageSending=false;$('media-kind').disabled=false;$('stop-image').hidden=true;await refresh();render();}
 });};
 $('stop-image').onclick=()=>guard(async()=>{await api('cancel',{});notice('Generation cancellation requested.');});
 $('export-image').onclick=()=>guard(async()=>{if(!imagePreview)return;const result=await api('media/export',{id:imagePreview.id});notice('Unencrypted media saved: '+result.path);});
+
+function updateRuntimePill(){
+  const media=(state?.media || []).find(m=>m.kind===$('media-kind').value);
+  $('runtime-pill').textContent=view==='studio'?(media?.available?'● '+$('media-kind').value+' model ready':'Media model not ready'):(state.model.available?'● Local model ready':state.model.connected?'Model not installed':'Runtime not running');
+}
 
 function renderMediaStatus(){
   const kind=$('media-kind').value;
@@ -195,6 +203,7 @@ function renderMediaStatus(){
   $('image-status').textContent=model?.available?model.description:installLabel(model?.installation)+' · generation stays disabled until verification passes.';
   $('media-license').replaceChildren();
   if(model){const link=element('a',model.license+' · model card');link.href=model.source;link.target='_blank';link.rel='noopener noreferrer';$('media-license').append(link);}
+  if(state)updateRuntimePill();
   $('generate-image').disabled=!state?.unlocked || !model?.available || state?.busy || imageSending;
 }
 $('media-kind').onchange=()=>renderMediaStatus();

@@ -16,7 +16,7 @@ The master brief is retained verbatim in docs/product/MASTER_BUILD_BRIEF.md. REQ
 | Modes / privacy | Local AI label; no enforced Offline claim | Source review | Firewall, VPN/Tor, leak tests, real isolation |
 | Backups | Verified local encrypted backup; restore only to empty destination | Vault test, live smoke and browser backup/restore | Native chooser reliability, disaster recovery exercises |
 | Browser | Not implemented as a separate profile-isolated browser | Feature checklist | Entire module |
-| Productivity / creative / automation / lab | Plain-text note editing only; other modules not implemented | Feature checklist and Knowledge tests | Rich documents and remaining modules with acceptance tests |
+| Productivity / creative / automation / lab | Text/Markdown notes and bounded local image/music/video generation; automation and lab modules not implemented | Feature checklist, Knowledge tests and real-media/browser evidence | Rich documents and remaining modules with acceptance tests |
 | Release / SSD / cross-platform | No production release or SSD deployment | Compatibility matrix | Signing, SBOM, clean host, disconnect, rollback |
 
 Browser hosting the command center does not satisfy the separate Browser workspace requirement. Guest memory sessions do not satisfy the full Disposable mode security/cleanup mandate. A single encrypted file does not satisfy the final credential-vault mandate.

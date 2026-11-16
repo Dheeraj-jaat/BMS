@@ -1,0 +1,40 @@
+{
+  "verifiedAt": "2026-11-16T10:32:54.409569+00:00",
+  "version": "0.1.4-dev",
+  "automatedTests": {
+    "passed": 38,
+    "failed": 0
+  },
+  "javascriptSyntaxFiles": 19,
+  "pythonCompilation": "passed",
+  "experimentalNativeBuildAndAdHocSignature": "passed",
+  "textModelSmoke": {
+    "passed": 20,
+    "total": 20,
+    "seed": 42
+  },
+  "extendedDefaultModelQuality": {
+    "passed": 3,
+    "total": 4,
+    "failedCases": [
+      "seven-day plan"
+    ]
+  },
+  "realMediaGeneration": [
+    "image",
+    "music",
+    "video"
+  ],
+  "realBrowserMediaAndExports": [
+    "PNG",
+    "WAV",
+    "MP4"
+  ],
+  "knownLimits": [
+    "Long-plan model numbering defect remains",
+    "Music/video weights are noncommercial",
+    "Media clips are short; generation takes time",
+    "Native reliability and the full master brief remain incomplete"
+  ],
+  "ssdWrites": false
+}

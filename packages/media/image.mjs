@@ -25,20 +25,22 @@ export async function generateMedia(prompt,signal,selectedTextModel,kind){
     const unload=await fetch(ENDPOINT+'/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:item.name,keep_alive:0}),signal:runtimeSignal,redirect:'error'});
     if(!unload.ok)throw new Error('Could not release text model memory. Please retry.');
   }
+  signal.throwIfAborted();
   return new Promise((resolve,reject)=>{
     const seed=Math.floor(Math.random()*2147483647);
     const child=spawn(path.join(RUNTIME,'media-venv/bin/python'),[ROOT+(kind==='image'?'scripts/generate-image.py':'scripts/generate-media.py')],{cwd:ROOT,detached:process.platform!=='win32',stdio:['pipe','pipe','pipe'],signal,env:{...process.env,HF_HUB_DISABLE_TELEMETRY:'1',AI_CORE_RUNTIME:RUNTIME}});
-    let output='',size=0,settled=false;
+    let output='',size=0,settled=false,workerFailure=null;
     const fail=error=>{if(!settled){settled=true;reject(error);}};
     child.on('error',error=>{if(error.name!=='AbortError')fail(error);});child.stdin.on('error',()=>{});
     // Do not persist library logs, which may contain the prompt.
     child.stderr.resume();
-    child.stdout.on('data',chunk=>{size+=chunk.length;if(size>5*1024*1024){child.kill('SIGKILL');fail(new Error('Media exceeded the preview limit.'));}else output+=chunk;});
+    child.stdout.on('data',chunk=>{size+=chunk.length;if(size>5*1024*1024){workerFailure=new Error('Media exceeded the preview limit.');killOnAbort();}else output+=chunk;});
     const killOnAbort=()=>{try{process.platform==='win32'?child.kill('SIGKILL'):process.kill(-child.pid,'SIGKILL');}catch{}};signal.addEventListener('abort',killOnAbort,{once:true});
     child.on('close',code=>{
       signal.removeEventListener('abort',killOnAbort);
       if(settled)return;
       if(signal.aborted)return fail(new Error('Media generation cancelled.'));
+      if(workerFailure)return fail(workerFailure);
       if(code!==0)return fail(new Error('Local media generation failed. No result was saved.'));
       try{const result=JSON.parse(output);const bytes=Buffer.from(result.data,'base64');const valid=kind==='image'?result.mime==='image/png' && bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])):kind==='music'?result.mime==='audio/wav' && bytes.toString('ascii',0,4)==='RIFF':result.mime==='video/mp4' && bytes.toString('ascii',4,8)==='ftyp';if(!valid)throw new Error();settled=true;resolve({...result,model:model.id,kind});}
       catch{fail(new Error('The media worker returned an invalid result.'));}

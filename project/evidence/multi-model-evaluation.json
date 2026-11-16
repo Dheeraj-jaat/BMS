@@ -1,0 +1,165 @@
+{
+  "at": "2026-11-16T10:12:07.762Z",
+  "results": [
+    {
+      "model": "qwen3:4b-instruct-2507-q4_K_M",
+      "test": "source-citation",
+      "seed": 42,
+      "passed": true,
+      "milliseconds": 2433,
+      "answer": "The Cedar trip is going to Osaka [1]."
+    },
+    {
+      "model": "qwen3:4b-instruct-2507-q4_K_M",
+      "test": "arithmetic",
+      "seed": 42,
+      "passed": true,
+      "milliseconds": 403,
+      "answer": "42"
+    },
+    {
+      "model": "qwen3:4b-instruct-2507-q4_K_M",
+      "test": "coding",
+      "seed": 42,
+      "passed": true,
+      "milliseconds": 551,
+      "answer": "def double_number(x):\n    return x * 2"
+    },
+    {
+      "model": "qwen3:4b-instruct-2507-q4_K_M",
+      "test": "planning",
+      "seed": 42,
+      "passed": true,
+      "milliseconds": 7089,
+      "answer": "**Day 1: Introduction to Python and Basics**  \nLearn the structure of a Python program, variables, and basic data types (int, float, string). Practice writing simple programs to print messages and assign values.  \n*Exercise:* Write a program that asks the user for their name and then prints a greeting like \"Hello, [name]!\"  \n\n**Day 2: Control Flow and Loops**  \nStudy conditional statements (if-elif-else) and loops (for and while). Understand how to use them to make programs respond to different inputs.  \n*Exercise:* Write a program that checks if a number is positive, negative, or zero, and prints the result.  \n\n**Day 3: Functions and Simple Data Structures**  \nLearn how to define and use functions. Explore lists and how to manipulate them.  \n*Exercise:* Create a function that takes a list of numbers and returns their sum. Test it with a sample list like [1, 2, 3, 4].  \n\nEach day includes a short, focused exercise to reinforce learning."
+    },
+    {
+      "model": "qwen3:4b-instruct-2507-q4_K_M",
+      "test": "poetry",
+      "seed": 42,
+      "passed": true,
+      "milliseconds": 1370,
+      "answer": "Rain taps the roof in soft, slow rhythm,  \nDancing on leaves, a silver thread.  \nIt whispers secrets to the earth,  \nAnd paints the sky with quiet red."
+    },
+    {
+      "model": "qwen2.5-coder:7b-instruct-q4_K_M",
+      "test": "source-citation",
+      "seed": 42,
+      "passed": true,
+      "milliseconds": 6497,
+      "answer": "The Cedar trip is going to Osaka [1]."
+    },
+    {
+      "model": "qwen2.5-coder:7b-instruct-q4_K_M",
+      "test": "arithmetic",
+      "seed": 42,
+      "passed": true,
+      "milliseconds": 610,
+      "answer": "42"
+    },
+    {
+      "model": "qwen2.5-coder:7b-instruct-q4_K_M",
+      "test": "coding",
+      "seed": 42,
+      "passed": true,
+      "milliseconds": 1137,
+      "answer": "```python\ndef double_number(x):\n    return x * 2\n```"
+    },
+    {
+      "model": "qwen2.5-coder:7b-instruct-q4_K_M",
+      "test": "planning",
+      "seed": 42,
+      "passed": true,
+      "milliseconds": 13806,
+      "answer": "**Day 1: Introduction to Python**\n\n- **Objective:** Learn basic syntax and data types.\n- **Topics:**\n  - Installing Python\n  - Writing and running your first Python script\n  - Basic syntax (variables, comments, print statements)\n  - Data types (integers, floats, strings, booleans)\n- **Exercise:** Write a Python script that asks the user for their name and age, then prints a message saying \"Hello, [name]! You are [age] years old.\"\n\n**Day 2: Control Structures and Functions**\n\n- **Objective:** Understand conditional statements and functions.\n- **Topics:**\n  - Conditional statements (if, elif, else)\n  - Loops (for, while)\n  - Functions (defining, calling, parameters)\n- **Exercise:** Create a function that takes a number as input and returns whether it is even or odd.\n\n**Day 3: Data Structures and File Handling**\n\n- **Objective:** Learn about lists, dictionaries, and file operations.\n- **Topics:**\n  - Lists and dictionaries\n  - File operations (reading, writing, appending)\n- **Exercise:** Write a Python script that reads a list of names from a file, adds a new name to the list, and writes the updated list back to the file."
+    },
+    {
+      "model": "qwen2.5-coder:7b-instruct-q4_K_M",
+      "test": "poetry",
+      "seed": 42,
+      "passed": true,
+      "milliseconds": 1771,
+      "answer": "Rain whispers softly,\nDancing on leaves in silver light.\nNature's gentle lullaby,\nCleansing earth with each drop's delight."
+    },
+    {
+      "model": "qwen2.5:7b-instruct-q4_K_M",
+      "test": "source-citation",
+      "seed": 42,
+      "passed": true,
+      "milliseconds": 5851,
+      "answer": "The Cedar trip is going to Osaka. [1]"
+    },
+    {
+      "model": "qwen2.5:7b-instruct-q4_K_M",
+      "test": "arithmetic",
+      "seed": 42,
+      "passed": true,
+      "milliseconds": 597,
+      "answer": "42"
+    },
+    {
+      "model": "qwen2.5:7b-instruct-q4_K_M",
+      "test": "coding",
+      "seed": 42,
+      "passed": true,
+      "milliseconds": 1087,
+      "answer": "```python\ndef double_number(n):\n    return n * 2\n```"
+    },
+    {
+      "model": "qwen2.5:7b-instruct-q4_K_M",
+      "test": "planning",
+      "seed": 42,
+      "passed": true,
+      "milliseconds": 7201,
+      "answer": "Day 1: Introduction to Python\n- Learn basic syntax and data types (integers, floats, strings).\n- Exercise: Write a program that takes a user's name and age, then prints a greeting and their age in 10 years.\n\nDay 2: Control Structures\n- Study if-else statements and loops (for and while).\n- Exercise: Create a program that asks the user for a number and prints whether it's even or odd.\n\nDay 3: Functions and Lists\n- Understand how to define and call functions, and work with lists.\n- Exercise: Write a function that accepts a list of numbers and returns the sum of all elements."
+    },
+    {
+      "model": "qwen2.5:7b-instruct-q4_K_M",
+      "test": "poetry",
+      "seed": 42,
+      "passed": true,
+      "milliseconds": 2259,
+      "answer": "Raindrops kiss the earth so soft,\nWhispering secrets to the luscious earth,\nPitter-pattering in a rhythmic hunt,\nDancing with leaves, a gentle mirth."
+    },
+    {
+      "model": "qwen2.5-coder:1.5b-instruct-q4_K_M",
+      "test": "source-citation",
+      "seed": 42,
+      "passed": true,
+      "milliseconds": 2049,
+      "answer": "The Cedar trip destination is Osaka. [1]"
+    },
+    {
+      "model": "qwen2.5-coder:1.5b-instruct-q4_K_M",
+      "test": "arithmetic",
+      "seed": 42,
+      "passed": true,
+      "milliseconds": 210,
+      "answer": "42"
+    },
+    {
+      "model": "qwen2.5-coder:1.5b-instruct-q4_K_M",
+      "test": "coding",
+      "seed": 42,
+      "passed": true,
+      "milliseconds": 352,
+      "answer": "```python\ndef double_number(num):\n    return num * 2\n```"
+    },
+    {
+      "model": "qwen2.5-coder:1.5b-instruct-q4_K_M",
+      "test": "planning",
+      "seed": 42,
+      "passed": true,
+      "milliseconds": 4836,
+      "answer": "### Day 1: Introduction to Python\n**Exercise:** Write a simple Python script that prints \"Hello, World!\" to the console.\n\n**Explanation:** This exercise will help you understand the basic syntax and structure of Python. It's a great starting point to get familiar with the environment and basic operations.\n\n### Day 2: Variables and Data Types\n**Exercise:** Create a Python program that declares and uses different data types such as integers, floats, strings, and booleans.\n\n**Explanation:** This exercise will help you understand how to declare and manipulate variables in Python. It will also introduce you to the different data types and their characteristics.\n\n### Day 3: Control Structures\n**Exercise:** Write a Python program that uses conditional statements (if, elif, else) and loops (for, while) to control the flow of execution.\n\n**Explanation:** This exercise will help you understand how to use control structures in Python. It will also introduce you to the different control structures and their applications.\n\n### General Questions\n**Question:** What is the difference between a list and a tuple in Python?\n**Answer:** A list is mutable, meaning you can change its elements after it is created. A tuple, on the other hand, is immutable, meaning you cannot change its elements after it is created.\n\n**Question:** How can you convert a string to an integer in Python?\n**Answer:** You can use the `int()` function to convert a string to an integer in Python.\n\n**Question:** What is the difference between a function and a method in Python?\n**Answer:** A function is a standalone block of code that can be called from anywhere in the program. A method, on the other hand, is a function that is associated with an object and is called on that object."
+    },
+    {
+      "model": "qwen2.5-coder:1.5b-instruct-q4_K_M",
+      "test": "poetry",
+      "seed": 42,
+      "passed": true,
+      "milliseconds": 524,
+      "answer": "Whispers of the night,  \nRaindrops dance in the sky.  \nSoft, gentle, it falls,  \nNature's silent symphony."
+    }
+  ]
+}

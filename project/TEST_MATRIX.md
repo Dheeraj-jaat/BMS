@@ -2,6 +2,11 @@
 
 | Test | Current evidence | Status |
 |---|---|---|
+| Four text models: citation, arithmetic, code, short plan, poem | scripts/evaluate-models.mjs, seed 42 | 20/20 pass; bounded smoke set |
+| Local image/music/video generation and pinned files | verify-media.py, evaluate-media.py | All three pass on this Mac |
+| Actual in-app media preview and PNG/WAV/MP4 exports | project/evidence/browser-image.json, browser-music.json, browser-video.json | Passing |
+| Actual worker cancellation and lock clearing | browser-cancellation.json plus UI checks | Passing |
+| Child-process cancellation and output overflow | tests/media.test.mjs | Passing; worker reaped before promise rejects |
 | Syntax | npm run check | Passing |
 | Vault encrypt/save/lock/reopen | tests/vault.test.mjs | Passing |
 | Wrong password / tamper / invalid format | tests/vault.test.mjs | Passing |
@@ -15,7 +20,7 @@
 | Idle lock | tests/server.test.mjs | Passing |
 | Guest session, save-to-vault, existing-vault protection | tests/server.test.mjs | Passing |
 | Actual local-model answer and citation | scripts/live-smoke.mjs | Passing on M4 |
-| Instruct arithmetic, capabilities, seven-day plan, citation | scripts/evaluate-local.mjs | Four synthetic cases pass |
+| Instruct arithmetic, capabilities, seven-day plan, citation | scripts/evaluate-local.mjs | Latest: 3/4 pass; seven-day numbering fails, recorded as a model-quality defect |
 | Instruct manifest and all layer hashes | scripts/verify-model.mjs | Passing |
 | Model cutoff/empty/oversized/reasoning handling | tests/router.test.mjs | Passing |
 | New draft during prior answer / failed note-save retry | Synthetic browser fixture | Passing |

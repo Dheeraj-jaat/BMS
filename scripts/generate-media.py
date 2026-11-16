@@ -28,9 +28,9 @@ with contextlib.redirect_stdout(sys.stderr):
         import imageio_ffmpeg
         device='mps' if torch.backends.mps.is_available() else 'cpu'
         dtype=torch.float16 if device=='mps' else torch.float32
-        pipe=TextToVideoSDPipeline.from_pretrained(runtime/'video-model',torch_dtype=dtype,variant='fp16',use_safetensors=True,local_files_only=True)
+        pipe=TextToVideoSDPipeline.from_pretrained(runtime/'video-model',dtype=dtype,variant='fp16',use_safetensors=True,local_files_only=True)
         pipe.scheduler=DPMSolverMultistepScheduler.from_config(pipe.scheduler.config)
-        pipe.enable_attention_slicing();pipe.enable_vae_slicing();pipe.to(device)
+        pipe.vae.enable_slicing();pipe.to(device)
         with torch.inference_mode():frames=pipe(r['prompt'],num_inference_steps=15,height=256,width=256,num_frames=16,guidance_scale=7.5,output_type='np').frames[0]
         pixels=(np.clip(frames,0,1)*255).astype(np.uint8)
         args=[imageio_ffmpeg.get_ffmpeg_exe(),'-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s','256x256','-r','8','-i','pipe:0','-an','-c:v','libx264','-preset','veryfast','-pix_fmt','yuv420p','-movflags','frag_keyframe+empty_moov','-f','mp4','pipe:1']

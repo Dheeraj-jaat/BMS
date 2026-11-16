@@ -1,0 +1,18 @@
+{
+  "testedAt": "2026-11-16",
+  "checks": [
+    "Top-right video model selection",
+    "Real prompt generated in app",
+    "Preview decoded with controls visible",
+    "Explicit MP4 export decoded to 16 frames"
+  ],
+  "width": 256,
+  "height": 256,
+  "duration": 2.125,
+  "browserReadyState": 4,
+  "browserMediaError": null,
+  "consoleErrors": [],
+  "motionDifference": 13.613571166992188,
+  "bytes": 50927,
+  "limits": "Short experimental clip; artistic quality not rated."
+}

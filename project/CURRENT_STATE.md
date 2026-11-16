@@ -1,14 +1,16 @@
-# Work in progress — 2026-11-15
+# Current state — 2026-11-16
 
-Version 0.1.4-dev adds a visible model switcher, model-specific inference and answer attribution, and a Creative studio with image/music/video worker integrations. 36 automated tests pass. These tests use synthetic workers for media and do NOT establish successful real media inference.
+Version 0.1.4-dev. All seven selected local models are installed on this Mac: Qwen3 4B Instruct, Qwen Coder 1.5B/7B, Qwen 2.5 7B, FLUX.2 Klein 4B, MusicGen Small and ModelScope 1.7B. Text manifests/layers and pinned media files passed integrity verification. The visible top-right picker preserves drafts across switches; each chat answer identifies its model.
 
-The previously verified Qwen3 Instruct model remains installed. Qwen Coder 1.5B is installed: manifest/all layers verified, citation/arithmetic/code/poetry evaluations pass, and an actual browser coding reply passed with no console warnings/errors. Qwen Coder 7B and Qwen 2.5 7B downloads remain incomplete. FLUX.2 Klein 4B, MusicGen Small, and ModelScope 1.7B weights are incomplete. Media choices remain disabled until integrity verification and actual generation pass. Runtime dependencies are installed in runtime/media-venv. MusicGen/ModelScope weights are CC-BY-NC-4.0, not unrestricted commercial licenses.
+38 automated tests pass, including actual worker-process cancellation/overflow shutdown, generation serialization, selected-model routing, export and lock behavior. JavaScript/Python syntax and experimental native build/ad-hoc signature pass. Native cold-start/file-dialog reliability is still unverified; use Start AI_CORE.command for the supported browser flow.
 
-Repeated DNS errors, TLS/read timeouts, and IPv6 connection resets interrupted downloads. A bounded, resumable range installer preserves chunks and checks pinned file hashes; it uses IPv4 only within its process. No OS network configuration was changed. Latest retries are in progress; see runtime model files for actual installation state.
+All three media workers generated real outputs; the actual browser also generated and displayed images, music and video, with PNG/WAV/MP4 export verified. Image: 512×512, about 65 seconds. Music: 5.06 seconds, about 37 seconds to generate. Video: 16 frames at 256×256, about two seconds, about 172 seconds to generate after correcting the VAE API and removing the slow attention-slicing override. Performance and output quality vary. MusicGen/ModelScope weights are noncommercial (CC-BY-NC-4.0); FLUX.2 Klein 4B uses Apache-2.0.
 
-Media previews are memory-only. Explicit export writes an unencrypted PNG/WAV/MP4 to runtime/user/exports. Lock clears the preview and cancels generation. Media is not included in encrypted profile backups. No SSD writes occurred.
+Expanded chat evaluations found occasional missing citations, formatting mistakes, overbroad app claims, and generation cutoffs/timeouts. The system instructions now separate source-based answers from general tasks, require explicit citations, and bound extra content. The repeatable five-case suite (seed 42) passes all 20 cases across four text models. The extended default-model suite passes 3/4; the seven-day-plan case still fails on a negative/misnumbered day label. This remains a known model-quality defect, not a passing gate. Full current results are in project/evidence. These are small smoke tests, not a guarantee of general model correctness.
 
-The older verified slice is documented below. This work is not a complete product or a zero-error guarantee.
+Media previews stay in memory until lock/reload. Explicit export writes an unencrypted file to runtime/user/exports, outside encrypted backups. Normal launch never downloads. New runtime dependencies live in runtime/media-venv. No SSD writes occurred; the existing external data remains untouched. The full master brief and production release remain incomplete.
+
+The historical slice below records earlier verification and known gaps.
 
 # Current state — 2026-11-13
 

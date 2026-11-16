@@ -1,0 +1,146 @@
+{
+  "at": "2026-11-16T03:02:56.884Z",
+  "results": [
+    {
+      "model": "qwen3:4b-instruct-2507-q4_K_M",
+      "test": "source-citation",
+      "passed": true,
+      "milliseconds": 7063,
+      "answer": "The Cedar trip is going to Osaka [1]."
+    },
+    {
+      "model": "qwen3:4b-instruct-2507-q4_K_M",
+      "test": "arithmetic",
+      "passed": true,
+      "milliseconds": 1232,
+      "answer": "42"
+    },
+    {
+      "model": "qwen3:4b-instruct-2507-q4_K_M",
+      "test": "coding",
+      "passed": true,
+      "milliseconds": 2363,
+      "answer": "```python\ndef double_number(x):\n    return x * 2\n```"
+    },
+    {
+      "model": "qwen3:4b-instruct-2507-q4_K_M",
+      "test": "planning",
+      "passed": true,
+      "milliseconds": 19126,
+      "answer": "**Day 1: Introduction to Python and Basics**  \nLearn the basics: variables, data types (int, float, string), and printing.  \n*Exercise:* Write a program that asks the user for their name and age, then prints a greeting message like \"Hello, [name], you are [age] years old.\"\n\n**Day 2: Control Flow and Loops**  \nLearn if-else statements and for loops.  \n*Exercise:* Write a program that checks if a number is even or odd and prints the result.\n\n**Day 3: Functions and Simple Data Structures**  \nLearn how to define functions and use lists.  \n*Exercise:* Create a function that takes a list of numbers and returns their sum. Test it with a sample list like [1, 2, 3, 4].  \n\nEach day, spend 30–60 minutes practicing and running the code in a Python environment like IDLE or a code editor."
+    },
+    {
+      "model": "qwen3:4b-instruct-2507-q4_K_M",
+      "test": "poetry",
+      "passed": true,
+      "milliseconds": 3776,
+      "answer": "Rain taps the roof in soft, slow rhythm,  \nDancing on leaves, a silver thread.  \nIt hums through trees, a quiet hymn,  \nWashing the world in gentle breath."
+    },
+    {
+      "model": "qwen2.5-coder:7b-instruct-q4_K_M",
+      "test": "source-citation",
+      "passed": true,
+      "milliseconds": 11089,
+      "answer": "The Cedar trip is going to Osaka [1]."
+    },
+    {
+      "model": "qwen2.5-coder:7b-instruct-q4_K_M",
+      "test": "arithmetic",
+      "passed": true,
+      "milliseconds": 1467,
+      "answer": "42"
+    },
+    {
+      "model": "qwen2.5-coder:7b-instruct-q4_K_M",
+      "test": "coding",
+      "passed": true,
+      "milliseconds": 2817,
+      "answer": "```python\ndef double_number(number):\n    return number * 2\n```"
+    },
+    {
+      "model": "qwen2.5-coder:7b-instruct-q4_K_M",
+      "test": "planning",
+      "passed": false,
+      "milliseconds": 219685,
+      "error": "The operation was aborted due to timeout"
+    },
+    {
+      "model": "qwen2.5-coder:7b-instruct-q4_K_M",
+      "test": "poetry",
+      "passed": true,
+      "milliseconds": 3927,
+      "answer": "Rain whispers softly,\nDancing on leaves in silver light.\nNature's gentle lullaby,\nCleansing earth with tears of night."
+    },
+    {
+      "model": "qwen2.5:7b-instruct-q4_K_M",
+      "test": "source-citation",
+      "passed": false,
+      "milliseconds": 235307,
+      "error": "The operation was aborted due to timeout"
+    },
+    {
+      "model": "qwen2.5:7b-instruct-q4_K_M",
+      "test": "arithmetic",
+      "passed": true,
+      "milliseconds": 3783,
+      "answer": "42"
+    },
+    {
+      "model": "qwen2.5:7b-instruct-q4_K_M",
+      "test": "coding",
+      "passed": true,
+      "milliseconds": 3075,
+      "answer": "```python\ndef double_number(number):\n    return number * 2\n```"
+    },
+    {
+      "model": "qwen2.5:7b-instruct-q4_K_M",
+      "test": "planning",
+      "passed": true,
+      "milliseconds": 19787,
+      "answer": "Day 1:\n- Introduction to Python: Understand Python basics, syntax, and data types.\n- Exercise: Write a program that prints \"Hello, World!\" and explains each line of code.\n\nDay 2:\n- Control Structures: Learn about loops and conditional statements.\n- Exercise: Create a program that asks the user for their name and prints a personalized greeting.\n\nDay 3:\n- Functions and Modules: Understand how to define and use functions, and introduce basic modules.\n- Exercise: Write a function that calculates the factorial of a number and use it in a program that asks the user for input and prints the result."
+    },
+    {
+      "model": "qwen2.5:7b-instruct-q4_K_M",
+      "test": "poetry",
+      "passed": true,
+      "milliseconds": 4908,
+      "answer": "Raindrops tap on the glass,\nWhispering secrets in a hush.\nNature's gentle lullaby,\nSoothing souls with silent rush."
+    },
+    {
+      "model": "qwen2.5-coder:1.5b-instruct-q4_K_M",
+      "test": "source-citation",
+      "passed": false,
+      "milliseconds": 2821,
+      "answer": "The Cedar trip destination is Osaka.",
+      "error": "The input did not match the regular expression /\\[1\\]/. Input:\n\n'The Cedar trip destination is Osaka.'\n"
+    },
+    {
+      "model": "qwen2.5-coder:1.5b-instruct-q4_K_M",
+      "test": "arithmetic",
+      "passed": true,
+      "milliseconds": 581,
+      "answer": "42"
+    },
+    {
+      "model": "qwen2.5-coder:1.5b-instruct-q4_K_M",
+      "test": "coding",
+      "passed": true,
+      "milliseconds": 877,
+      "answer": "```python\ndef double_number(num):\n    return num * 2\n```"
+    },
+    {
+      "model": "qwen2.5-coder:1.5b-instruct-q4_K_M",
+      "test": "planning",
+      "passed": false,
+      "milliseconds": 38456,
+      "error": "The local model did not finish its answer. Try a shorter question. No partial answer was saved."
+    },
+    {
+      "model": "qwen2.5-coder:1.5b-instruct-q4_K_M",
+      "test": "poetry",
+      "passed": true,
+      "milliseconds": 1193,
+      "answer": "Raindrops dance in the sky,\nWhispers of the night's breath.\nSoft whispers that soothe the soul,\nNature's gentle touch, a sigh."
+    }
+  ]
+}
