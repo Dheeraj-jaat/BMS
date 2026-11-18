@@ -1,0 +1,112 @@
+{
+  "verifiedAt": "2026-11-17T06:47:42.596Z",
+  "results": [
+    {
+      "model": "qwen3:4b-instruct-2507-q4_K_M",
+      "seed": 1,
+      "passed": true,
+      "elapsedMs": 10846,
+      "answer": "Day 1: Variables\nDeclare two variables: one for a name and one for an age. Assign values and log them to the console.\n\nDay 2: Conditions\nWrite a condition that checks if a person is over 18. If yes, log 'Adult', otherwise log 'Minor'.\n\nDay 3: Loops\nCreate a for loop that counts from 1 to 5 and logs each number.\n\nDay 4: Functions\nDefine a function called greet that takes a name and logs 'Hello, [name]!' to the console.\n\nDay 5: Math Operations\nWrite a function that takes two numbers and returns their sum.\n\nDay 6: Conditional Loops\nCreate a loop that prints numbers from 1 to 10, but only if they are even.\n\nDay 7: String Methods\nBuild a function that takes a string and returns it in uppercase. Test it with 'hello' and 'world'."
+    },
+    {
+      "model": "qwen3:4b-instruct-2507-q4_K_M",
+      "seed": 42,
+      "passed": true,
+      "elapsedMs": 7319,
+      "answer": "Day 1: Variables\nDeclare two variables: one for a name and one for an age. Assign values and log them to the console.\n\nDay 2: Conditions\nWrite a condition that checks if a person is over 18. If yes, log 'Adult', otherwise log 'Minor'.\n\nDay 3: Loops\nCreate a for loop that counts from 1 to 5 and logs each number.\n\nDay 4: Functions\nDefine a function called greet that takes a name and logs 'Hello, [name]!' to the console.\n\nDay 5: Math Operations\nWrite a function that takes two numbers and returns their sum.\n\nDay 6: Conditional Loops\nCreate a loop that prints numbers from 1 to 10, but only if they are even.\n\nDay 7: String Methods\nBuild a function that takes a string and returns it in uppercase. Test it with 'hello' and 'world'."
+    },
+    {
+      "model": "qwen3:4b-instruct-2507-q4_K_M",
+      "seed": 987,
+      "passed": true,
+      "elapsedMs": 7669,
+      "answer": "Day 1: Variables\nDeclare two variables: one for a name and one for an age. Assign values and log them to the console.\n\nDay 2: Conditions\nWrite a condition that checks if a person is over 18. If yes, log 'Adult', otherwise log 'Minor'.\n\nDay 3: Loops\nCreate a for loop that counts from 1 to 5 and logs each number.\n\nDay 4: Functions\nDefine a function called greet that takes a name and logs 'Hello, [name]!' to the console.\n\nDay 5: Math Operations\nWrite a function that takes two numbers and returns their sum.\n\nDay 6: Conditional Loops\nCreate a loop that prints numbers from 1 to 10, but only if they are even.\n\nDay 7: String Methods\nBuild a function that takes a string and returns it in uppercase. Test it with 'hello' and 'world'."
+    },
+    {
+      "model": "qwen2.5-coder:7b-instruct-q4_K_M",
+      "seed": 1,
+      "passed": true,
+      "elapsedMs": 28593,
+      "answer": "Day 1: Variables and Data Types\nDeclare a variable for each of the following data types: number, string, boolean, and array. Print each variable to the console.\n\nDay 2: Conditional Statements\nWrite a function that takes a number as an argument. If the number is even, return 'Even'; otherwise, return 'Odd'.\n\nDay 3: Loops\nCreate a loop that prints the numbers from 1 to 10 to the console.\n\nDay 4: Functions\nWrite a function that takes two numbers as arguments and returns their sum. Call this function with two numbers and print the result.\n\nDay 5: Arrays\nCreate an array with five elements. Use a loop to print each element to the console.\n\nDay 6: Objects\nCreate an object with properties for name, age, and city. Print the object to the console.\n\nDay 7: DOM Manipulation\nCreate an HTML file with a button. Write a JavaScript function that changes the text of the button to 'Clicked!' when the button is clicked."
+    },
+    {
+      "model": "qwen2.5-coder:7b-instruct-q4_K_M",
+      "seed": 42,
+      "passed": false,
+      "elapsedMs": 12383,
+      "error": "fetch failed"
+    },
+    {
+      "model": "qwen2.5-coder:7b-instruct-q4_K_M",
+      "seed": 987,
+      "passed": false,
+      "elapsedMs": 1,
+      "error": "The selected local model is unavailable or its manifest changed. No cloud fallback was used."
+    },
+    {
+      "model": "qwen2.5:7b-instruct-q4_K_M",
+      "seed": 1,
+      "passed": false,
+      "elapsedMs": 1,
+      "error": "The selected local model is unavailable or its manifest changed. No cloud fallback was used."
+    },
+    {
+      "model": "qwen2.5:7b-instruct-q4_K_M",
+      "seed": 42,
+      "passed": false,
+      "elapsedMs": 0,
+      "error": "The selected local model is unavailable or its manifest changed. No cloud fallback was used."
+    },
+    {
+      "model": "qwen2.5:7b-instruct-q4_K_M",
+      "seed": 987,
+      "passed": false,
+      "elapsedMs": 0,
+      "error": "The selected local model is unavailable or its manifest changed. No cloud fallback was used."
+    },
+    {
+      "model": "qwen2.5-coder:1.5b-instruct-q4_K_M",
+      "seed": 1,
+      "passed": false,
+      "elapsedMs": 0,
+      "error": "The selected local model is unavailable or its manifest changed. No cloud fallback was used."
+    },
+    {
+      "model": "qwen2.5-coder:1.5b-instruct-q4_K_M",
+      "seed": 42,
+      "passed": false,
+      "elapsedMs": 0,
+      "error": "The selected local model is unavailable or its manifest changed. No cloud fallback was used."
+    },
+    {
+      "model": "qwen2.5-coder:1.5b-instruct-q4_K_M",
+      "seed": 987,
+      "passed": false,
+      "elapsedMs": 1,
+      "error": "The selected local model is unavailable or its manifest changed. No cloud fallback was used."
+    },
+    {
+      "model": "qwen3.5:4b-q4_K_M",
+      "seed": 1,
+      "passed": false,
+      "elapsedMs": 1,
+      "error": "The selected local model is unavailable or its manifest changed. No cloud fallback was used."
+    },
+    {
+      "model": "qwen3.5:4b-q4_K_M",
+      "seed": 42,
+      "passed": false,
+      "elapsedMs": 0,
+      "error": "The selected local model is unavailable or its manifest changed. No cloud fallback was used."
+    },
+    {
+      "model": "qwen3.5:4b-q4_K_M",
+      "seed": 987,
+      "passed": false,
+      "elapsedMs": 1,
+      "error": "The selected local model is unavailable or its manifest changed. No cloud fallback was used."
+    }
+  ],
+  "limitations": "Synthetic seven-day JavaScript plans across three seeds and the registered text models. Checks structure and basic topic vocabulary, not instructional accuracy or general model reliability.",
+  "runNote": "Invalidated run: the test-owned evaluation was interrupted by a locked/idle app maintenance restart, which also stopped its dedicated Ollama runtime. Rerun all cases after startup."
+}

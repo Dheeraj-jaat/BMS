@@ -1,0 +1,17 @@
+{
+  "model": "z-image-turbo",
+  "preset": {
+    "id": "detail",
+    "label": "Detailed \u00b7 1024 \u00d7 1024",
+    "width": 1024,
+    "height": 1024,
+    "steps": 8
+  },
+  "revision": "f427e257d8e6ffa03edd4d9ac554a05809da456c",
+  "verifiedAt": "2026-11-17T06:38:52.986117+00:00",
+  "seed": 42,
+  "elapsedSeconds": 218.86,
+  "bytes": 1105523,
+  "mime": "image/png",
+  "peakMemoryGB": 4.05
+}

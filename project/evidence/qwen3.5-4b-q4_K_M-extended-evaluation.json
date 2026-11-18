@@ -1,0 +1,36 @@
+{
+  "verifiedAt": "2026-11-17T06:43:27.636Z",
+  "model": "qwen3.5:4b-q4_K_M",
+  "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+  "results": [
+    {
+      "name": "arithmetic",
+      "seed": 42,
+      "passed": true,
+      "elapsedMs": 1577,
+      "answer": "4"
+    },
+    {
+      "name": "capabilities",
+      "seed": 42,
+      "passed": true,
+      "elapsedMs": 5797,
+      "answer": "1. AI_CORE is a local chat application running on Qwen models, explicitly marked as a development preview.  \n2. It supports text and Markdown note creation, editing, search, and retrieval within your local environment.  \n3. Users can import PDF and DOCX files to extract plain text for analysis or storage in notes.  \n4. One encrypted saved profile exists for persistent data, though temporary sessions are not saved or encrypted on disk.  \n5. Encryption is applied at rest for stored profiles, but the system lacks independent security audits or sandboxed network isolation."
+    },
+    {
+      "name": "seven-day plan",
+      "seed": 42,
+      "passed": true,
+      "elapsedMs": 10222,
+      "answer": "Day 1: Variables & Data Types\nDeclare variables using let/const and log their types for numbers, strings, booleans, and null.\n\nDay 2: Operators & Expressions\nWrite an expression that calculates the area of a rectangle given user input and logs the result.\n\nDay 3: Control Flow\nCreate a function that checks if a number is even or odd using conditional statements and logs the outcome.\n\nDay 4: Functions\nDefine a function to calculate the factorial of a number and call it with inputs from 1 to 5.\n\nDay 5: Arrays & Strings\nUse array methods like map, filter, and reduce to process a list of numbers and sum them up.\n\nDay 6: Objects & DOM\nCreate an object representing a user profile and log its properties to the browser console.\n\nDay 7: Events & Modules\nAdd click event listeners to buttons in an HTML file and use ES6 modules to import a utility function."
+    },
+    {
+      "name": "revised note citation",
+      "seed": 42,
+      "passed": true,
+      "elapsedMs": 2099,
+      "answer": "The observatory moved to Osaka [1]."
+    }
+  ],
+  "limitations": "Four synthetic checks, not a broad model-quality or security benchmark."
+}

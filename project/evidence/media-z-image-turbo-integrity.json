@@ -1,0 +1,72 @@
+{
+  "revision": "f427e257d8e6ffa03edd4d9ac554a05809da456c",
+  "repo": "mflux-community/z-image-turbo-mflux-q4",
+  "verified": [
+    {
+      "file": ".gitattributes",
+      "size": 1580,
+      "hash": "f1ca65ce6a5b0774360fde1ec05157d9f937aaa2"
+    },
+    {
+      "file": "README.md",
+      "size": 2893,
+      "hash": "d1aa78eaa9d5c0c5bbe2f19ecd30fe7728532c5e"
+    },
+    {
+      "file": "text_encoder/0.safetensors",
+      "size": 2135435241,
+      "hash": "ecf4b7e89098b92e79e8910ff6ddef8e7fbc1c5d6dffc930faf903bde06c9d07"
+    },
+    {
+      "file": "text_encoder/1.safetensors",
+      "size": 127582075,
+      "hash": "8b32bbec7881a83ca6f9de71c131c20881447e31f1d46cebb2d3720591026be8"
+    },
+    {
+      "file": "text_encoder/model.safetensors.index.json",
+      "size": 51332,
+      "hash": "cc4b89edc0ce82cda966bc89f67896edeefa749e"
+    },
+    {
+      "file": "tokenizer/chat_template.jinja",
+      "size": 4168,
+      "hash": "01be9b307daa2d425f7c168c9fb145a286e0afb4"
+    },
+    {
+      "file": "tokenizer/tokenizer.json",
+      "size": 11422650,
+      "hash": "be75606093db2094d7cd20f3c2f385c212750648bd6ea4fb2bf507a6a4c55506"
+    },
+    {
+      "file": "tokenizer/tokenizer_config.json",
+      "size": 692,
+      "hash": "9a87e3822403fb40a9524bb75edb66c6f0585750"
+    },
+    {
+      "file": "transformer/0.safetensors",
+      "size": 2140225820,
+      "hash": "6dd1c55ab672d2148171b13b9c6e719465aecf12743ccb6d97d5ee1978f7e9ba"
+    },
+    {
+      "file": "transformer/1.safetensors",
+      "size": 1323528823,
+      "hash": "135062103c799495abe92f9966b163f39498b590a2244954679c0d709acb8b61"
+    },
+    {
+      "file": "transformer/model.safetensors.index.json",
+      "size": 61606,
+      "hash": "1455bc3cbf51198d9b5fbf50eb2d9e0b6d43e995"
+    },
+    {
+      "file": "vae/0.safetensors",
+      "size": 164654177,
+      "hash": "531f8197f218382e2f5d300bee1a0b42edbc50ad7f181e37e994b9d1ca471a58"
+    },
+    {
+      "file": "vae/model.safetensors.index.json",
+      "size": 17378,
+      "hash": "33dfe32850bad435088bd6cfb11aa6adfdbaa585"
+    }
+  ],
+  "tested": false
+}

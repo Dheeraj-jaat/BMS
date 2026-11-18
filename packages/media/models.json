@@ -1,5 +1,169 @@
 [
-  {"id":"flux2-klein-4b","kind":"image","label":"FLUX.2 Klein 4B · Images","license":"Apache-2.0","repo":"mflux-community/flux2-klein-4b-mflux-q4","revision":"794cd159538149ad9830848508c31f0ea7088e58","folder":"image-model","patterns":["*"],"description":"512 × 512 images · four diffusion steps"},
-  {"id":"musicgen-small","kind":"music","label":"MusicGen Small · Music","license":"CC-BY-NC-4.0 · noncommercial","repo":"facebook/musicgen-small","revision":"4c8334b02c6ec4e8664a91979669a501ec497792","folder":"music-model","patterns":["*.json","*.safetensors","*.model","README.md"],"description":"Five-second instrumental clips · free for noncommercial use"},
-  {"id":"modelscope-t2v","kind":"video","label":"ModelScope 1.7B · Video","license":"CC-BY-NC-4.0 · noncommercial","repo":"damo-vilab/text-to-video-ms-1.7b","revision":"8227dddca75a8561bf858d604cc5dae52b954d01","folder":"video-model","patterns":["*.json","*.txt","*.fp16.safetensors","README.md","LICENSE*"],"description":"Two-second silent clips · 256 × 256 · experimental quality · noncommercial"}
+  {
+    "id": "flux2-klein-4b",
+    "kind": "image",
+    "label": "FLUX.2 Klein 4B \u00b7 Images",
+    "license": "Apache-2.0",
+    "repo": "mflux-community/flux2-klein-4b-mflux-q4",
+    "revision": "794cd159538149ad9830848508c31f0ea7088e58",
+    "folder": "image-model",
+    "patterns": [
+      "*"
+    ],
+    "description": "384, 512 or 1024 pixel images \u00b7 four diffusion steps \u00b7 faster image option",
+    "presets": [
+      {
+        "id": "fast",
+        "label": "Fast \u00b7 512 \u00d7 512",
+        "width": 512,
+        "height": 512,
+        "steps": 4
+      },
+      {
+        "id": "detail",
+        "label": "Detailed \u00b7 1024 \u00d7 1024",
+        "width": 1024,
+        "height": 1024,
+        "steps": 4
+      },
+      {
+        "id": "draft",
+        "label": "Quick draft \u00b7 384 \u00d7 384",
+        "width": 384,
+        "height": 384,
+        "steps": 4
+      }
+    ]
+  },
+  {
+    "id": "musicgen-small",
+    "kind": "music",
+    "label": "MusicGen Small \u00b7 Music",
+    "license": "CC-BY-NC-4.0 \u00b7 noncommercial",
+    "repo": "facebook/musicgen-small",
+    "revision": "4c8334b02c6ec4e8664a91979669a501ec497792",
+    "folder": "music-model",
+    "patterns": [
+      "*.json",
+      "*.safetensors",
+      "*.model",
+      "README.md"
+    ],
+    "description": "5 or 15 second instrumentals \u00b7 noncommercial use",
+    "presets": [
+      {
+        "id": "short",
+        "label": "Short \u00b7 5 seconds",
+        "tokens": 256
+      },
+      {
+        "id": "long",
+        "label": "Longer \u00b7 15 seconds",
+        "tokens": 768
+      }
+    ]
+  },
+  {
+    "id": "modelscope-t2v",
+    "kind": "video",
+    "label": "ModelScope 1.7B \u00b7 Video",
+    "license": "CC-BY-NC-4.0 \u00b7 noncommercial",
+    "repo": "damo-vilab/text-to-video-ms-1.7b",
+    "revision": "8227dddca75a8561bf858d604cc5dae52b954d01",
+    "folder": "video-model",
+    "patterns": [
+      "*.json",
+      "*.txt",
+      "*.fp16.safetensors",
+      "README.md",
+      "LICENSE*"
+    ],
+    "description": "Two-second silent clips \u00b7 256 \u00d7 256 \u00b7 experimental quality \u00b7 noncommercial",
+    "presets": [
+      {
+        "id": "short",
+        "label": "Classic preview \u00b7 2 seconds",
+        "width": 256,
+        "height": 256,
+        "steps": 15,
+        "frames": 16,
+        "fps": 8
+      }
+    ]
+  },
+  {
+    "id": "z-image-turbo",
+    "kind": "image",
+    "label": "Z-Image Turbo \u00b7 Detailed images",
+    "license": "Apache-2.0",
+    "repo": "mflux-community/z-image-turbo-mflux-q4",
+    "revision": "f427e257d8e6ffa03edd4d9ac554a05809da456c",
+    "folder": "z-image-model",
+    "patterns": [
+      "*"
+    ],
+    "description": "512 or 1024 pixel images \u00b7 4 or 8 steps \u00b7 detailed preset takes longer",
+    "presets": [
+      {
+        "id": "fast",
+        "label": "Fast \u00b7 512 \u00d7 512",
+        "width": 512,
+        "height": 512,
+        "steps": 4
+      },
+      {
+        "id": "detail",
+        "label": "Detailed \u00b7 1024 \u00d7 1024",
+        "width": 1024,
+        "height": 1024,
+        "steps": 8
+      }
+    ]
+  },
+  {
+    "id": "ltx-video-2b",
+    "kind": "video",
+    "label": "LTX Video 2B \u00b7 Longer clips",
+    "license": "LTXV Open Weights \u00b7 usage restrictions",
+    "repo": "Lightricks/LTX-Video",
+    "revision": "8984fa25007f376c1a299016d0957a37a2f797bb",
+    "folder": "ltx-video-model",
+    "patterns": [
+      "ltxv-2b-0.9.8-distilled.safetensors",
+      "text_encoder/*",
+      "tokenizer/*",
+      "LTX-Video-Open-Weights-License-0.X.txt"
+    ],
+    "description": "Distilled local video model \u00b7 verification pending",
+    "engineCommit": "0d884df6c5f086915e4ffdab950d914757c306f2",
+    "presets": [
+      {
+        "id": "fast",
+        "label": "Fast \u00b7 4 seconds \u00b7 512 \u00d7 320",
+        "width": 512,
+        "height": 320,
+        "steps": 4,
+        "frames": 97,
+        "fps": 24
+      },
+      {
+        "id": "long",
+        "label": "Longer \u00b7 8 seconds \u00b7 512 \u00d7 320",
+        "width": 512,
+        "height": 320,
+        "steps": 8,
+        "frames": 193,
+        "fps": 24
+      },
+      {
+        "id": "detail",
+        "label": "Detailed \u00b7 4 seconds \u00b7 768 \u00d7 480",
+        "width": 768,
+        "height": 480,
+        "steps": 8,
+        "frames": 97,
+        "fps": 24
+      }
+    ]
+  }
 ]

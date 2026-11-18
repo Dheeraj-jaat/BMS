@@ -1,0 +1,17 @@
+{
+  "model": "z-image-turbo",
+  "preset": {
+    "id": "fast",
+    "label": "Fast \u00b7 512 \u00d7 512",
+    "width": 512,
+    "height": 512,
+    "steps": 4
+  },
+  "revision": "f427e257d8e6ffa03edd4d9ac554a05809da456c",
+  "verifiedAt": "2026-11-17T06:34:58.049748+00:00",
+  "seed": 42,
+  "elapsedSeconds": 30.54,
+  "bytes": 287889,
+  "mime": "image/png",
+  "peakMemoryGB": 4.04
+}

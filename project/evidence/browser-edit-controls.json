@@ -1,0 +1,10 @@
+{
+  "at": "2026-11-17T06:48:51.888Z",
+  "checks": [
+    "music: native playback, trim, undo, normalize, export",
+    "video: native playback, trim, undo, export",
+    "failed PDF import preserves unsaved note and saves nothing"
+  ],
+  "errors": [],
+  "environment": "Headless Chromium; isolated profile; previously generated real media artifacts injected as previews, real edit workers and parser. This is not a new generation benchmark."
+}

@@ -1,0 +1,17 @@
+{
+  "model": "flux2-klein-4b",
+  "preset": {
+    "id": "draft",
+    "label": "Quick draft \u00b7 384 \u00d7 384",
+    "width": 384,
+    "height": 384,
+    "steps": 4
+  },
+  "revision": "794cd159538149ad9830848508c31f0ea7088e58",
+  "verifiedAt": "2026-11-17T06:45:06.628950+00:00",
+  "seed": 42,
+  "elapsedSeconds": 16.11,
+  "bytes": 211711,
+  "mime": "image/png",
+  "peakMemoryGB": 2.85
+}

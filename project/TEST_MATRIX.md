@@ -2,11 +2,17 @@
 
 | Test | Current evidence | Status |
 |---|---|---|
-| Four text models: citation, arithmetic, code, short plan, poem | scripts/evaluate-models.mjs, seed 42 | 20/20 pass; bounded smoke set |
+| Five text models: citation, arithmetic, code, short plan, poem | scripts/evaluate-models.mjs, seed 42 | 25/25 pass; bounded smoke set |
 | Local image/music/video generation and pinned files | verify-media.py, evaluate-media.py | All three pass on this Mac |
 | Actual in-app media preview and PNG/WAV/MP4 exports | project/evidence/browser-image.json, browser-music.json, browser-video.json | Passing |
 | Actual worker cancellation and lock clearing | browser-cancellation.json plus UI checks | Passing |
 | Child-process cancellation and output overflow | tests/media.test.mjs | Passing; worker reaped before promise rejects |
+| PDF/DOCX extraction and failure limits | tests/documents_test.py, tests/documents.test.mjs, server tests | 7 real-parser cases plus API/worker regressions pass |
+| PDF/DOCX import/search/cited answer in browser | browser-creative-document-upgrade.json | Passing with real parser/local model; isolated profile |
+| Preview rotate/undo, audio/video trim/undo/normalize/export | browser-edit-controls.json, media-edit-smoke.json | Passing; audio/video UI fixture reuses prior generated artifacts |
+| Quality/seed selection, image presets and longer music | per-model/preset generation JSON | FLUX 384/512/1024, Z-Image 512/1024 and MusicGen 5/15-second checks pass |
+| Longer LTX video | Download still in progress | Pending; disabled |
+| Resumable download disk budget | tests/download_space_test.py | Passing valid/invalid partial sizes and assembly reserve |
 | Syntax | npm run check | Passing |
 | Vault encrypt/save/lock/reopen | tests/vault.test.mjs | Passing |
 | Wrong password / tamper / invalid format | tests/vault.test.mjs | Passing |
@@ -21,7 +27,7 @@
 | Guest session, save-to-vault, existing-vault protection | tests/server.test.mjs | Passing |
 | Actual local-model answer and citation | scripts/live-smoke.mjs | Passing on M4 |
 | Instruct arithmetic, capabilities, seven-day plan, citation | scripts/evaluate-local.mjs | 4/4 pass; prior numbering failure retained in local-model-before-structured-plans.json |
-| Seven-day study plans, four text models, three seeds, short conversation | scripts/evaluate-plans.mjs | 12/12 pass; shape/basic topic checks, not instructional quality |
+| Seven-day study plans, five text models, three seeds, short conversation | scripts/evaluate-plans.mjs | 15/15 pass; shape/basic topic checks, not instructional quality |
 | One/fourteen-day study-plan boundaries | plan-boundary-evaluation.json | Both pass on the default model, seed 42 |
 | Structured-plan routing, malformed response, count/field validation and cancellation | tests/plans.test.mjs, tests/router.test.mjs | Passing; custom formats and document-based answers remain ordinary chat |
 | Real browser plan, typing during generation, draft retention through completion/model switch | browser-structured-plan.json | Passing; sequential Day 1–7, no observed console warnings/errors |

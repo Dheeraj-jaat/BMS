@@ -1,0 +1,17 @@
+{
+  "at": "2026-11-17T06:44:22.303Z",
+  "checks": [
+    "typing and model switch retain draft",
+    "Qwen3.5 real answer preserves next draft",
+    "real PDF and DOCX import through file chooser",
+    "search extracted document content",
+    "real cited answer from imported PDF",
+    "real FLUX preview in app",
+    "real image rotate and undo",
+    "both verified Z-Image presets selectable",
+    "lock clears preview",
+    "no browser JavaScript errors"
+  ],
+  "errors": [],
+  "environment": "Headless Chromium, isolated temporary profile, actual local models and parsers"
+}

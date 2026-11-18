@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.5-dev
+- Added Qwen3.5, Z-Image, tested quality/length presets, seeds and a faster 384-pixel FLUX draft.
+- Added rotate/flip/crop, trim, audio normalization and bounded undo inside the studio.
+- Added local PDF/DOCX text imports with cancellation and atomic saves.
+- Repaired interrupted model downloads and resumable free-space checks.
+- Expanded browser, parser, worker and concurrency checks; LTX longer-video verification remains in progress.
+
 ## 0.1.4-dev
 - Fixed misnumbered study-plan headings with schema-constrained entries, count validation and app-rendered numbering; retained earlier failing evidence.
 - Added a visible top-right switcher for four pinned local text models and three creative models.

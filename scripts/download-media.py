@@ -3,6 +3,8 @@ import socket
 _original_getaddrinfo=socket.getaddrinfo
 socket.getaddrinfo=lambda host,port,family=0,type=0,proto=0,flags=0:_original_getaddrinfo(host,port,socket.AF_INET,type,proto,flags)
 import concurrent.futures, fnmatch, hashlib, json, os, pathlib, shutil, sys, threading, time, urllib.request
+import fcntl
+from download_space import required_space, CHUNK_SIZE
 root=pathlib.Path(__file__).resolve().parents[1]
 manifest_target=None
 status_file=None
@@ -10,8 +12,18 @@ def publish(status,percent):
     if status_file is None:return
     status_file.parent.mkdir(parents=True,exist_ok=True)
     temp=status_file.with_suffix('.tmp')
-    temp.write_text(json.dumps({'status':status,'percent':percent,'updatedAt':time.time()*1000}))
+    temp.write_text(json.dumps({'status':status,'percent':percent,'updatedAt':time.time()*1000,'pid':os.getpid()}))
     temp.replace(status_file)
+
+def report_failure(kind, error, traceback):
+    if status_file is not None:
+        try:
+            prior=json.loads(status_file.read_text())
+            publish('interrupted' if kind is KeyboardInterrupt else 'failed',prior.get('percent',0))
+        except OSError:pass
+    # Keep URLs, tokens and dependency tracebacks out of installer logs.
+    print('Installation stopped ('+kind.__name__+'). Verified files and partial ranges are preserved; rerun to resume.',file=sys.stderr)
+sys.excepthook=report_failure
 
 if sys.argv[1]=='text':
     import subprocess
@@ -24,31 +36,46 @@ if sys.argv[1]=='text':
     manifest_target=destination/'manifests/registry.ollama.ai/library'/name/tag
     items=[{'rfilename':'blobs/'+layer['digest'].replace(':','-'),'size':layer['size'],'lfs':{'sha256':layer['digest'].split(':')[1]},'url':registry+'/blobs/'+layer['digest']} for layer in [manifest['config'],*manifest['layers']]]
 else:
-    model=next(m for m in json.loads((root/'packages/media/models.json').read_text()) if m['kind']==sys.argv[1])
+    catalog=json.loads((root/'packages/media/models.json').read_text())
+    model=next((m for m in catalog if m['id']==sys.argv[1]),None) or next(m for m in catalog if m['kind']==sys.argv[1])
     destination=root/'runtime'/model['folder']; destination.mkdir(parents=True,exist_ok=True)
     api='https://huggingface.co/api/models/'+model['repo']+'/revision/'+model['revision']+'?blobs=true'
     with urllib.request.urlopen(api,timeout=60) as response: metadata=json.load(response)
     assert metadata['sha']==model['revision']
     items=[x for x in metadata['siblings'] if any(fnmatch.fnmatch(x['rfilename'],p) for p in model['patterns'])]
 status_file=root/'runtime/install-status'/(model['id'].replace(':','_')+'.json')
+status_file.parent.mkdir(parents=True,exist_ok=True)
+install_lock=status_file.with_suffix('.lock').open('a')
+try:fcntl.flock(install_lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+except BlockingIOError:
+    status_file=None
+    raise RuntimeError('This model already has an active installer') from None
 whole_size=sum(x['size'] for x in items);finished_size=0
 publish('downloading',0)
-if shutil.disk_usage(root).free < sum(x['size'] for x in items)*2+4*1024**3:raise RuntimeError('Insufficient free space for verified download')
 def digest(file,item):
     h=hashlib.sha256() if item.get('lfs') else hashlib.sha1(b'blob '+str(item['size']).encode()+b'\0')
     with file.open('rb') as f:
         while chunk:=f.read(4*1024*1024):h.update(chunk)
     return h.hexdigest()
+verified=set()
+for item in items:
+    file=destination/item['rfilename']
+    if not file.resolve().is_relative_to(destination.resolve()):raise ValueError('Invalid model path')
+    expected=item['lfs']['sha256'] if item.get('lfs') else item['blobId']
+    if file.is_file() and file.stat().st_size==item['size'] and digest(file,item)==expected:
+        verified.add(item['rfilename'])
+if shutil.disk_usage(root).free < required_space(destination,items,verified):
+    raise RuntimeError('Insufficient free space for verified download')
 for item in items:
     name=item['rfilename'];size=item['size'];target=destination/name
     if not target.resolve().is_relative_to(destination.resolve()):raise ValueError('Invalid model path')
     expected=item['lfs']['sha256'] if item.get('lfs') else item['blobId']
-    if target.is_file() and target.stat().st_size==size and digest(target,item)==expected:
+    if name in verified:
         finished_size+=size;publish('downloading',100*finished_size/whole_size)
         print('Verified existing',name,flush=True);continue
     target.parent.mkdir(parents=True,exist_ok=True)
     staging=destination/'.ranges'/hashlib.sha256(name.encode()).hexdigest();staging.mkdir(parents=True,exist_ok=True)
-    step=4*1024*1024;count=(size+step-1)//step;completed=0;lock=threading.Lock()
+    step=CHUNK_SIZE;count=(size+step-1)//step;completed=0;lock=threading.Lock()
     url=item.get('url') or 'https://huggingface.co/'+model['repo']+'/resolve/'+model['revision']+'/'+name
     print('Downloading',name,round(size/1e6),'MB',flush=True)
     def fetch(index):

@@ -1,8 +1,8 @@
 # Immediate continuation
 
-1. Broaden capability/citation fidelity checks, including unsupported app claims. The specific study-plan numbering defect is fixed for the narrow structured route: extended Qwen3 4/4, four-model short suite 20/20, varied-seed plans 12/12, default 1/14-day boundaries pass. Prior failures and original extended assertions are preserved.
-2. Extend real-model coverage to longer conversations, multilingual tasks, adversarial excerpts, custom-format plans and sustained use. Structured study-plan tests currently verify shape and basic topic relevance, not teaching quality. Do not promise zero errors from these checks.
-3. All seven selected models are installed; image/music/video generation, export, cancellation and lock have passed in the actual browser. The full product brief and native reliability still require the work below.
+1. Finish LTX 2B distilled download, hash verification and actual 4/8-second generation tests on the 16 GB M4. Diagnose memory or output failures before enabling each preset; do not claim a longer video merely because frames were repeated or slowed down.
+2. Broaden model fidelity/format checks. Five-model short suite 25/25 and plan suite 15/15 passed, but ordinary chat can still ignore requested bullet formatting. Preserve failures instead of claiming zero errors.
+3. Complete feature work in the original brief incrementally: full editors, profiles, separate browser, automation and platform/release gates remain incomplete. The in-app checklist now reflects PDF/DOCX extraction and basic creative editing accurately.
 
 # Next actions
 

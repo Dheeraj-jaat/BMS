@@ -1,0 +1,15 @@
+{
+  "model": "musicgen-small",
+  "preset": {
+    "id": "long",
+    "label": "Longer \u00b7 15 seconds",
+    "tokens": 768
+  },
+  "revision": "4c8334b02c6ec4e8664a91979669a501ec497792",
+  "verifiedAt": "2026-11-16T13:54:15.692426+00:00",
+  "seed": 42,
+  "elapsedSeconds": 55.45,
+  "bytes": 979244,
+  "mime": "audio/wav",
+  "peakMemoryGB": null
+}

@@ -9,6 +9,9 @@ import { MODEL, getModel, retrieve, modelStatus, chatLocal } from '../../package
 import { ensureRuntime } from '../../packages/model-router/runtime-service.mjs';
 import { imageStatus, generateImage, mediaStatus, generateMedia } from '../../packages/media/image.mjs';
 import { FEATURES } from '../../packages/shared-ui/features.mjs';
+import {mediaSettings} from '../../packages/media/settings.mjs';
+import {editMedia} from '../../packages/media/image.mjs';
+import {extractDocument,validateImport} from '../../packages/documents/import.mjs';
 
 const PUBLIC = fileURLToPath(new URL('./public/', import.meta.url));
 const MAX_BODY = 12 * 1024 * 1024;
@@ -22,11 +25,11 @@ const documentRevision = doc => createHash('sha256').update(JSON.stringify([doc.
 function validateDocument(doc) {
   if (typeof doc.name !== 'string' || !/\.(txt|md)$/i.test(doc.name) || doc.name.length>200 || typeof doc.text !== 'string' || !doc.text.trim() || doc.text.length>200000 || doc.text.includes('\0')) throw new Error('Choose a non-empty UTF-8 .txt or .md file, up to 200,000 characters.');
 }
-export function createApp({ dataRoot, infer = chatLocal, status = modelStatus, imageInfer = generateImage, imageHealth = imageStatus, mediaInfer = generateMedia, mediaHealth = mediaStatus, idleMs = 10 * 60 * 1000 } = {}) {
+export function createApp({ dataRoot, infer = chatLocal, status = modelStatus, imageInfer = generateImage, imageHealth = imageStatus, mediaInfer = generateMedia, mediaHealth = mediaStatus, mediaEdit = editMedia, documentExtract = extractDocument, idleMs = 10 * 60 * 1000 } = {}) {
   const vault = new Vault(dataRoot), token = randomBytes(32).toString('hex');
-  let preview = null;
+  let preview = null, previewHistory=[];
   let lastActivity = Date.now(), active = null, generation = 0, mutation = false, failureCount = 0, retryAt = 0;
-  const lock = () => { generation++; active?.abort(); preview=null; vault.lock(); };
+  const lock = () => { generation++; active?.abort(); preview=null; previewHistory=[]; vault.lock(); };
   const audit = (state,event) => { state.audit = [...state.audit, { at: new Date().toISOString(), event }].slice(-100); };
   const timer = setInterval(() => { if (vault.unlocked && (Date.now() - lastActivity > idleMs || (!vault.ephemeral && !vault.exists))) lock(); }, Math.min(idleMs,1000)); timer.unref();
   const server = http.createServer(async (req,res) => {
@@ -51,7 +54,7 @@ export function createApp({ dataRoot, infer = chatLocal, status = modelStatus, i
       if (req.method === 'GET' && url.pathname === '/api/state') {
         const selectedModel = vault.state?.selectedModel || MODEL;
         const model = await status(undefined, selectedModel);
-        return send(200,{ exists:vault.exists, unlocked:vault.unlocked, guest:vault.ephemeral, profile:vault.state?.profile, documents:vault.state?.documents.map(({id,name,text}) => ({id,name,characters:text.length})), messages:vault.state?.messages, audit:vault.state?.audit, busy:!!active, selectedModel, model, image: imageHealth(), media: mediaHealth(), host:{ platform:os.platform(), arch:os.arch(), memoryGB:Math.round(os.totalmem()/1024**3) }, mode:'Local AI · network unrestricted', version:'0.1.4-dev' });
+        return send(200,{ exists:vault.exists, unlocked:vault.unlocked, guest:vault.ephemeral, profile:vault.state?.profile, documents:vault.state?.documents.map(({id,name,text}) => ({id,name,characters:text.length})), messages:vault.state?.messages, audit:vault.state?.audit, busy:!!active, selectedModel, model, image: imageHealth(), media: mediaHealth(), host:{ platform:os.platform(), arch:os.arch(), memoryGB:Math.round(os.totalmem()/1024**3) }, mode:'Local AI · network unrestricted', version:'0.1.5-dev' });
       }
       if (req.method === 'GET' && url.pathname === '/api/features') return send(200,FEATURES);
       if (req.method === 'GET' && url.pathname === '/api/backup') {
@@ -124,6 +127,18 @@ export function createApp({ dataRoot, infer = chatLocal, status = modelStatus, i
         if (requestGeneration !== generation || !vault.unlocked) return send(409,{error:'Workspace changed. Please retry.'});
         if (!health.available) return send(409,{error:'This model is not installed with its verified manifest.'});
         next.selectedModel = chosen.id; audit(next,'Local model changed'); vault.commit(next);
+      } else if (url.pathname === '/api/document/import') {
+        validateImport(b);
+        if(next.documents.length>=30)throw new Error('This prototype supports up to 30 documents.');
+        const controller=new AbortController(),epoch=generation;active=controller;
+        mutation=false;held=false;
+        try {
+          const result=await documentExtract(b,controller.signal);
+          if(epoch!==generation || !vault.unlocked || controller.signal.aborted)return send(409,{error:'Import cancelled or workspace locked. Nothing was saved.'});
+          const doc={id:randomUUID(),name:b.name+'.txt',text:result.text};validateDocument(doc);
+          next.documents.push(doc);audit(next,'Document text imported');vault.commit(next);
+          return send(200,{ok:true,document:{...doc,revision:documentRevision(doc)},emptyPages:result.emptyPages || 0});
+        }finally{if(active===controller)active=null;}
       } else if (url.pathname === '/api/document') {
         validateDocument(b);
         if (next.documents.length>=30) throw new Error('This prototype supports up to 30 documents.');
@@ -147,17 +162,31 @@ export function createApp({ dataRoot, infer = chatLocal, status = modelStatus, i
         next.messages=[]; audit(next,'Document and conversation references removed'); vault.commit(next);
       } else if (url.pathname === '/api/history/clear') {
         next.messages=[]; audit(next,'Conversation cleared'); vault.commit(next);
+      } else if (['/api/media/edit','/api/media/undo'].includes(url.pathname)) {
+        if(!preview || b.id!==preview.id)return send(409,{error:'This preview changed. Use its current editing controls.'});
+        if(url.pathname==='/api/media/undo'){
+          if(!previewHistory.length)return send(409,{error:'No edit to undo.'});
+          preview={...previewHistory.pop(),id:randomUUID()};return send(200,{...preview,canUndo:previewHistory.length>0});
+        }
+        const original=preview,controller=new AbortController(),epoch=generation;active=controller;
+        const timeout=setTimeout(()=>controller.abort(),45000);mutation=false;held=false;
+        try{
+          const result=await mediaEdit(original,{action:b.action,start:b.start,end:b.end},controller.signal);
+          if(epoch!==generation || !vault.unlocked || controller.signal.aborted)return send(409,{error:'Edit cancelled or workspace locked.'});
+          previewHistory=[...previewHistory,original].slice(-3);preview={...original,...result,id:randomUUID()};return send(200,{...preview,canUndo:true});
+        }finally{clearTimeout(timeout);if(active===controller)active=null;}
       } else if (['/api/image','/api/media'].includes(url.pathname)) {
         if(typeof b.prompt !== 'string' || !b.prompt.trim() || b.prompt.length>1500) throw new Error('Enter a creative prompt of 1–1,500 characters.');
         const kind=url.pathname==='/api/image'?'image':b.kind;
         if(!['image','music','video'].includes(kind))throw new Error('Choose an available media type.');
+        const settings=mediaSettings(kind,{model:b.model,preset:b.preset,seed:b.seed});
         const controller=new AbortController();active=controller;const epoch=generation;
-        const timeout=setTimeout(()=>controller.abort(),300000);mutation=false;held=false;
+        const timeout=setTimeout(()=>controller.abort(),540000);mutation=false;held=false;
         try {
           const selected=getModel(next.selectedModel || MODEL).id;
-          const result=await (kind==='image'?imageInfer(b.prompt,controller.signal,selected):mediaInfer(b.prompt,controller.signal,selected,kind));
+          const result=await (kind==='image'?imageInfer(b.prompt,controller.signal,selected,settings):mediaInfer(b.prompt,controller.signal,selected,kind,settings));
           if(epoch!==generation || !vault.unlocked || controller.signal.aborted)return send(409,{error:'Generation cancelled or workspace locked.'});
-          preview={...result,id:randomUUID()};return send(200,preview);
+          preview={...result,id:randomUUID()};previewHistory=[];return send(200,{...preview,canUndo:false});
         } finally {clearTimeout(timeout);if(active===controller)active=null;}
       } else if (url.pathname === '/api/chat') {
         if(b.model!==undefined && b.model!==(next.selectedModel || MODEL))return send(409,{error:'The model changed in another tab. Check the model picker and send again.'});

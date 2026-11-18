@@ -42,6 +42,27 @@ test('invalid documents and empty messages never mutate the vault',async t=>{
   assert.equal((await call('chat',{message:''})).status,400);
   const state=await (await call('state')).json();assert.equal(state.documents.length,0);assert.equal(state.messages.length,0);
 });
+test('PDF and DOCX text imports save only validated text and keep failed imports atomic',async t=>{
+  let fail=false;
+  const {call,vault}=await fixture(t,{documentExtract:async()=>{if(fail)throw new Error('Unreadable file');return {text:'The synthetic city is Osaka.',pages:1,emptyPages:0};}});
+  await call('create',{password});
+  assert.equal((await call('document/import',{name:'trip.pdf',data:'YWJj'})).status,200);
+  const doc=vault.state.documents[0];assert.equal(doc.name,'trip.pdf.txt');assert.match(doc.text,/Osaka/);assert.equal(doc.data,undefined);
+  const bytes=fs.readFileSync(vault.file);assert.equal(bytes.includes('Osaka'),false);
+  fail=true;assert.equal((await call('document/import',{name:'bad.docx',data:'YWJj'})).status,400);
+  assert.deepEqual(fs.readFileSync(vault.file),bytes);
+  assert.equal((await call('document/import',{name:'x.exe',data:'YWJj'})).status,400);
+});
+for(const action of ['lock','cancel'])test(`${action} during document extraction discards late text and blocks concurrent writes`,async t=>{
+  let release,start;const started=new Promise(r=>start=r);
+  const {call,vault}=await fixture(t,{documentExtract:async()=>{start();return new Promise(r=>release=r);}});
+  await call('create',{password});const pending=call('document/import',{name:'trip.pdf',data:'YWJj'});await started;
+  assert.equal((await call('document',{name:'x.txt',text:'busy'})).status,409);
+  await call(action,{});assert.equal((await call('guest',{})).status,409);
+  release({text:'Late extracted text'});assert.equal((await pending).status,409);
+  if(action==='lock')await call('unlock',{password});
+  assert.equal(vault.state.documents.length,0);assert.equal((await (await call('state')).json()).busy,false);
+});
 test('locking during generation discards the late answer',async t=>{
   let release,start;const started=new Promise(r=>start=r);
   const {call}=await fixture(t,{infer:async()=>{start();return new Promise(r=>release=r);}});
@@ -235,6 +256,38 @@ test('music and video route to the selected worker and export the right formats'
     assert.equal(fs.readFileSync(saved.path,'utf8'),'synthetic '+kind);
   }
   assert.deepEqual(seen,['music','video']);assert.equal(vault.state.messages.length,0);
+});
+
+test('creative model, quality and seed are validated and routed without accepting arbitrary sizes or paths',async t=>{
+  const seen=[];
+  const {call}=await fixture(t,{imageInfer:async(prompt,signal,selected,settings)=>{seen.push(settings);return {mime:'image/png',kind:'image',data:'eA=='};}});
+  await call('guest',{});
+  for(const options of [{model:'../../bad'},{model:'ltx-video-2b'},{model:'z-image-turbo',preset:'unlimited'},{seed:-1},{seed:1.5},{seed:2147483648}])assert.equal((await call('media',{kind:'image',prompt:'Synthetic',...options})).status,400);
+  assert.equal(seen.length,0);
+  assert.equal((await call('media',{kind:'image',prompt:'Synthetic',model:'z-image-turbo',preset:'detail',seed:42,width:99999})).status,200);
+  assert.deepEqual(seen,[{model:'z-image-turbo',preset:'detail',seed:42}]);
+});
+
+test('preview edits preserve the original for undo, reject stale IDs, and clear on lock',async t=>{
+  const {call}=await fixture(t,{imageInfer:async()=>({kind:'image',mime:'image/png',model:'fixture',seed:42,data:'b3JpZ2luYWw='}),mediaEdit:async(preview,operation)=>{if(operation.action==='fail')throw new Error('Edit failed');return {...preview,data:'ZWRpdGVk',edit:operation.action};}});
+  await call('guest',{});const original=await (await call('image',{prompt:'Synthetic'})).json();
+  assert.equal((await call('media/edit',{id:'stale',action:'rotate'})).status,409);
+  assert.equal((await call('media/edit',{id:original.id,action:'fail'})).status,400);
+  const edited=await (await call('media/edit',{id:original.id,action:'rotate'})).json();assert.equal(edited.data,'ZWRpdGVk');assert.equal(edited.canUndo,true);
+  assert.equal((await call('media/undo',{id:original.id})).status,409);
+  const restored=await (await call('media/undo',{id:edited.id})).json();assert.equal(restored.data,original.data);assert.equal(restored.canUndo,false);
+  assert.equal((await call('media/undo',{id:restored.id})).status,409);
+  await call('lock',{});await call('guest',{});assert.equal((await call('media/edit',{id:restored.id,action:'rotate'})).status,409);
+});
+
+test('lock during a pending edit discards the result and its undo history',async t=>{
+  let release,started;const start=new Promise(r=>started=r);
+  const {call}=await fixture(t,{imageInfer:async()=>({kind:'image',mime:'image/png',data:'eA=='}),mediaEdit:async()=>{started();return new Promise(r=>release=r);}});
+  await call('guest',{});const preview=await (await call('image',{prompt:'Synthetic'})).json();
+  const pending=call('media/edit',{id:preview.id,action:'rotate'});await start;
+  assert.equal((await call('media',{kind:'image',prompt:'No overlap'})).status,409);
+  await call('lock',{});release({data:'eQ=='});assert.equal((await pending).status,409);
+  await call('guest',{});assert.equal((await call('media/undo',{id:preview.id})).status,409);
 });
 
 test('stale model selection cannot silently route a chat to another model',async t=>{

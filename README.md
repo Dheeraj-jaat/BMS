@@ -1,13 +1,13 @@
 # AI_CORE — development preview
 
-A local command center with an encrypted profile, selectable Qwen chat, text-document retrieval, and local image/music/video previews. This is a tested development slice, not the complete portable AI computer in the build brief.
+A local command center with an encrypted profile, selectable Qwen chat, document text retrieval, and local image/music/video previews. This is a tested development slice, not the complete portable AI computer in the build brief.
 
 ## Start on this Mac
 
 1. Open **Start AI_CORE.command**. It starts or reuses the local service and opens the workspace in your browser. The model runtime starts automatically.
 2. Choose **Try a temporary session** to use chat immediately without setting a passphrase. Temporary chats and imports are kept in memory until lock, timeout, or service shutdown.
 3. For saved work, create an encrypted profile using a unique passphrase of at least 12 characters. Keep it safe: this development version has no password-reset or recovery-key flow.
-4. In **Knowledge**, import a .txt or .md file or choose **New note**. Open any note to read or edit it; **Search notes** searches names and contents. Save before locking. Then ask questions in **Ask AI**. examples/cedar.md is a harmless sample.
+4. In **Knowledge**, import a .txt, .md, .pdf or .docx file or choose **New note**. Open any note to read or edit it; **Search notes** searches names and contents. Save before locking. Then ask questions in **Ask AI**. examples/cedar.md is a harmless sample.
 5. Use **Privacy & recovery** to create an encrypted backup from a saved profile. The app shows its exact local path; copy it to another drive for recovery from drive loss.
 6. Open **Stop AI_CORE.command** when finished. Saved encrypted data stays on disk.
 
@@ -19,13 +19,31 @@ Profiles are stored in runtime/user/profile.aicore. The per-launch session secre
 
 ## Models and creative previews
 
-The top-right **Model** picker routes to a pinned text model and preserves the current conversation. The catalog includes Qwen3 4B Instruct, Qwen Coder 1.5B/7B, and Qwen 2.5 7B. An unavailable choice is disabled; a catalog entry does not mean its weights are installed.
+The top-right **Model** picker routes to a pinned text model and preserves the current conversation. The catalog includes Qwen3 4B Instruct, Qwen Coder 1.5B/7B, Qwen 2.5 7B, and Qwen3.5 4B (thinking disabled). An unavailable choice is disabled; a catalog entry does not mean its weights are installed.
 
 Straightforward requests such as “Create a seven-day JavaScript study plan” use a validated daily-plan format. The model writes the topics and exercises; the app checks the entry count and supplies sequential headings. This applies to explicit 1–14 day study/practice plans without retrieved excerpts or a custom format. Other requests use ordinary chat. Correct formatting does not establish that the advice is accurate.
 
-The **Creative studio** integrates FLUX.2 Klein images, MusicGen short instrumentals and ModelScope short videos. Each media model remains disabled until its pinned files and a real generation test pass. All seven selected models are installed on this Mac as of November 16; real image, music and video generation checks passed. Chat quality evaluations and browser checks are recorded in project/evidence. MusicGen and ModelScope weights use CC-BY-NC-4.0 (noncommercial); FLUX.2 Klein 4B uses Apache-2.0. Model cards are linked in the app.
+The **Creative studio** offers FLUX.2 Klein and Z-Image images, MusicGen instrumentals, and ModelScope video. Choose the model in the top-right picker, then choose quality/length and an optional repeatable seed inside the studio. New models and presets stay disabled until their pinned files and actual local generation pass. The larger LTX video installation is in progress; do not interpret its catalog entry as a successful installation.
 
-Previews stay in memory and clear on lock/reload. **Save media to disk** explicitly writes an unencrypted PNG/WAV/MP4 under runtime/user/exports; these exports are not part of encrypted profile backups. Only one app generation runs at a time. Media inference runs in a bounded local child process, with cancellation and no cloud fallback. Measured first image generation took about 65 seconds, music about 37 seconds, and a two-second video about 172 seconds. Times and output quality vary; these are short previews, not full-length productions.
+Image previews support rotation, horizontal flip and square crop. Music/video support trimming, and music supports loudness normalization. Undo retains the last three edits until lock, reload or another generation. Previews stay in memory. **Save media to disk** writes an unencrypted PNG/WAV/MP4 under runtime/user/exports, outside encrypted backups.
+
+Measured synthetic generations on this 16 GB M4 (times vary):
+
+| Model / preset | Output | Generation time |
+|---|---|---|
+| FLUX quick draft | 384 × 384 | 16 seconds |
+| FLUX fast | 512 × 512 | 22 seconds |
+| FLUX detailed | 1024 × 1024 | 68 seconds |
+| Z-Image fast | 512 × 512 | 31 seconds |
+| Z-Image detailed | 1024 × 1024 | 219 seconds |
+| MusicGen | 5 / 15 seconds | 21 / 55 seconds |
+| ModelScope | 2 seconds, 256 × 256 | 172 seconds |
+
+The quicker draft trades resolution for speed. Same-size FLUX timing changed from 22.89 to 22.19 seconds after the memory adjustment; that small difference is not evidence of a meaningful speedup. MLX generation peaks are recorded separately and are not whole-process memory measurements.
+
+Only one app inference/import/edit runs at a time, with bounded workers and cancellation. Model licenses are shown beside the controls: FLUX, Z-Image and Qwen use Apache-2.0; MusicGen and ModelScope are noncommercial (CC-BY-NC-4.0); LTX has its own Open Weights usage restrictions.
+
+PDF and DOCX imports extract plain text locally into a `.pdf.txt` or `.docx.txt` note. Limits: 5 MB input, 100 PDF pages, 200,000 extracted characters, 30 notes. Original files, images, formatting, headers/footers and attachments are not retained. PDF page labels remain in extracted text; pages with no readable text are reported. Scanned pages need OCR, which is not implemented. The parser uses bounded decompression, a 20-second CPU limit, a 30-second deadline and an independently monitored 512 MB RSS threshold; these controls are not a sandbox or malware scanner. Failed/cancelled imports save nothing.
 
 Installers and evaluators (explicit operations; normal launch never downloads):
 
@@ -38,7 +56,7 @@ python3 scripts/verify-media.py image
 runtime/media-venv/bin/python scripts/evaluate-media.py image
 ```
 
-The media installer also accepts `music` and `video`. The resumable installer uses IPv4 only within its process and verifies complete file hashes before installation. It does not change host network settings.
+The media installer accepts a media ID (for example `z-image-turbo` or `ltx-video-2b`) or `image`, `music`, `video`. Pass an optional preset ID to `evaluate-media.py`. Install the pinned LTX engine explicitly with `python3 scripts/install-ltx-engine.py`. The document parser requires `pypdf==7.1.0` in runtime/media-venv. Exact local dependency versions are in project/evidence/media-runtime-requirements.txt. The resumable installer uses IPv4 only within its process and verifies complete file hashes before installation. It does not change host network settings.
 
 ## Capabilities
 
@@ -54,13 +72,16 @@ The media installer also accepts `music` and `video`. The resumable installer us
 
 No independent security review. No password recovery key. The vault format is a prototype built on Node's standard cryptography API, not an audited vault product. JavaScript memory cannot guarantee secret erasure. Host compromise defeats the application boundary. Host network access remains unrestricted; this is not enforced Offline mode. Retrieved sources do not guarantee a model's claims are supported. A small model can give incorrect answers.
 
-Only text and Markdown imports are supported. No PDF/Office parser, malware scanner, separate browser, multiple profiles, cloud providers, complete creative editors, automated workflows, VPN/Tor, security lab, signed updater, or Windows/Linux release exists yet. SSD surprise-removal, sustained endurance, low-space behavior, and cross-platform operation are not fully verified.
+PDF/DOCX text extraction is supported, but OCR, other Office formats, rich editing, malware scanning, a separate browser, multiple profiles, cloud providers, full creative editors, automated workflows, VPN/Tor, security lab, signed updater and Windows/Linux releases remain missing. SSD surprise-removal, sustained endurance, low-space behavior, and cross-platform operation are not fully verified.
 
 ## Development
 
 ```sh
 npm run check
 npm test
+python3 tests/download_space_test.py
+runtime/media-venv/bin/python tests/documents_test.py
+runtime/media-venv/bin/python tests/media_evaluation_test.py
 npm run build:mac
 node scripts/verify-model.mjs
 node scripts/evaluate-local.mjs
@@ -75,3 +96,5 @@ Close the application. Preserve the existing profile directory as a separate bac
 No production deployment or destructive disk operation is implicit in running these launchers.
 
 The default model uses the explicit qwen3:4b-instruct-2507-q4_K_M tag and a pinned manifest. The previous qwen3:4b Thinking model is retained locally for rollback; it repeatedly exhausted short-answer budgets. Model evaluation covers four synthetic cases, not general answer correctness.
+
+Optional headless browser checks use a separately installed Playwright/Chromium: scripts/evaluate-browser.mjs (actual models/parsers), scripts/evaluate-edit-browser.mjs (prior generated artifacts, actual edits), and scripts/evaluate-layout.mjs. They create isolated temporary profiles and require the dedicated Ollama runtime and tested model artifacts. These are explicit development tests, not part of normal launch.

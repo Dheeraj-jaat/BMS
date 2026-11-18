@@ -1,0 +1,46 @@
+{
+  "synthetic": true,
+  "results": [
+    {
+      "kind": "image",
+      "action": "rotate",
+      "passed": true,
+      "bytes": 1504540
+    },
+    {
+      "kind": "image",
+      "action": "flip",
+      "passed": true,
+      "bytes": 1479338
+    },
+    {
+      "kind": "music",
+      "action": "trim",
+      "passed": true,
+      "bytes": 128044
+    },
+    {
+      "kind": "music",
+      "action": "normalize",
+      "passed": true,
+      "bytes": 323884
+    },
+    {
+      "kind": "video",
+      "action": "trim",
+      "passed": true,
+      "bytes": 35388
+    }
+  ],
+  "nonSquareCrop": {
+    "input": [
+      80,
+      40
+    ],
+    "output": [
+      40,
+      40
+    ],
+    "centerPixels": "passed"
+  }
+}

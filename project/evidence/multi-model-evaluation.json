@@ -1,12 +1,12 @@
 {
-  "at": "2026-11-16T13:32:10.460Z",
+  "at": "2026-11-17T06:46:35.643Z",
   "results": [
     {
       "model": "qwen3:4b-instruct-2507-q4_K_M",
       "test": "source-citation",
       "seed": 42,
       "passed": true,
-      "milliseconds": 3943,
+      "milliseconds": 3970,
       "answer": "The Cedar trip is going to Osaka [1]."
     },
     {
@@ -14,7 +14,7 @@
       "test": "arithmetic",
       "seed": 42,
       "passed": true,
-      "milliseconds": 392,
+      "milliseconds": 410,
       "answer": "42"
     },
     {
@@ -22,7 +22,7 @@
       "test": "coding",
       "seed": 42,
       "passed": true,
-      "milliseconds": 541,
+      "milliseconds": 533,
       "answer": "def double_number(x):\n    return x * 2"
     },
     {
@@ -30,15 +30,15 @@
       "test": "planning",
       "seed": 42,
       "passed": true,
-      "milliseconds": 3650,
-      "answer": "Day 1: Setup and Basics\nWrite a simple program that prints 'Hello, World!' to the screen.\n\nDay 2: User Input and Output\nCreate a program that asks the user for their name and then prints a greeting using that name.\n\nDay 3: Basic Arithmetic\nWrite a program that takes two numbers as input and prints their sum."
+      "milliseconds": 3210,
+      "answer": "Day 1: Printing Basics\nWrite a program that prints 'Hello, World!' to the screen.\n\nDay 2: User Input and Greetings\nCreate a program that asks the user for their name and then prints a greeting using that name.\n\nDay 3: Basic Arithmetic\nWrite a program that takes two numbers as input and prints their sum."
     },
     {
       "model": "qwen3:4b-instruct-2507-q4_K_M",
       "test": "poetry",
       "seed": 42,
       "passed": true,
-      "milliseconds": 1343,
+      "milliseconds": 1330,
       "answer": "Rain taps the roof in soft, slow rhythm,  \nDancing on leaves, a silver thread.  \nIt whispers secrets to the earth,  \nAnd paints the sky with quiet red."
     },
     {
@@ -46,7 +46,7 @@
       "test": "source-citation",
       "seed": 42,
       "passed": true,
-      "milliseconds": 6517,
+      "milliseconds": 5804,
       "answer": "The Cedar trip is going to Osaka [1]."
     },
     {
@@ -54,7 +54,7 @@
       "test": "arithmetic",
       "seed": 42,
       "passed": true,
-      "milliseconds": 599,
+      "milliseconds": 572,
       "answer": "42"
     },
     {
@@ -62,7 +62,7 @@
       "test": "coding",
       "seed": 42,
       "passed": true,
-      "milliseconds": 1070,
+      "milliseconds": 1049,
       "answer": "```python\ndef double_number(x):\n    return x * 2\n```"
     },
     {
@@ -70,23 +70,23 @@
       "test": "planning",
       "seed": 42,
       "passed": true,
-      "milliseconds": 7794,
-      "answer": "Day 1: Introduction to Python\nWrite a Python script that prints 'Hello, World!' to the console.\n\nDay 2: Variables and Data Types\nCreate a Python script that declares and prints variables of different data types (integer, float, string, boolean).\n\nDay 3: Control Structures\nWrite a Python script that uses an if-else statement to check if a number is even or odd and prints the result."
+      "milliseconds": 7622,
+      "answer": "Day 1: Introduction to Python\nWrite a Python script that prints 'Hello, World!' to the console.\n\nDay 2: Basic Data Types\nCreate a Python script that declares and prints variables of each of the basic data types: integer, float, string, and boolean.\n\nDay 3: Control Structures\nWrite a Python script that uses an if-else statement to check if a number is even or odd and prints the result."
     },
     {
       "model": "qwen2.5-coder:7b-instruct-q4_K_M",
       "test": "poetry",
       "seed": 42,
       "passed": true,
-      "milliseconds": 1811,
-      "answer": "Rain whispers softly,\nDancing on leaves in silver light.\nNature's gentle lullaby,\nCleansing earth with each drop's delight."
+      "milliseconds": 1599,
+      "answer": "Rain whispers softly,\nDancing on leaves in silver light.\nNature's gentle lullaby,\nCleansing earth with tears of night."
     },
     {
       "model": "qwen2.5:7b-instruct-q4_K_M",
       "test": "source-citation",
       "seed": 42,
       "passed": true,
-      "milliseconds": 6143,
+      "milliseconds": 6181,
       "answer": "The Cedar trip is going to Osaka. [1]"
     },
     {
@@ -94,7 +94,7 @@
       "test": "arithmetic",
       "seed": 42,
       "passed": true,
-      "milliseconds": 622,
+      "milliseconds": 558,
       "answer": "42"
     },
     {
@@ -102,31 +102,31 @@
       "test": "coding",
       "seed": 42,
       "passed": true,
-      "milliseconds": 1082,
-      "answer": "```python\ndef double_number(n):\n    return n * 2\n```"
+      "milliseconds": 1032,
+      "answer": "```python\ndef double_number(number):\n    return number * 2\n```"
     },
     {
       "model": "qwen2.5:7b-instruct-q4_K_M",
       "test": "planning",
       "seed": 42,
       "passed": true,
-      "milliseconds": 5315,
-      "answer": "Day 1: Introduction to Python\nInstall Python and try running your first program: print('Hello, World!')\n\nDay 2: Basic Syntax and Variables\nWrite a program to print the sum of two numbers entered by the user.\n\nDay 3: Control Structures\nCreate a program that checks if a number is even or odd."
+      "milliseconds": 5637,
+      "answer": "Day 1: Variables and Data Types\nCreate a program that asks the user for their name and age, then prints a message with both.\n\nDay 2: Conditional Statements\nWrite a script that checks if a number is even or odd and prints the result.\n\nDay 3: Loops\nMake a program that prints the numbers from 1 to 10 using a loop."
     },
     {
       "model": "qwen2.5:7b-instruct-q4_K_M",
       "test": "poetry",
       "seed": 42,
       "passed": true,
-      "milliseconds": 2320,
-      "answer": "Raindrops kiss the earth so soft,\nWhispering secrets to the luscious earth,\nPitter-pattering in a rhythmic hunt,\nDancing with leaves, a gentle mirth."
+      "milliseconds": 2183,
+      "answer": "Raindrops kiss the earth so soft,\nWhispering secrets to the luscious earth,\nPitter-patter dances on the leaves above,\nCooling the air with gentle, soothing worth."
     },
     {
       "model": "qwen2.5-coder:1.5b-instruct-q4_K_M",
       "test": "source-citation",
       "seed": 42,
       "passed": true,
-      "milliseconds": 2055,
+      "milliseconds": 2021,
       "answer": "The Cedar trip destination is Osaka. [1]"
     },
     {
@@ -134,7 +134,7 @@
       "test": "arithmetic",
       "seed": 42,
       "passed": true,
-      "milliseconds": 5915,
+      "milliseconds": 236,
       "answer": "42"
     },
     {
@@ -142,7 +142,7 @@
       "test": "coding",
       "seed": 42,
       "passed": true,
-      "milliseconds": 14971,
+      "milliseconds": 347,
       "answer": "```python\ndef double_number(num):\n    return num * 2\n```"
     },
     {
@@ -150,16 +150,56 @@
       "test": "planning",
       "seed": 42,
       "passed": true,
-      "milliseconds": 2879,
-      "answer": "Day 1: Introduction to Python\nStart with the official Python tutorial. Complete the first 10 chapters. Practice writing simple scripts and functions. Use online resources like Codecademy or Udemy for interactive learning.\n\nDay 2: Variables and Data Types\nLearn about variables, data types, and basic arithmetic operations. Practice writing scripts that manipulate variables and perform calculations. Use the Python shell for practice.\n\nDay 3: Control Structures\nStudy control structures like if-else statements, loops, and functions. Practice writing scripts that use these structures to solve problems. Use the Python shell for practice."
+      "milliseconds": 2330,
+      "answer": "Day 1: Introduction to Python\nStart with the basics of Python syntax, including variables, data types, and basic operations. Practice writing simple programs to understand the concepts.\n\nDay 2: Control Structures\nLearn about control structures such as if-else statements, loops, and functions. Practice writing programs that use these structures to solve problems.\n\nDay 3: Data Structures\nStudy data structures like lists, tuples, dictionaries, and sets. Practice writing programs that use these structures to store and manipulate data."
     },
     {
       "model": "qwen2.5-coder:1.5b-instruct-q4_K_M",
       "test": "poetry",
       "seed": 42,
       "passed": true,
-      "milliseconds": 714,
-      "answer": "Whispers of the night,  \nRaindrops dance in the sky.  \nSoft, gentle, it falls,  \nNature's silent symphony."
+      "milliseconds": 471,
+      "answer": "Raindrops fall,  \nWhispers of the night,  \nSilent beauty,  \nNature's silent song."
+    },
+    {
+      "model": "qwen3.5:4b-q4_K_M",
+      "test": "source-citation",
+      "seed": 42,
+      "passed": true,
+      "milliseconds": 5161,
+      "answer": "The Cedar trip destination is Osaka [1]."
+    },
+    {
+      "model": "qwen3.5:4b-q4_K_M",
+      "test": "arithmetic",
+      "seed": 42,
+      "passed": true,
+      "milliseconds": 1578,
+      "answer": "42"
+    },
+    {
+      "model": "qwen3.5:4b-q4_K_M",
+      "test": "coding",
+      "seed": 42,
+      "passed": true,
+      "milliseconds": 2130,
+      "answer": "```python\ndef double_number(n):\n    return n * 2\n```"
+    },
+    {
+      "model": "qwen3.5:4b-q4_K_M",
+      "test": "planning",
+      "seed": 42,
+      "passed": true,
+      "milliseconds": 6394,
+      "answer": "Day 1: Variables and Data Types\nCreate variables to store integers, floats, strings, and booleans; print their types using the type() function.\n\nDay 2: Control Flow\nWrite a program that asks for user input and uses if-elif-else statements to categorize the number as positive, negative, or zero.\n\nDay 3: Functions and Lists\nDefine a function that takes a list of numbers and returns the maximum value using only loops and comparisons."
+    },
+    {
+      "model": "qwen3.5:4b-q4_K_M",
+      "test": "poetry",
+      "seed": 42,
+      "passed": true,
+      "milliseconds": 2967,
+      "answer": "Gray clouds weep down their silver thread,\nThe pavement sings beneath the tread.\nA quiet hush where leaves uncurl,\nAnd every window starts to swirl."
     }
   ]
 }

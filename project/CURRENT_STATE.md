@@ -1,3 +1,19 @@
+# Current state — 2026-11-17
+
+Version 0.1.5-dev. Nine models have passed installation/inference on this Mac: five Qwen text models (now including Qwen3.5 4B Q4_K_M), FLUX.2 Klein, Z-Image Turbo, MusicGen Small and ModelScope. LTX 2B distilled is still downloading; its longer-video presets remain gated. The full master brief and production release remain incomplete.
+
+New working features: 384/512/1024 FLUX presets; 512/1024 Z-Image presets; optional repeatable seed; 5/15-second MusicGen; image rotate/flip/square crop; music/video trim; loudness normalization; three-step undo; explicit PNG/WAV/MP4 exports. New preset records include tested parameters, so changing tested resolution/steps requires another generation check. Download retries preserve ranges, account for remaining disk needs, prevent duplicate installers and show interrupted/failed status.
+
+PDF/DOCX plain-text imports now run locally with input/page/text/decompression/time/RSS limits. No originals, embedded images, macros or attachments are saved/executed. Empty/scanned and password-protected PDFs fail explicitly. Import cancellation/lock discard late text and block conflicting writes. No vault schema changed. pypdf 7.1.0 is installed only in runtime/media-venv.
+
+Current automated checks: 54 Node tests and 7 actual-parser tests plus one download-space test and two evaluator-readiness tests have passed; 28 JavaScript syntax checks, Python compilation and final Node/Python checks also passed. Real headless Chromium tests passed typing/draft retention, top-right model selection, Qwen3.5 arithmetic, PDF/DOCX import/search, PDF citation with a real model, FLUX preview, rotate/undo, preset selection and lock clearing. Separate browser tests exercised real audio/video edits, playback and export using prior generated artifacts, plus failed PDF import preserving an unsaved note. No browser JavaScript errors observed. These are bounded checks, not a zero-error guarantee.
+
+Measured generation times: FLUX 384 ~16 s, 512 ~22 s, 1024 ~68 s; Z-Image 512 ~31 s, 1024 ~219 s; MusicGen 5 s ~21 s and 15 s ~55 s. The smaller FLUX preset improves speed by reducing resolution. Same-resolution FLUX memory changes did not establish a material speed gain. MLX peak figures exclude portions of loading/process memory.
+
+The new Qwen3.5 initially emitted bare day labels instead of meaningful plan topics and failed validation. Strengthening the topic instruction fixed the preserved seed-42 case without weakening validation. Extended Qwen3.5 checks passed 4/4; all five models passed the 25-case short suite. A broad plan evaluation was interrupted by a maintenance restart (record preserved); the complete rerun passed 15/15 plans across five models and three seeds. The default extended suite passed its existing 4/4 assertions, but its capability response used prose instead of the requested five bullets; that formatting gap is not covered by those assertions. General model accuracy and fidelity remain unproven.
+
+The browser app was refreshed only while locked/idle. Native packaging includes the parser and creative workers, but native cold-start/file-dialog reliability remains experimental. No SSD writes, saved-profile changes or global Python installs occurred. Historical verification follows; use the dated evidence for exact current counts.
+
 # Current state — 2026-11-16
 
 Version 0.1.4-dev. All seven selected local models are installed on this Mac: Qwen3 4B Instruct, Qwen Coder 1.5B/7B, Qwen 2.5 7B, FLUX.2 Klein 4B, MusicGen Small and ModelScope 1.7B. Text manifests/layers and pinned media files passed integrity verification. The visible top-right picker preserves drafts across switches; each chat answer identifies its model.

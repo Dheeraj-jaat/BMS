@@ -1,0 +1,36 @@
+{
+  "verifiedAt": "2026-11-17T06:41:00.936Z",
+  "model": "qwen3.5:4b-q4_K_M",
+  "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+  "results": [
+    {
+      "name": "arithmetic",
+      "seed": 42,
+      "passed": true,
+      "elapsedMs": 4540,
+      "answer": "4"
+    },
+    {
+      "name": "capabilities",
+      "seed": 42,
+      "passed": true,
+      "elapsedMs": 6956,
+      "answer": "1. AI_CORE is a local **development preview** model by the Qwen team, designed for offline text processing without external cloud dependencies.  \n2. It supports creating, reading, editing, and searching Markdown notes locally, with no internet access required for these tasks.  \n3. Encryption at rest protects your encrypted profile and temporary sessions, though this implementation has not been independently audited.  \n4. The system lacks sandboxing or enforced network isolation, meaning local processing does not guarantee complete data isolation from the host environment.  \n5. Unlike the Creative studio, AI_CORE cannot render media (images, music, video) or perform web browsing/shell execution as those features remain unimplemented."
+    },
+    {
+      "name": "seven-day plan",
+      "seed": 42,
+      "passed": false,
+      "elapsedMs": 9634,
+      "error": "The local model returned an invalid daily plan. Try again; no partial answer was saved."
+    },
+    {
+      "name": "revised note citation",
+      "seed": 42,
+      "passed": true,
+      "elapsedMs": 1941,
+      "answer": "The observatory moved to Osaka [1]."
+    }
+  ],
+  "limitations": "Four synthetic checks, not a broad model-quality or security benchmark."
+}

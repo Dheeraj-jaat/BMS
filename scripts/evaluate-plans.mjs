@@ -23,7 +23,7 @@ for (const model of MODELS) {
       results.push({model:model.id,seed,passed:false,elapsedMs:Date.now()-started,answer,error:error.message});
       console.error(model.id,'seed',seed,'FAIL');
     }
-    fs.writeFileSync('project/evidence/structured-plan-evaluation.json',JSON.stringify({verifiedAt:new Date().toISOString(),results,limitations:'Synthetic seven-day JavaScript plans across three seeds and four models. Checks structure and basic topic vocabulary, not instructional accuracy or general model reliability.'},null,2)+'\n');
+    fs.writeFileSync('project/evidence/structured-plan-evaluation.json',JSON.stringify({verifiedAt:new Date().toISOString(),results,limitations:'Synthetic seven-day JavaScript plans across three seeds and the registered text models. Checks structure and basic topic vocabulary, not instructional accuracy or general model reliability.'},null,2)+'\n');
   }
 }
 assert.ok(results.every(r=>r.passed),'Structured-plan evaluation failed; see recorded evidence.');

@@ -9,6 +9,7 @@ async function api(route, payload) {
   return data;
 }
 let editingNote=null, editorDirty=false, editorSaving=false, noteRequest=0, searchRequest=0, searchResults=null;
+let importing=false,importRequest=0;
 function notice(message) { if($('unlock-dialog').open)$('unlock-error').textContent=message; $('notice').textContent=message; $('notice').hidden=!message; }
 function element(tag,text,className) { const e=document.createElement(tag); if(text!==undefined)e.textContent=text; if(className)e.className=className; return e; }
 function showView(name) {
@@ -40,10 +41,11 @@ function render() {
     $('model-catalog').append(card);
   }
   for(const media of state.media || [state.image].filter(Boolean)){
-    const option=element('option',media.label+(media.available?'':' · '+installLabel(media.installation)));option.value='studio:'+media.kind;option.disabled=!media.available;$('model-select').append(option);
+    const option=element('option',media.label+(media.available?'':' · '+installLabel(media.installation)));option.value='studio:'+media.id;option.disabled=!media.available;$('model-select').append(option);
+    const card=element('article',undefined,'detail-card vertical');card.append(element('h2',media.label),element('p',media.description),element('strong',media.available?'Installed · local':installLabel(media.installation)));const link=element('a','Model card · '+media.license);link.href=media.source;link.target='_blank';link.rel='noopener noreferrer';card.append(link);$('model-catalog').append(card);
   }
   renderMediaStatus();
-  $('model-select').value=view==='studio'?'studio:'+$('media-kind').value:state.selectedModel || state.model.model;
+  $('model-select').value=view==='studio'?'studio:'+$('media-model').value:state.selectedModel || state.model.model;
   $('model-select').disabled=!state.unlocked || state.busy || sending || imageSending;
   $('selected-model-name').textContent=state.model.label || 'Qwen3 4B Instruct';
   $('profile-name').textContent=state.profile || 'Personal workspace';
@@ -72,7 +74,7 @@ async function refresh(){
     const wasUnlocked=state?.unlocked;const next=await api('state');
     const fingerprint=JSON.stringify(next);state=next;
     if(fingerprint!==stateFingerprint){stateFingerprint=fingerprint;render();}
-    if(wasUnlocked&&!state.unlocked){clearImage();resetKnowledge();$('message-input').value='';$('quick-input').value='';notice('Your workspace locked. Unlock it to continue.');}
+    if(wasUnlocked&&!state.unlocked){importRequest++;clearImage();resetKnowledge();$('message-input').value='';$('quick-input').value='';notice('Your workspace locked. Unlock it to continue.');}
   } finally {refreshInFlight=false;}
 }
 async function guard(fn){try{await fn();}catch(e){notice(e.message);}}
@@ -90,14 +92,31 @@ $('profile-button').onclick=()=>{if(state?.guest&&state?.exists){notice('Lock th
 $('explore').onclick=()=>$('unlock-dialog').close();
 $('try-guest').onclick=()=>guard(async()=>{await api('guest',{});$('password').value='';$('password-confirm').value='';$('unlock-dialog').close();await refresh();notice('Temporary session: chats and imported notes are not saved. Locking, idle timeout, or stopping the service discards them.');showView('chat');$('message-input').focus();});
 $('unlock-form').onsubmit=async e=>{e.preventDefault();$('unlock-error').textContent='';const password=$('password').value;if(!state.exists&&password!==$('password-confirm').value){$('unlock-error').textContent='The passphrases do not match.';return;}$('unlock-submit').disabled=true;try{await api(state.exists?'unlock':'create',{password,profile:$('profile-input').value});$('password').value='';$('password-confirm').value='';$('unlock-dialog').close();notice('');await refresh();}catch(e){$('unlock-error').textContent=e.message;}finally{$('unlock-submit').disabled=false;}};
-async function lock(){resetKnowledge();await api('lock',{});$('password').value='';$('password-confirm').value='';await refresh();openUnlock();}
+async function lock(){importRequest++;resetKnowledge();await api('lock',{});$('password').value='';$('password-confirm').value='';await refresh();openUnlock();}
 $('lock').onclick=()=>guard(lock);
 document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='l'){e.preventDefault();guard(lock);}});
 $('quick-form').onsubmit=e=>{e.preventDefault();guard(()=>send($('quick-input').value));};
 $('chat-form').onsubmit=e=>{e.preventDefault();guard(()=>send($('message-input').value));};
 $('cancel').onclick=()=>guard(async()=>{await api('cancel',{});notice('Stop requested.');});
 $('clear-history').onclick=()=>guard(async()=>{if(!requireUnlock()||!confirm('Clear this conversation? Existing backups are not changed.'))return;await api('history/clear',{});await refresh();});
-$('import-file').onchange=e=>guard(async()=>{const file=e.target.files[0];e.target.value='';if(!file||!requireUnlock())return;if(file.size>800000)throw new Error('File is too large. Choose a smaller text document.');const bytes=await file.arrayBuffer();const text=new TextDecoder('utf-8',{fatal:true}).decode(bytes);await api('document',{name:file.name,text});searchRequest++;searchResults=null;$('note-query').value='';$('search-summary').textContent='';notice(state.guest?'Document imported into this temporary session.':'Document imported and encrypted.');await refresh();});
+$('import-file').onchange=e=>guard(async()=>{
+  const file=e.target.files[0];e.target.value='';if(!file||importing||!requireUnlock())return;
+  const rich=/\.(pdf|docx)$/i.test(file.name);
+  if(file.size>(rich?5*1024*1024:800000))throw new Error(rich?'Choose a PDF or DOCX up to 5 MB.':'Choose a smaller text document.');
+  const request=++importRequest;importing=true;$('import-file').disabled=true;$('cancel-import').hidden=false;notice('Reading document locally…');
+  try {
+    const bytes=await file.arrayBuffer();if(request!==importRequest||!state.unlocked)return;
+    let result;
+    if(rich){
+      let binary='';const data=new Uint8Array(bytes);for(let i=0;i<data.length;i+=32768)binary+=String.fromCharCode(...data.subarray(i,i+32768));
+      result=await api('document/import',{name:file.name,data:btoa(binary)});
+    }else result=await api('document',{name:file.name,text:new TextDecoder('utf-8',{fatal:true}).decode(bytes)});
+    await refresh();if(request!==importRequest||!state.unlocked)return;
+    searchRequest++;searchResults=null;$('note-query').value='';$('search-summary').textContent='';renderDocuments();
+    notice((rich?'Extracted text imported. ':'Document imported. ')+(state.guest?'Kept in this temporary session.':'Encrypted in your profile.')+(result.emptyPages?` ${result.emptyPages} page(s) had no readable text; check the original.`:''));
+  }finally{importing=false;$('import-file').disabled=false;$('cancel-import').hidden=true;}
+});
+$('cancel-import').onclick=()=>guard(async()=>{importRequest++;await api('cancel',{});notice('Import cancellation requested.');});
 $('backup').onclick=()=>guard(async()=>{if(!requireUnlock())return;const backup=await api('backup/create',{});notice(`Encrypted backup saved and verified by the server: ${backup.path}. Copy it to separate storage to protect against drive loss.`);});
 $('restore-file').onchange=e=>guard(async()=>{const file=e.target.files[0];e.target.value='';if(!file)return;const password=$('password').value;if(password.length<12)throw new Error('Enter the backup passphrase first, then choose the backup.');if(file.size>12*1024*1024)throw new Error('Backup exceeds the prototype limit.');await api('restore',{backup:await file.text(),password});$('password').value='';await refresh();openUnlock();$('unlock-description').textContent='Backup restored. Unlock it using its original passphrase.';});
 document.addEventListener('input',()=>{if(state?.unlocked&&Date.now()-activityAt>30000){activityAt=Date.now();guard(()=>api('activity',{}));}});
@@ -176,36 +195,64 @@ $('search-notes').onsubmit=event=>{event.preventDefault();guard(async()=>{
 $('reset-search').onclick=()=>{searchRequest++;searchResults=null;$('note-query').value='';$('search-summary').textContent='';renderDocuments();};
 window.addEventListener('beforeunload',event=>{if(editorDirty){event.preventDefault();event.returnValue='';}});
 
-$('model-select').onchange=()=>guard(async()=>{const model=$('model-select').value;if(model.startsWith('studio:')){$('media-kind').value=model.split(':')[1];showView('studio');renderMediaStatus();return;}$('model-select').disabled=true;try{await api('model/select',{model});notice('Model changed. Your conversation stays available.');showView('chat');}finally{await refresh();render();}});
+$('model-select').onchange=()=>guard(async()=>{const model=$('model-select').value;if(model.startsWith('studio:')){const media=state.media.find(m=>m.id===model.slice(7));if(!media)return;$('media-kind').value=media.kind;renderMediaStatus();$('media-model').value=media.id;showView('studio');renderMediaStatus();return;}$('model-select').disabled=true;try{await api('model/select',{model});notice('Model changed. Your conversation stays available.');showView('chat');}finally{await refresh();render();}});
 
 let imageSending=false, imagePreview=null;
 function clearImage(){imagePreview=null;for(const id of ['generated-image','generated-audio','generated-video']){$(id).removeAttribute('src');$(id).hidden=true;}$('generated-audio').load();$('generated-video').load();$('image-result').hidden=true;$('image-prompt').value='';}
 $('image-form').onsubmit=event=>{event.preventDefault();guard(async()=>{
   if(imageSending || !requireUnlock())return;
-  const prompt=$('image-prompt').value,kind=$('media-kind').value;imageSending=true;$('generate-image').disabled=true;$('stop-image').hidden=false;$('model-select').disabled=true;notice('Generating locally. This may take several minutes.');$('media-kind').disabled=true;
+  const prompt=$('image-prompt').value,kind=$('media-kind').value,model=$('media-model').value,preset=$('media-preset').value,seed=$('media-seed').value===''?undefined:Number($('media-seed').value);imageSending=true;$('generate-image').disabled=true;$('stop-image').hidden=false;$('model-select').disabled=true;notice('Generating locally. This may take several minutes.');for(const id of ['media-kind','media-model','media-preset','media-seed'])$(id).disabled=true;
   const startedAt=Date.now();$('media-progress').hidden=false;$('media-progress').textContent='Starting local generation…';
   const progress=setInterval(()=>{$('media-progress').textContent=`Generating locally · ${Math.floor((Date.now()-startedAt)/1000)}s · Stop is available`;},1000);
-  try{const result=await api('media',{prompt,kind});await refresh();if(!state.unlocked)return;imagePreview=result;for(const id of ['generated-image','generated-audio','generated-video']){$(id).removeAttribute('src');$(id).hidden=true;}const target=kind==='image'?'generated-image':kind==='music'?'generated-audio':'generated-video';$(target).src='data:'+result.mime+';base64,'+result.data;$(target).hidden=false;$('image-provenance').textContent=`${result.model} · seed ${result.seed}`;$('image-result').hidden=false;notice('Preview ready. Save it before locking or reloading.');}
-  finally{clearInterval(progress);$('media-progress').hidden=true;imageSending=false;$('media-kind').disabled=false;$('stop-image').hidden=true;await refresh();render();}
+  try{const result=await api('media',{prompt,kind,model,preset,seed});await refresh();if(!state.unlocked)return;displayMedia(result);notice('Preview ready. Save it before locking or reloading.');}
+  finally{clearInterval(progress);$('media-progress').hidden=true;imageSending=false;for(const id of ['media-kind','media-model','media-preset','media-seed'])$(id).disabled=false;$('stop-image').hidden=true;await refresh();render();}
 });};
 $('stop-image').onclick=()=>guard(async()=>{await api('cancel',{});notice('Generation cancellation requested.');});
 $('export-image').onclick=()=>guard(async()=>{if(!imagePreview)return;const result=await api('media/export',{id:imagePreview.id});notice('Unencrypted media saved: '+result.path);});
 
 function updateRuntimePill(){
-  const media=(state?.media || []).find(m=>m.kind===$('media-kind').value);
+  const media=(state?.media || []).find(m=>m.id===$('media-model').value);
   $('runtime-pill').textContent=view==='studio'?(media?.available?'● '+$('media-kind').value+' model ready':'Media model not ready'):(state.model.available?'● Local model ready':state.model.connected?'Model not installed':'Runtime not running');
 }
 
 function renderMediaStatus(){
   const kind=$('media-kind').value;
-  if(view==='studio')$('model-select').value='studio:'+kind;
-  const model=(state?.media || [state?.image].filter(Boolean)).find(m=>m.kind===kind);
+  const models=(state?.media || [state?.image].filter(Boolean)).filter(m=>m.kind===kind);
+  const selected=$('media-model').value,selectedPreset=$('media-preset').value;
+  $('media-model').replaceChildren();for(const m of models){const option=element('option',m.label+(m.available?'':' · '+installLabel(m.installation)));option.value=m.id;option.disabled=!m.available;$('media-model').append(option);}
+  const model=models.find(m=>m.id===selected) || models.find(m=>m.available) || models[0];
+  if(model)$('media-model').value=model.id;
+  $('media-preset').replaceChildren();for(const p of model?.presets || []){const option=element('option',p.label+(p.available?'':' · not verified'));option.value=p.id;option.disabled=!p.available;$('media-preset').append(option);}
+  $('media-preset').value=model?.presets?.find(p=>p.id===selectedPreset && p.available)?.id || model?.presets?.find(p=>p.available)?.id || '';
+  if(view==='studio')$('model-select').value='studio:'+model?.id;
   $('image-status').textContent=model?.available?model.description:installLabel(model?.installation)+' · generation stays disabled until verification passes.';
   $('media-license').replaceChildren();
   if(model){const link=element('a',model.license+' · model card');link.href=model.source;link.target='_blank';link.rel='noopener noreferrer';$('media-license').append(link);}
   if(state)updateRuntimePill();
-  $('generate-image').disabled=!state?.unlocked || !model?.available || state?.busy || imageSending;
+  $('generate-image').disabled=!state?.unlocked || !model?.available || !$('media-preset').value || state?.busy || imageSending;
 }
 $('media-kind').onchange=()=>renderMediaStatus();
+$('media-model').onchange=()=>renderMediaStatus();
 
-function installLabel(progress){if(!progress)return 'Not installed / unverified';if(progress.status==='downloaded')return 'Downloaded · awaiting verification';return (Date.now()-progress.updatedAt>120000?'Download paused / retrying · ':'Downloading · ')+progress.percent+'%';}
+function installLabel(progress){if(!progress)return 'Not installed / unverified';if(progress.status==='downloaded')return 'Downloaded · awaiting verification';if(['failed','interrupted'].includes(progress.status))return 'Download stopped · '+progress.percent+'% · resume installer';return (Date.now()-progress.updatedAt>120000?'Download paused / retrying · ':'Downloading · ')+progress.percent+'%';}
+
+function displayMedia(result){
+  imagePreview=result;
+  for(const id of ['generated-image','generated-audio','generated-video']){$(id).removeAttribute('src');$(id).hidden=true;}
+  const target=result.kind==='image'?'generated-image':result.kind==='music'?'generated-audio':'generated-video';
+  $(target).src='data:'+result.mime+';base64,'+result.data;$(target).hidden=false;
+  $('image-provenance').textContent=`${result.model} · ${result.preset} · seed ${result.seed} · ${result.width?result.width+' × '+result.height+' · ':''}${result.duration?result.duration.toFixed(1)+'s media · ':''}${result.elapsedSeconds}s ${result.edit?'edit: '+result.edit:'to generate'}`;
+  $('image-result').hidden=false;$('image-edits').hidden=result.kind!=='image';$('timed-edits').hidden=result.kind==='image';$('normalize-audio').hidden=result.kind!=='music';
+  $('trim-start').value=0;$('trim-end').value=result.duration?Math.floor(result.duration*10)/10:0;
+  $('undo-media').disabled=!result.canUndo;
+}
+async function editCurrentMedia(action){
+  if(imageSending||!imagePreview||!requireUnlock())return;
+  imageSending=true;$('stop-image').hidden=false;$('media-progress').hidden=false;$('media-progress').textContent='Editing preview locally…';$('model-select').disabled=true;for(const id of ['media-kind','media-model','media-preset','media-seed'])$(id).disabled=true;renderMediaStatus();
+  try{
+    const result=await api(action==='undo'?'media/undo':'media/edit',{id:imagePreview.id,action,start:Number($('trim-start').value),end:Number($('trim-end').value)});
+    await refresh();if(state.unlocked)displayMedia(result);notice('Preview updated. Save it to keep the edit.');
+  }finally{imageSending=false;for(const id of ['media-kind','media-model','media-preset','media-seed'])$(id).disabled=false;$('stop-image').hidden=true;$('media-progress').hidden=true;await refresh();render();}
+}
+document.querySelectorAll('[data-media-edit]').forEach(button=>button.onclick=()=>guard(()=>editCurrentMedia(button.dataset.mediaEdit)));
+$('undo-media').onclick=()=>guard(()=>editCurrentMedia('undo'));

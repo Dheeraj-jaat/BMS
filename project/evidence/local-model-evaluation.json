@@ -1,5 +1,5 @@
 {
-  "verifiedAt": "2026-11-16T13:29:00.679Z",
+  "verifiedAt": "2026-11-17T06:52:06.895Z",
   "model": "qwen3:4b-instruct-2507-q4_K_M",
   "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
   "results": [
@@ -7,28 +7,28 @@
       "name": "arithmetic",
       "seed": 42,
       "passed": true,
-      "elapsedMs": 304,
+      "elapsedMs": 4118,
       "answer": "4"
     },
     {
       "name": "capabilities",
       "seed": 42,
       "passed": true,
-      "elapsedMs": 3329,
-      "answer": "- AI_CORE is a development preview featuring local chat capabilities with text and Markdown note creation, reading, editing, search, and retrieval.  \n- It supports one encrypted profile for user data, with encryption at rest applied to stored notes and session data.  \n- Temporary sessions are available, allowing users to interact without persistent data retention.  \n- It enables encrypted backup and restore of user content, ensuring data integrity across devices.  \n- The system does not support web browsing, shell execution, or cloud integrations; all operations occur locally."
+      "elapsedMs": 5413,
+      "answer": "*AI_CORE is a development preview* designed for local text processing and note management. It supports text and Markdown notes, enabling users to create, edit, and retrieve content in a local environment. It allows importing plain text from PDF and DOCX files, preserving content for local use. Notes can be searched and retrieved within the app, supporting efficient information access. It includes one encrypted saved profile for user data, with encryption at rest applied to that profile, though no independent security audit has been conducted. Temporary sessions are memory-only and not saved or encrypted on disk."
     },
     {
       "name": "seven-day plan",
       "seed": 42,
       "passed": true,
-      "elapsedMs": 6618,
-      "answer": "Day 1: Basics of JavaScript Syntax\nWrite a function that adds two numbers and returns the result.\n\nDay 2: Conditional Statements\nCreate a program that checks if a number is even or odd and logs the result to the console.\n\nDay 3: Variables and Data Types\nBuild a function that takes a string and returns its length.\n\nDay 4: Loops and Iteration\nWrite a loop that prints numbers from 1 to 10.\n\nDay 5: Arrays and Functions\nCreate a function that takes an array and returns the sum of all elements.\n\nDay 6: Function Composition and Operations\nBuild a simple calculator that performs addition, subtraction, multiplication, and division.\n\nDay 7: User Interaction and Code Structure\nRefactor the calculator to use a menu system and handle user input via prompts."
+      "elapsedMs": 9162,
+      "answer": "Day 1: Introduction to JavaScript\nWrite a program that logs 'Hello, World!' to the console.\n\nDay 2: Variables and Data Types\nDeclare a variable and assign it a number, then print it to the console.\n\nDay 3: Functions\nCreate a function that takes two numbers and returns their sum.\n\nDay 4: Loops\nUse a for loop to print numbers from 1 to 10.\n\nDay 5: Conditional Statements\nBuild a function that checks if a number is even or odd and logs the result.\n\nDay 6: User Input and Output\nCreate a program that prompts the user for a name and greets them with a personalized message.\n\nDay 7: Practical Project\nCombine all previous concepts to build a simple calculator with addition, subtraction, multiplication, and division."
     },
     {
       "name": "revised note citation",
       "seed": 42,
       "passed": true,
-      "elapsedMs": 874,
+      "elapsedMs": 1253,
       "answer": "The observatory moved to Osaka [1]."
     }
   ],

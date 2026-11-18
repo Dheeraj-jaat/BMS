@@ -1,0 +1,17 @@
+{
+  "model": "flux2-klein-4b",
+  "preset": {
+    "id": "fast",
+    "label": "Fast \u00b7 512 \u00d7 512",
+    "width": 512,
+    "height": 512,
+    "steps": 4
+  },
+  "revision": "794cd159538149ad9830848508c31f0ea7088e58",
+  "verifiedAt": "2026-11-16T13:44:46.508343+00:00",
+  "seed": 42,
+  "elapsedSeconds": 22.19,
+  "bytes": 293822,
+  "mime": "image/png",
+  "peakMemoryGB": 2.87
+}

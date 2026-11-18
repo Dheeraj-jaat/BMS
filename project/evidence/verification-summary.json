@@ -1,16 +1,16 @@
 {
-  "verifiedAt": "2026-11-16T13:33:43.573165+00:00",
-  "version": "0.1.4-dev",
+  "verifiedAt": "2026-11-17T06:54:28.224894+00:00",
+  "version": "0.1.5-dev",
   "automatedTests": {
-    "passed": 44,
+    "passed": 54,
     "failed": 0
   },
-  "javascriptSyntaxFiles": 22,
+  "javascriptSyntaxFiles": 28,
   "pythonCompilation": "passed",
-  "experimentalNativeBuildAndAdHocSignature": "passed",
+  "experimentalNativeBuildAndAdHocSignature": "0.1.5-dev passed",
   "textModelSmoke": {
-    "passed": 20,
-    "total": 20,
+    "passed": 25,
+    "total": 25,
     "seed": 42
   },
   "extendedDefaultModelQuality": {
@@ -29,22 +29,22 @@
     "MP4"
   ],
   "knownLimits": [
-    "Ordinary chat may still misformat answers or make unsupported claims; structured plans do not guarantee content accuracy",
-    "Music/video weights are noncommercial",
-    "Media clips are short; generation takes time",
-    "Native reliability and the full master brief remain incomplete"
+    "The default capability answer in the latest extended smoke used prose instead of the requested five bullets; that suite checks facts/keywords, not bullet format. General chat formatting and factual fidelity remain limited.",
+    "MusicGen/ModelScope weights are noncommercial; LTX has its own usage restrictions.",
+    "LTX longer-video installation and generation are not yet complete.",
+    "Native cold-start/file-dialog reliability, full master brief, platform/signing/security-review gates remain incomplete."
   ],
   "ssdWrites": false,
   "structuredPlanQuality": {
-    "passed": 12,
-    "total": 12,
+    "passed": 15,
+    "total": 15,
     "seeds": [
       1,
       42,
       987
     ],
-    "textModels": 4,
-    "limits": "Shape and basic topic checks only; not instructional correctness."
+    "textModels": 5,
+    "limits": "Shape and basic topic checks, not instructional accuracy."
   },
   "planBoundaryChecks": {
     "passed": 2,
@@ -56,5 +56,23 @@
     "model": "default",
     "seed": 42
   },
-  "browserStructuredPlanAndDraftRetention": "passed"
+  "browserStructuredPlanAndDraftRetention": "passed",
+  "pythonTests": {
+    "documentParser": 7,
+    "downloadSpace": 1,
+    "failed": 0,
+    "mediaReadiness": 2
+  },
+  "extendedNewModelQuality": {
+    "model": "qwen3.5:4b-q4_K_M",
+    "passed": 4,
+    "total": 4
+  },
+  "browserDocumentImportsAndEdits": "passed: isolated headless Chromium, real parser and edit workers",
+  "ltxLongVideo": "download in progress; no generation passed yet",
+  "creativeResponsiveWidths": [
+    390,
+    700,
+    1440
+  ]
 }

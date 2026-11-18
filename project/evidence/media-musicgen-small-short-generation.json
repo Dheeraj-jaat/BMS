@@ -1,0 +1,15 @@
+{
+  "model": "musicgen-small",
+  "preset": {
+    "id": "short",
+    "label": "Short \u00b7 5 seconds",
+    "tokens": 256
+  },
+  "revision": "4c8334b02c6ec4e8664a91979669a501ec497792",
+  "verifiedAt": "2026-11-17T06:40:04.387003+00:00",
+  "seed": 42,
+  "elapsedSeconds": 20.73,
+  "bytes": 323884,
+  "mime": "audio/wav",
+  "peakMemoryGB": null
+}

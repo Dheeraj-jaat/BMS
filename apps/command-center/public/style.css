@@ -11,3 +11,5 @@
 #image-prompt{display:block;width:100%;max-width:740px;padding:14px;margin:12px 0;font:inherit;border:1px solid #b9c6b9;border-radius:10px}#generated-image{max-width:100%;height:auto;border-radius:14px;margin-top:20px}#image-status{color:#315345;font-weight:600}
 
 #media-kind{font:inherit;padding:10px;margin-left:12px;border-radius:8px;border:1px solid #789680;background:#edf5ed}#generated-video{max-width:100%;width:512px}#generated-audio{width:100%;max-width:512px;margin:20px 0}
+
+.creative-settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin:18px 0}.creative-settings label{display:flex;flex-direction:column;gap:8px;font-size:12px;font-weight:600;color:#315345}.creative-settings select,.creative-settings input{width:100%;min-width:0;min-height:44px;padding:10px 12px;font:inherit;border:1px solid #b9c6b9;border-radius:8px;background:#fff;color:var(--ink)}.creative-settings select:focus-visible{outline:3px solid #718c3b;outline-offset:3px}.creative-settings :disabled{opacity:.6}.editor-actions{flex-wrap:wrap}#media-license a{color:#315345}
