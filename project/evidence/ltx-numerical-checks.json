@@ -1,0 +1,17 @@
+{
+  "at": "2026-11-18T13:20:59.808650+00:00",
+  "passed": 4,
+  "tests": [
+    "T5 multi-shard encoder versus Transformers with padding and long relative positions",
+    "T5 position buckets versus Transformers at -256 through 256",
+    "Scheduled residual blocks and temporal upsampling versus full graph",
+    "Chunked convolution versus full volume at kernels 1/3 and 1/8/9/19 frames"
+  ],
+  "versions": {
+    "mlx": "0.32.4",
+    "safetensors": "0.8.0",
+    "transformers": "5.23.0",
+    "torch": "2.15.0"
+  },
+  "limits": "Small deterministic numerical fixtures. End-to-end generations and browser behavior are checked separately; these do not establish general prompt fidelity."
+}

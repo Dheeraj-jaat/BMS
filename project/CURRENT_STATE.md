@@ -1,3 +1,13 @@
+# Current state — 2026-11-18
+
+Version 0.1.5-dev. Ten models now have verified local inference: five Qwen text models and five creative models, including LTX. All three LTX presets have passed actual generation.
+
+LTX weights finished downloading and all 12 pinned files passed hash verification. Its initial encoder loaded all fp32 shards at once and caused heavy swap; that run was stopped and retained as failure evidence. The replacement streams one encoder layer at a time and releases it before the next. MLX is given an 8 GiB allocation guideline and 512 MiB cache budget. Its limit is soft: the detailed run reported a 9.0 GiB MLX peak. This is not a whole-process/RSS guarantee.
+
+Review also found an upstream relative-position bucket calculation that used 16 instead of the configured maximum distance of 128, plus exact GELU instead of T5v1.1’s tanh GELU. The project adapter corrects both without modifying the pinned engine. Two tests compare position buckets and small multi-shard encoder output against the installed Transformers reference, including padding and distances beyond eight tokens.
+
+Before the final decoder scheduling change, the corrected four-second LTX preset generated 97 frames at 512 × 320 in 68.30 seconds. Sampled frames show a coherent boat/water scene and motion, but the boat does not clearly resemble folded paper; prompt fidelity is not guaranteed. The eight-second preset now passes at 512 × 320 (193 frames, 156.45 s), and the detailed four-second preset passes at 768 × 480 (97 frames, 218.34 s). Both show coherent paper boats and water motion in sampled frames. The decoder processes each convolution in eight-frame chunks with neighboring-frame context; numerical tests preserve the full-volume result. A fresh in-app run at seed 17 took 77 seconds. Actual cancellation, playback, trim, undo, byte-identical export and lock clearing passed without JavaScript errors; independent MP4 decoding confirmed 97 frames and motion. Final checks pass: 54 Node tests, 29 JavaScript syntax files, four LTX numerical tests, Python compilation and the rebuilt experimental native package/ad-hoc signature. The refreshed browser service reports 0.1.5-dev and all ten models/all presets ready. The full brief and release gates remain incomplete.
+
 # Current state — 2026-11-17
 
 Version 0.1.5-dev. Nine models have passed installation/inference on this Mac: five Qwen text models (now including Qwen3.5 4B Q4_K_M), FLUX.2 Klein, Z-Image Turbo, MusicGen Small and ModelScope. LTX 2B distilled is still downloading; its longer-video presets remain gated. The full master brief and production release remain incomplete.

@@ -5,7 +5,9 @@
 - Added rotate/flip/crop, trim, audio normalization and bounded undo inside the studio.
 - Added local PDF/DOCX text imports with cancellation and atomic saves.
 - Repaired interrupted model downloads and resumable free-space checks.
-- Expanded browser, parser, worker and concurrency checks; LTX longer-video verification remains in progress.
+- Enabled tested LTX 4/8-second and 768 × 480 presets after fixing text-encoder and video-decoder memory usage.
+- Corrected LTX T5 position buckets/GELU against the reference implementation and added numerical regression tests.
+- Expanded browser, parser, worker and concurrency checks.
 
 ## 0.1.4-dev
 - Fixed misnumbered study-plan headings with schema-constrained entries, count validation and app-rendered numbering; retained earlier failing evidence.

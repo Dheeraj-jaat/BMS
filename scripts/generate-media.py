@@ -43,5 +43,8 @@ with contextlib.redirect_stdout(sys.stderr):
         args=[imageio_ffmpeg.get_ffmpeg_exe(),'-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s',str(preset['width'])+'x'+str(preset['height']),'-r',str(preset['fps']),'-i','pipe:0','-an','-c:v','libx264','-preset','veryfast','-pix_fmt','yuv420p','-movflags','frag_keyframe+empty_moov','-f','mp4','pipe:1']
         encoded=subprocess.run(args,input=pixels.tobytes(),capture_output=True,check=True).stdout
         result={'mime':'video/mp4','data':base64.b64encode(encoded).decode(),'width':preset['width'],'height':preset['height'],'frames':len(pixels),'fps':preset['fps'],'duration':len(pixels)/preset['fps']}
+        if selected['id']=='ltx-video-2b':
+            import mlx.core as mx
+            result['peakMemoryGB']=round(mx.get_peak_memory()/1024**3,2)
 result.update(seed=r['seed'],kind=r['kind'])
 print(json.dumps(result))

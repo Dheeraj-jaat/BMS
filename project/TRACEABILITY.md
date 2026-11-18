@@ -20,3 +20,5 @@ The master brief is retained verbatim in docs/product/MASTER_BUILD_BRIEF.md. REQ
 | Release / SSD / cross-platform | No production release or SSD deployment | Compatibility matrix | Signing, SBOM, clean host, disconnect, rollback |
 
 Browser hosting the command center does not satisfy the separate Browser workspace requirement. Guest memory sessions do not satisfy the full Disposable mode security/cleanup mandate. A single encrypted file does not satisfy the final credential-vault mandate.
+
+LTX creative continuation (2026-11-18): pinned weights, 4/8-second and 768 × 480 presets, per-layer text encoding, reference T5 corrections and context-preserving decoder convolution chunks are implemented. Evidence: media-ltx-video-2b-*-generation.json, ltx-numerical-checks.json and browser-ltx-video.json. Full video timeline/composition/audio-track requirements remain incomplete.

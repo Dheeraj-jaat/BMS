@@ -1,0 +1,17 @@
+{
+  "model": "ltx-video-2b",
+  "preset": {
+    "id": "fast",
+    "label": "Fast \u00b7 4 seconds \u00b7 512 \u00d7 320",
+    "width": 512,
+    "height": 320,
+    "steps": 4,
+    "frames": 97,
+    "fps": 24
+  },
+  "revision": "8984fa25007f376c1a299016d0957a37a2f797bb",
+  "passed": false,
+  "error": "Local worker exited with code -9",
+  "at": "2026-11-18T13:05:02.436776+00:00",
+  "diagnosis": "Stopped the original all-shards T5 load after heavy swap growth; replaced by per-layer loading. This was an intentional stop, not a completed generation."
+}

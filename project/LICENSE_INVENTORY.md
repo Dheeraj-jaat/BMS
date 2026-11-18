@@ -12,7 +12,7 @@
 | ModelScope text-to-video 1.7B | damo-vilab/text-to-video-ms-1.7b; pinned revision | CC-BY-NC-4.0 | Local noncommercial video previews; restriction visible in app |
 | Qwen3.5 4B Q4_K_M | Qwen/Qwen3.5-4B; pinned Ollama digest | Apache-2.0 | Local layers/license verified |
 | Z-Image Turbo Q4 | mflux-community/z-image-turbo-mflux-q4; pinned revision | Apache-2.0 | Local generation verified |
-| LTX 2B 0.9.8 distilled | Lightricks/LTX-Video; pinned revision | LTXV Open Weights 0.X | Local installation in progress; usage restrictions, not an unrestricted Apache model |
+| LTX 2B 0.9.8 distilled | Lightricks/LTX-Video; pinned revision | LTXV Open Weights 0.X | Installed and hash-verified; usage restrictions, local license copied to LICENSES; not an unrestricted Apache model |
 | LTX MLX engine | baisampayans/ltx-mlx at 0d884df6c5f086915e4ffdab950d914757c306f2 | Apache-2.0 declared in pyproject | Local development source; full redistribution review pending |
 | pypdf | 7.1.0 | BSD-3-Clause | Project-local parser; license copied to LICENSES |
 | Python media dependencies | project/evidence/image-runtime-requirements.txt | Various upstream licenses | Private installed environment; full redistribution notices/SBOM pending |

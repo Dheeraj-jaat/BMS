@@ -1,0 +1,19 @@
+{
+  "model": "ltx-video-2b",
+  "preset": {
+    "id": "long",
+    "label": "Longer \u00b7 8 seconds \u00b7 512 \u00d7 320",
+    "width": 512,
+    "height": 320,
+    "steps": 8,
+    "frames": 193,
+    "fps": 24
+  },
+  "revision": "8984fa25007f376c1a299016d0957a37a2f797bb",
+  "verifiedAt": "2026-11-18T13:18:02.375355+00:00",
+  "seed": 42,
+  "elapsedSeconds": 156.45,
+  "bytes": 475904,
+  "mime": "video/mp4",
+  "peakMemoryGB": 7.71
+}

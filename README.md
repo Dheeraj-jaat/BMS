@@ -23,7 +23,7 @@ The top-right **Model** picker routes to a pinned text model and preserves the c
 
 Straightforward requests such as “Create a seven-day JavaScript study plan” use a validated daily-plan format. The model writes the topics and exercises; the app checks the entry count and supplies sequential headings. This applies to explicit 1–14 day study/practice plans without retrieved excerpts or a custom format. Other requests use ordinary chat. Correct formatting does not establish that the advice is accurate.
 
-The **Creative studio** offers FLUX.2 Klein and Z-Image images, MusicGen instrumentals, and ModelScope video. Choose the model in the top-right picker, then choose quality/length and an optional repeatable seed inside the studio. New models and presets stay disabled until their pinned files and actual local generation pass. The larger LTX video installation is in progress; do not interpret its catalog entry as a successful installation.
+The **Creative studio** offers FLUX.2 Klein and Z-Image images, MusicGen instrumentals, and ModelScope/LTX video. Choose the model in the top-right picker, then choose quality/length and an optional repeatable seed inside the studio. New models and presets stay disabled until their pinned files and actual local generation pass. LTX now has verified four- and eight-second presets. It streams its text-encoder layers and bounds video-decoder convolution workspace to fit this 16 GB Mac; generation still takes minutes.
 
 Image previews support rotation, horizontal flip and square crop. Music/video support trimming, and music supports loudness normalization. Undo retains the last three edits until lock, reload or another generation. Previews stay in memory. **Save media to disk** writes an unencrypted PNG/WAV/MP4 under runtime/user/exports, outside encrypted backups.
 
@@ -38,6 +38,9 @@ Measured synthetic generations on this 16 GB M4 (times vary):
 | Z-Image detailed | 1024 × 1024 | 219 seconds |
 | MusicGen | 5 / 15 seconds | 21 / 55 seconds |
 | ModelScope | 2 seconds, 256 × 256 | 172 seconds |
+| LTX fast | 4 seconds, 512 × 320 | 77 seconds (in-app, seed 17) |
+| LTX longer | 8 seconds, 512 × 320 | 156 seconds |
+| LTX detailed | 4 seconds, 768 × 480 | 218 seconds |
 
 The quicker draft trades resolution for speed. Same-size FLUX timing changed from 22.89 to 22.19 seconds after the memory adjustment; that small difference is not evidence of a meaningful speedup. MLX generation peaks are recorded separately and are not whole-process memory measurements.
 

@@ -1,0 +1,19 @@
+{
+  "model": "ltx-video-2b",
+  "preset": {
+    "id": "detail",
+    "label": "Detailed \u00b7 4 seconds \u00b7 768 \u00d7 480",
+    "width": 768,
+    "height": 480,
+    "steps": 8,
+    "frames": 97,
+    "fps": 24
+  },
+  "revision": "8984fa25007f376c1a299016d0957a37a2f797bb",
+  "verifiedAt": "2026-11-18T13:21:53.148516+00:00",
+  "seed": 42,
+  "elapsedSeconds": 218.34,
+  "bytes": 385045,
+  "mime": "video/mp4",
+  "peakMemoryGB": 9.0
+}

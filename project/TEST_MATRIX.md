@@ -11,7 +11,10 @@
 | PDF/DOCX import/search/cited answer in browser | browser-creative-document-upgrade.json | Passing with real parser/local model; isolated profile |
 | Preview rotate/undo, audio/video trim/undo/normalize/export | browser-edit-controls.json, media-edit-smoke.json | Passing; audio/video UI fixture reuses prior generated artifacts |
 | Quality/seed selection, image presets and longer music | per-model/preset generation JSON | FLUX 384/512/1024, Z-Image 512/1024 and MusicGen 5/15-second checks pass |
-| Longer LTX video | Download still in progress | Pending; disabled |
+| LTX pinned weights | media-ltx-video-2b-integrity.json | 12 files pass; per-preset generation gates remain |
+| LTX T5 reference and decoder scheduling | tests/ltx_text_encoder_test.py, tests/ltx_decode_test.py | 4 real-MLX numerical tests pass |
+| In-app LTX generation, cancel, playback, trim, undo, export and lock | browser-ltx-video.json | Passing with real generation, seed 17; independent MP4 decode verifies 97 frames/motion |
+| LTX video presets | Per-preset generation evidence | 4/8 seconds at 512 × 320 and 4 seconds at 768 × 480 pass; prior memory failures retained |
 | Resumable download disk budget | tests/download_space_test.py | Passing valid/invalid partial sizes and assembly reserve |
 | Syntax | npm run check | Passing |
 | Vault encrypt/save/lock/reopen | tests/vault.test.mjs | Passing |

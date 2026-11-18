@@ -1,0 +1,19 @@
+{
+  "model": "ltx-video-2b",
+  "preset": {
+    "id": "fast",
+    "label": "Fast \u00b7 4 seconds \u00b7 512 \u00d7 320",
+    "width": 512,
+    "height": 320,
+    "steps": 4,
+    "frames": 97,
+    "fps": 24
+  },
+  "revision": "8984fa25007f376c1a299016d0957a37a2f797bb",
+  "verifiedAt": "2026-11-18T13:07:07.278335+00:00",
+  "seed": 42,
+  "elapsedSeconds": 69.43,
+  "bytes": 121418,
+  "mime": "video/mp4",
+  "peakMemoryGB": null
+}

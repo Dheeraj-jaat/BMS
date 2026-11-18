@@ -1,6 +1,6 @@
 # Immediate continuation
 
-1. Finish LTX 2B distilled download, hash verification and actual 4/8-second generation tests on the 16 GB M4. Diagnose memory or output failures before enabling each preset; do not claim a longer video merely because frames were repeated or slowed down.
+1. Broaden video quality and endurance checks across varied prompts/seeds and competing host memory loads. All three LTX presets and real in-app cancel/playback/trim/undo/export now pass on this Mac. Larger/longer presets require separate generation and resource checks.
 2. Broaden model fidelity/format checks. Five-model short suite 25/25 and plan suite 15/15 passed, but ordinary chat can still ignore requested bullet formatting. Preserve failures instead of claiming zero errors.
 3. Complete feature work in the original brief incrementally: full editors, profiles, separate browser, automation and platform/release gates remain incomplete. The in-app checklist now reflects PDF/DOCX extraction and basic creative editing accurately.
 

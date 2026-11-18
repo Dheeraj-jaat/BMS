@@ -1,0 +1,102 @@
+{
+  "at": "2026-11-18T13:25:19.942155+00:00",
+  "version": "0.1.5-dev",
+  "textModels": [
+    {
+      "id": "qwen3:4b-instruct-2507-q4_K_M",
+      "available": true
+    },
+    {
+      "id": "qwen2.5-coder:7b-instruct-q4_K_M",
+      "available": true
+    },
+    {
+      "id": "qwen2.5:7b-instruct-q4_K_M",
+      "available": true
+    },
+    {
+      "id": "qwen2.5-coder:1.5b-instruct-q4_K_M",
+      "available": true
+    },
+    {
+      "id": "qwen3.5:4b-q4_K_M",
+      "available": true
+    }
+  ],
+  "mediaModels": [
+    {
+      "id": "flux2-klein-4b",
+      "available": true,
+      "presets": [
+        {
+          "id": "fast",
+          "available": true
+        },
+        {
+          "id": "detail",
+          "available": true
+        },
+        {
+          "id": "draft",
+          "available": true
+        }
+      ]
+    },
+    {
+      "id": "musicgen-small",
+      "available": true,
+      "presets": [
+        {
+          "id": "short",
+          "available": true
+        },
+        {
+          "id": "long",
+          "available": true
+        }
+      ]
+    },
+    {
+      "id": "modelscope-t2v",
+      "available": true,
+      "presets": [
+        {
+          "id": "short",
+          "available": true
+        }
+      ]
+    },
+    {
+      "id": "z-image-turbo",
+      "available": true,
+      "presets": [
+        {
+          "id": "fast",
+          "available": true
+        },
+        {
+          "id": "detail",
+          "available": true
+        }
+      ]
+    },
+    {
+      "id": "ltx-video-2b",
+      "available": true,
+      "presets": [
+        {
+          "id": "fast",
+          "available": true
+        },
+        {
+          "id": "long",
+          "available": true
+        },
+        {
+          "id": "detail",
+          "available": true
+        }
+      ]
+    }
+  ]
+}

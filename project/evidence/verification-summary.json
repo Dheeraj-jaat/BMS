@@ -1,11 +1,11 @@
 {
-  "verifiedAt": "2026-11-17T06:54:28.224894+00:00",
+  "verifiedAt": "2026-11-18T13:24:09.009804+00:00",
   "version": "0.1.5-dev",
   "automatedTests": {
     "passed": 54,
     "failed": 0
   },
-  "javascriptSyntaxFiles": 28,
+  "javascriptSyntaxFiles": 29,
   "pythonCompilation": "passed",
   "experimentalNativeBuildAndAdHocSignature": "0.1.5-dev passed",
   "textModelSmoke": {
@@ -31,8 +31,8 @@
   "knownLimits": [
     "The default capability answer in the latest extended smoke used prose instead of the requested five bullets; that suite checks facts/keywords, not bullet format. General chat formatting and factual fidelity remain limited.",
     "MusicGen/ModelScope weights are noncommercial; LTX has its own usage restrictions.",
-    "LTX longer-video installation and generation are not yet complete.",
-    "Native cold-start/file-dialog reliability, full master brief, platform/signing/security-review gates remain incomplete."
+    "Native cold-start/file-dialog reliability, full master brief, platform/signing/security-review gates remain incomplete.",
+    "LTX prompt fidelity and performance vary. Tested clips are 4/8 seconds; the MLX 8 GiB allocation setting is soft (detail peak was 9.0 GiB), not an OS memory guarantee."
   ],
   "ssdWrites": false,
   "structuredPlanQuality": {
@@ -61,7 +61,9 @@
     "documentParser": 7,
     "downloadSpace": 1,
     "failed": 0,
-    "mediaReadiness": 2
+    "mediaReadiness": 2,
+    "ltxReference": 2,
+    "ltxDecoder": 2
   },
   "extendedNewModelQuality": {
     "model": "qwen3.5:4b-q4_K_M",
@@ -69,10 +71,23 @@
     "total": 4
   },
   "browserDocumentImportsAndEdits": "passed: isolated headless Chromium, real parser and edit workers",
-  "ltxLongVideo": "download in progress; no generation passed yet",
+  "ltxLongVideo": {
+    "integrityFiles": 12,
+    "presetsPassed": [
+      "fast",
+      "long",
+      "detail"
+    ],
+    "longSeconds": 8.041666666666666,
+    "longGenerationSeconds": 156.45,
+    "detailGenerationSeconds": 218.34,
+    "inAppFastGenerationSeconds": 77,
+    "browser": "actual cancel/generate/playback/trim/undo/export/lock passed; no JavaScript errors"
+  },
   "creativeResponsiveWidths": [
     390,
     700,
     1440
-  ]
+  ],
+  "verifiedModelCount": 10
 }

@@ -134,7 +134,7 @@
       "tokenizer/*",
       "LTX-Video-Open-Weights-License-0.X.txt"
     ],
-    "description": "Distilled local video model \u00b7 verification pending",
+    "description": "Local 4 or 8 second clips \u00b7 generation takes minutes \u00b7 check usage terms",
     "engineCommit": "0d884df6c5f086915e4ffdab950d914757c306f2",
     "presets": [
       {
