@@ -1,0 +1,19 @@
+{
+  "at": "2026-11-21T13:37:19.618Z",
+  "environment": "Headless Chromium, actual local workers and pinned models, isolated guest profile",
+  "results": [
+    {
+      "model": "modelscope-t2v",
+      "preset": "short",
+      "seed": 42,
+      "seconds": 80.1,
+      "media": {
+        "duration": 2.125
+      },
+      "passed": true,
+      "artifact": "runtime/test-media/college-modelscope-t2v.mp4"
+    }
+  ],
+  "lockCleared": true,
+  "errors": []
+}

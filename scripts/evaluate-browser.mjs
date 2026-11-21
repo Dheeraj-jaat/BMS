@@ -37,6 +37,9 @@ try{
  await page.locator('.nav-item[data-view="chat"]').click();await page.locator('#message-input').fill('Where is the Cedar destination? Answer from the imported document with its citation.');await page.locator('#send').click();
  await page.waitForFunction(()=>document.querySelectorAll('.message.assistant').length===2,{},{timeout:120000});
  assert.match(await page.locator('.message.assistant').last().textContent(),/Osaka/);assert.match(await page.locator('.message.assistant').last().textContent(),/\[1\]/);passed('real cited answer from imported PDF');
+ await page.locator('#export-format').selectOption('md');await page.locator('#export-chat').click();await page.waitForFunction(()=>document.querySelector('#notice').textContent.startsWith('Unencrypted conversation saved:'));
+ const exported=fs.readdirSync(path.join(root,'exports')).find(n=>n.endsWith('.md'));assert.ok(exported);const transcript=fs.readFileSync(path.join(root,'exports',exported),'utf8');for(const source of app.vault.state.messages.at(-1).sources)assert.ok(transcript.includes(source.text));assert.ok(transcript.includes(app.vault.state.messages.at(-1).model));passed('real cited answer exports its exact source snapshot and model');
+
  await page.locator('#model-select').selectOption('studio:flux2-klein-4b');
  await page.locator('#media-preset').selectOption('fast');await page.locator('#media-seed').fill('42');
  await page.locator('#image-prompt').fill('A red ceramic mug on a blue wooden table, natural window light');await page.locator('#generate-image').click();

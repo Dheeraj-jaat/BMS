@@ -1,5 +1,6 @@
+import {messageParts} from './message.js';
 const $ = id => document.getElementById(id);
-let token = location.hash.slice(1), state = null, view = 'home', sending = false, stateFingerprint='', refreshInFlight=false, activityAt=0;
+let token = location.hash.slice(1), state = null, view = 'home', sending = false, stateFingerprint='', refreshInFlight=null, refreshAgain=false, activityAt=0;
 if(token)sessionStorage.setItem('ai-core-session',token);else token=sessionStorage.getItem('ai-core-session')||'';
 history.replaceState(null,'',location.pathname);
 async function api(route, payload) {
@@ -59,32 +60,37 @@ function render() {
   $('messages').replaceChildren();
   if(!state.messages?.length)$('messages').append(element('p','A fresh page. Ask a question or bring in a note.','empty'));
   for(const m of state.messages||[]) {
-    const box=element('article',undefined,'message '+m.role);box.append(element('span',m.role==='user'?'YOU':'AI_CORE · '+(m.model || 'Qwen3 4B'),'speaker'),element('div',m.content));
+    const box=element('article',undefined,'message '+m.role);box.append(element('span',m.role==='user'?'YOU':'AI_CORE · '+(m.model || 'Qwen3 4B'),'speaker'),messageBody(m.content,m.role==='assistant'));
+    if(m.role==='assistant')box.append(copyButton('Copy answer',m.content));
     if(m.sources?.length){const sources=element('details',undefined,'sources');sources.append(element('summary','Retrieved source excerpts · verify model citations'));for(const s of m.sources){sources.append(element('strong',`[${s.citation}] ${s.name} · characters ${s.offset+1}–${s.offset+s.text.length}`),element('blockquote',s.text));const openSource=element('button','Open source note','text-button');openSource.onclick=()=>guard(async()=>{showView('files');await openNote(s.documentId);});sources.append(openSource);}box.append(sources);}
     $('messages').append(box);
   }
+  updateExportControls();
   renderDocuments();
   $('audit').replaceChildren();
   for(const event of (state.audit||[]).slice().reverse().slice(0,12)){const row=element('div',undefined,'audit-row');row.append(element('span',event.event),element('time',new Date(event.at).toLocaleString()));$('audit').append(row);}
 }
 async function refresh(){
-  if(refreshInFlight)return;
-  refreshInFlight=true;
-  try {
-    const wasUnlocked=state?.unlocked;const next=await api('state');
-    const fingerprint=JSON.stringify(next);state=next;
-    if(fingerprint!==stateFingerprint){stateFingerprint=fingerprint;render();}
-    if(wasUnlocked&&!state.unlocked){importRequest++;clearImage();resetKnowledge();$('message-input').value='';$('quick-input').value='';notice('Your workspace locked. Unlock it to continue.');}
-  } finally {refreshInFlight=false;}
+  if(refreshInFlight){refreshAgain=true;return refreshInFlight;}
+  refreshInFlight=(async()=>{
+    do {
+      refreshAgain=false;
+      const wasUnlocked=state?.unlocked,next=await api('state');
+      const fingerprint=JSON.stringify(next);state=next;
+      if(fingerprint!==stateFingerprint){stateFingerprint=fingerprint;render();}
+      if(wasUnlocked&&!state.unlocked){importRequest++;clearImage();resetKnowledge();$('message-input').value='';$('quick-input').value='';notice('Your workspace locked. Unlock it to continue.');}
+    } while(refreshAgain);
+  })();
+  try{await refreshInFlight;}finally{refreshInFlight=null;}
 }
 async function guard(fn){try{await fn();}catch(e){notice(e.message);}}
 async function send(message){
   if(!message.trim()||sending||!requireUnlock())return;
-  sending=true;$('model-select').disabled=true;showView('chat');notice('');$('send').disabled=true;$('cancel').hidden=false;$('chat-hint').textContent='Preparing the local model…'; const startedAt=Date.now(); const progress=setInterval(()=>{$('chat-hint').textContent=`Working locally · ${Math.floor((Date.now()-startedAt)/1000)}s · Stop is available`;},1000);
+  sending=true;updateExportControls();$('model-select').disabled=true;showView('chat');notice('');$('send').disabled=true;$('cancel').hidden=false;$('chat-hint').textContent='Preparing the local model…'; const startedAt=Date.now(); const progress=setInterval(()=>{$('chat-hint').textContent=`Working locally · ${Math.floor((Date.now()-startedAt)/1000)}s · Stop is available`;},1000);
   const pending=element('article',undefined,'message');pending.append(element('span','YOU · SENDING','speaker'),element('div',message));$('messages').append(pending);pending.scrollIntoView({block:'nearest'});
   try{await api('chat',{message,model:state.selectedModel || state.model.model});if($('message-input').value===message)$('message-input').value='';if($('quick-input').value===message)$('quick-input').value='';await refresh();$('messages').scrollTop=$('messages').scrollHeight;}
   catch(e){pending.remove();notice(e.message);await refresh();}
-  finally{clearInterval(progress);sending=false;$('model-select').disabled=!state?.unlocked || !!state?.busy;$('send').disabled=false;$('cancel').hidden=true;$('chat-hint').textContent='Document excerpts are retrieved locally.';}
+  finally{clearInterval(progress);sending=false;updateExportControls();$('model-select').disabled=!state?.unlocked || !!state?.busy;$('send').disabled=false;$('cancel').hidden=true;$('chat-hint').textContent='Document excerpts are retrieved locally.';}
 }
 document.querySelectorAll('[data-view]').forEach(button=>button.addEventListener('click',()=>showView(button.dataset.view)));
 document.querySelectorAll('[data-prompt]').forEach(button=>button.addEventListener('click',()=>{showView('chat');$('message-input').value=button.dataset.prompt;$('message-input').focus();}));
@@ -157,7 +163,7 @@ function populateEditor(doc) {
   $('note-name').value=doc.name;$('note-text').value=doc.text;
   $('editor-title').textContent=doc.id?'Edit note':'New note';
   $('editor-status').textContent=doc.id?(state.guest?'Saved in this temporary session.':'Saved in your encrypted profile.'):'Not saved yet.';
-  $('editor-error').textContent='';$('note-editor').hidden=false;
+  $('editor-error').textContent='';$('note-editor').hidden=false;updateExportControls();
 }
 async function openNote(id) {
   if(!requireUnlock()||!canLeaveEditor())return;
@@ -172,19 +178,19 @@ $('new-note').onclick=()=>{
   $('note-editor').scrollIntoView({block:'start'});$('note-name').focus();
 };
 $('close-note').onclick=()=>{if(canLeaveEditor()){noteRequest++;editingNote=null;editorDirty=false;$('note-editor').hidden=true;$('note-text').value='';$('note-name').value='';}};
-for(const id of ['note-name','note-text'])$(id).addEventListener('input',()=>{editorDirty=true;$('editor-status').textContent='Unsaved changes';});
+for(const id of ['note-name','note-text'])$(id).addEventListener('input',()=>{editorDirty=true;$('editor-status').textContent='Unsaved changes';updateExportControls();});
 $('note-form').onsubmit=async event=>{
   event.preventDefault();if(editorSaving||!requireUnlock())return;
   if(editingNote?.id&&state.messages?.length&&!confirm('Save this edit and clear the current AI conversation? Old source excerpts will be removed.'))return;
   const request=++noteRequest, draft={...editingNote,name:$('note-name').value,text:$('note-text').value};
-  editorSaving=true;$('save-note').disabled=true;$('note-name').disabled=true;$('note-text').disabled=true;$('editor-error').textContent='';
+  editorSaving=true;updateExportControls();$('save-note').disabled=true;$('note-name').disabled=true;$('note-text').disabled=true;$('editor-error').textContent='';
   try{
     const result=await api(draft.id?'document/update':'document',draft);
     if(request!==noteRequest||!state?.unlocked)return;
     populateEditor(result.document);searchRequest++;searchResults=null;$('note-query').value='';$('search-summary').textContent='';
     await refresh();renderDocuments();
   }catch(error){if(request===noteRequest)$('editor-error').textContent=error.message;}
-  finally{editorSaving=false;$('save-note').disabled=false;$('note-name').disabled=false;$('note-text').disabled=false;}
+  finally{editorSaving=false;updateExportControls();$('save-note').disabled=false;$('note-name').disabled=false;$('note-text').disabled=false;}
 };
 $('search-notes').onsubmit=event=>{event.preventDefault();guard(async()=>{
   if(!requireUnlock())return;const request=++searchRequest;
@@ -220,7 +226,7 @@ function renderMediaStatus(){
   const models=(state?.media || [state?.image].filter(Boolean)).filter(m=>m.kind===kind);
   const selected=$('media-model').value,selectedPreset=$('media-preset').value;
   $('media-model').replaceChildren();for(const m of models){const option=element('option',m.label+(m.available?'':' · '+installLabel(m.installation)));option.value=m.id;option.disabled=!m.available;$('media-model').append(option);}
-  const model=models.find(m=>m.id===selected) || models.find(m=>m.available) || models[0];
+  const model=models.find(m=>m.id===selected) || (kind==='video' && models.find(m=>m.id==='ltx-video-2b' && m.available)) || models.find(m=>m.available) || models[0];
   if(model)$('media-model').value=model.id;
   $('media-preset').replaceChildren();for(const p of model?.presets || []){const option=element('option',p.label+(p.available?'':' · not verified'));option.value=p.id;option.disabled=!p.available;$('media-preset').append(option);}
   $('media-preset').value=model?.presets?.find(p=>p.id===selectedPreset && p.available)?.id || model?.presets?.find(p=>p.available)?.id || '';
@@ -256,3 +262,38 @@ async function editCurrentMedia(action){
 }
 document.querySelectorAll('[data-media-edit]').forEach(button=>button.onclick=()=>guard(()=>editCurrentMedia(button.dataset.mediaEdit)));
 $('undo-media').onclick=()=>guard(()=>editCurrentMedia('undo'));
+
+function updateExportControls() {
+  $('export-chat').disabled=!state?.unlocked || !state.messages?.length || !!state.busy || sending;
+  $('export-note').disabled=!state?.unlocked || !editingNote?.id || editorDirty || editorSaving || !!state.busy || sending;
+}
+$('export-chat').onclick=()=>guard(async()=>{
+  if(!requireUnlock())return;
+  const revision=state.conversationRevision,format=$('export-format').value;
+  $('export-chat').disabled=true;
+  try{const result=await api('conversation/export',{revision,format});notice('Unencrypted conversation saved: '+result.path);}
+  finally{updateExportControls();}
+});
+$('export-note').onclick=()=>guard(async()=>{
+  if(!requireUnlock() || !editingNote?.id || editorDirty || editorSaving)return;
+  const {id,revision}=editingNote;$('export-note').disabled=true;
+  try{const result=await api('document/export',{id,revision});notice('Unencrypted saved note exported: '+result.path);}
+  finally{updateExportControls();}
+});
+function copyButton(label,text) {
+  const button=element('button',label,'secondary copy-button');button.type='button';
+  button.onclick=()=>guard(async()=>{
+    if(!requireUnlock())return;
+    try{await navigator.clipboard.writeText(text);notice('Copied to your system clipboard.');}
+    catch{throw new Error('Clipboard access was blocked. Select the text and use Copy from your browser instead.');}
+  });return button;
+}
+function messageBody(text,codeBlocks) {
+  const body=element('div',undefined,'message-body');
+  for(const part of codeBlocks?messageParts(text):[{type:'text',text}]){
+    if(part.type==='text'){body.append(element('div',part.text));continue;}
+    const block=element('section',undefined,'code-block'),toolbar=element('div',undefined,'code-toolbar');
+    toolbar.append(element('span',part.language || 'Code'),copyButton('Copy code',part.text));
+    const pre=element('pre'),code=element('code',part.text);pre.append(code);block.append(toolbar,pre);body.append(block);
+  }return body;
+}

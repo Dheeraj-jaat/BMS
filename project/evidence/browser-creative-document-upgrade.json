@@ -1,11 +1,12 @@
 {
-  "at": "2026-11-17T06:44:22.303Z",
+  "at": "2026-11-21T12:56:54.595Z",
   "checks": [
     "typing and model switch retain draft",
     "Qwen3.5 real answer preserves next draft",
     "real PDF and DOCX import through file chooser",
     "search extracted document content",
     "real cited answer from imported PDF",
+    "real cited answer exports its exact source snapshot and model",
     "real FLUX preview in app",
     "real image rotate and undo",
     "both verified Z-Image presets selectable",

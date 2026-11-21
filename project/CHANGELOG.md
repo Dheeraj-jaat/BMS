@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.6-dev
+- Prefer verified LTX when entering Video, retaining explicit model choices and fallback when unavailable.
+- Fixed a delayed-poll race that could hide completed answers until the next refresh.
+- Added exact saved-note exports and cited Markdown/text conversation exports with model attribution.
+- Added literal code blocks, Copy code and Copy answer with clipboard failure handling.
+- Guarded export storage against missing roots and symlink export directories, with interrupted-write tests.
+- Added college demo documentation, one-click model/service preflight, and broader browser regression coverage.
+
 ## 0.1.5-dev
 - Added Qwen3.5, Z-Image, tested quality/length presets, seeds and a faster 384-pixel FLUX draft.
 - Added rotate/flip/crop, trim, audio normalization and bounded undo inside the studio.

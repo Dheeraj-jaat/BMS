@@ -1,12 +1,12 @@
 {
-  "at": "2026-11-17T06:46:35.643Z",
+  "at": "2026-11-21T12:54:32.786Z",
   "results": [
     {
       "model": "qwen3:4b-instruct-2507-q4_K_M",
       "test": "source-citation",
       "seed": 42,
       "passed": true,
-      "milliseconds": 3970,
+      "milliseconds": 5160,
       "answer": "The Cedar trip is going to Osaka [1]."
     },
     {
@@ -14,7 +14,7 @@
       "test": "arithmetic",
       "seed": 42,
       "passed": true,
-      "milliseconds": 410,
+      "milliseconds": 456,
       "answer": "42"
     },
     {
@@ -22,7 +22,7 @@
       "test": "coding",
       "seed": 42,
       "passed": true,
-      "milliseconds": 533,
+      "milliseconds": 657,
       "answer": "def double_number(x):\n    return x * 2"
     },
     {
@@ -30,7 +30,7 @@
       "test": "planning",
       "seed": 42,
       "passed": true,
-      "milliseconds": 3210,
+      "milliseconds": 4011,
       "answer": "Day 1: Printing Basics\nWrite a program that prints 'Hello, World!' to the screen.\n\nDay 2: User Input and Greetings\nCreate a program that asks the user for their name and then prints a greeting using that name.\n\nDay 3: Basic Arithmetic\nWrite a program that takes two numbers as input and prints their sum."
     },
     {
@@ -38,7 +38,7 @@
       "test": "poetry",
       "seed": 42,
       "passed": true,
-      "milliseconds": 1330,
+      "milliseconds": 1655,
       "answer": "Rain taps the roof in soft, slow rhythm,  \nDancing on leaves, a silver thread.  \nIt whispers secrets to the earth,  \nAnd paints the sky with quiet red."
     },
     {
@@ -46,7 +46,7 @@
       "test": "source-citation",
       "seed": 42,
       "passed": true,
-      "milliseconds": 5804,
+      "milliseconds": 7489,
       "answer": "The Cedar trip is going to Osaka [1]."
     },
     {
@@ -54,7 +54,7 @@
       "test": "arithmetic",
       "seed": 42,
       "passed": true,
-      "milliseconds": 572,
+      "milliseconds": 690,
       "answer": "42"
     },
     {
@@ -62,7 +62,7 @@
       "test": "coding",
       "seed": 42,
       "passed": true,
-      "milliseconds": 1049,
+      "milliseconds": 1363,
       "answer": "```python\ndef double_number(x):\n    return x * 2\n```"
     },
     {
@@ -70,7 +70,7 @@
       "test": "planning",
       "seed": 42,
       "passed": true,
-      "milliseconds": 7622,
+      "milliseconds": 9846,
       "answer": "Day 1: Introduction to Python\nWrite a Python script that prints 'Hello, World!' to the console.\n\nDay 2: Basic Data Types\nCreate a Python script that declares and prints variables of each of the basic data types: integer, float, string, and boolean.\n\nDay 3: Control Structures\nWrite a Python script that uses an if-else statement to check if a number is even or odd and prints the result."
     },
     {
@@ -78,7 +78,7 @@
       "test": "poetry",
       "seed": 42,
       "passed": true,
-      "milliseconds": 1599,
+      "milliseconds": 2057,
       "answer": "Rain whispers softly,\nDancing on leaves in silver light.\nNature's gentle lullaby,\nCleansing earth with tears of night."
     },
     {
@@ -86,7 +86,7 @@
       "test": "source-citation",
       "seed": 42,
       "passed": true,
-      "milliseconds": 6181,
+      "milliseconds": 6841,
       "answer": "The Cedar trip is going to Osaka. [1]"
     },
     {
@@ -94,7 +94,7 @@
       "test": "arithmetic",
       "seed": 42,
       "passed": true,
-      "milliseconds": 558,
+      "milliseconds": 685,
       "answer": "42"
     },
     {
@@ -102,7 +102,7 @@
       "test": "coding",
       "seed": 42,
       "passed": true,
-      "milliseconds": 1032,
+      "milliseconds": 1310,
       "answer": "```python\ndef double_number(number):\n    return number * 2\n```"
     },
     {
@@ -110,7 +110,7 @@
       "test": "planning",
       "seed": 42,
       "passed": true,
-      "milliseconds": 5637,
+      "milliseconds": 7198,
       "answer": "Day 1: Variables and Data Types\nCreate a program that asks the user for their name and age, then prints a message with both.\n\nDay 2: Conditional Statements\nWrite a script that checks if a number is even or odd and prints the result.\n\nDay 3: Loops\nMake a program that prints the numbers from 1 to 10 using a loop."
     },
     {
@@ -118,7 +118,7 @@
       "test": "poetry",
       "seed": 42,
       "passed": true,
-      "milliseconds": 2183,
+      "milliseconds": 2745,
       "answer": "Raindrops kiss the earth so soft,\nWhispering secrets to the luscious earth,\nPitter-patter dances on the leaves above,\nCooling the air with gentle, soothing worth."
     },
     {
@@ -126,7 +126,7 @@
       "test": "source-citation",
       "seed": 42,
       "passed": true,
-      "milliseconds": 2021,
+      "milliseconds": 2216,
       "answer": "The Cedar trip destination is Osaka. [1]"
     },
     {
@@ -134,7 +134,7 @@
       "test": "arithmetic",
       "seed": 42,
       "passed": true,
-      "milliseconds": 236,
+      "milliseconds": 265,
       "answer": "42"
     },
     {
@@ -142,7 +142,7 @@
       "test": "coding",
       "seed": 42,
       "passed": true,
-      "milliseconds": 347,
+      "milliseconds": 405,
       "answer": "```python\ndef double_number(num):\n    return num * 2\n```"
     },
     {
@@ -150,7 +150,7 @@
       "test": "planning",
       "seed": 42,
       "passed": true,
-      "milliseconds": 2330,
+      "milliseconds": 3008,
       "answer": "Day 1: Introduction to Python\nStart with the basics of Python syntax, including variables, data types, and basic operations. Practice writing simple programs to understand the concepts.\n\nDay 2: Control Structures\nLearn about control structures such as if-else statements, loops, and functions. Practice writing programs that use these structures to solve problems.\n\nDay 3: Data Structures\nStudy data structures like lists, tuples, dictionaries, and sets. Practice writing programs that use these structures to store and manipulate data."
     },
     {
@@ -158,7 +158,7 @@
       "test": "poetry",
       "seed": 42,
       "passed": true,
-      "milliseconds": 471,
+      "milliseconds": 525,
       "answer": "Raindrops fall,  \nWhispers of the night,  \nSilent beauty,  \nNature's silent song."
     },
     {
@@ -166,7 +166,7 @@
       "test": "source-citation",
       "seed": 42,
       "passed": true,
-      "milliseconds": 5161,
+      "milliseconds": 5638,
       "answer": "The Cedar trip destination is Osaka [1]."
     },
     {
@@ -174,7 +174,7 @@
       "test": "arithmetic",
       "seed": 42,
       "passed": true,
-      "milliseconds": 1578,
+      "milliseconds": 1902,
       "answer": "42"
     },
     {
@@ -182,7 +182,7 @@
       "test": "coding",
       "seed": 42,
       "passed": true,
-      "milliseconds": 2130,
+      "milliseconds": 2623,
       "answer": "```python\ndef double_number(n):\n    return n * 2\n```"
     },
     {
@@ -190,7 +190,7 @@
       "test": "planning",
       "seed": 42,
       "passed": true,
-      "milliseconds": 6394,
+      "milliseconds": 7665,
       "answer": "Day 1: Variables and Data Types\nCreate variables to store integers, floats, strings, and booleans; print their types using the type() function.\n\nDay 2: Control Flow\nWrite a program that asks for user input and uses if-elif-else statements to categorize the number as positive, negative, or zero.\n\nDay 3: Functions and Lists\nDefine a function that takes a list of numbers and returns the maximum value using only loops and comparisons."
     },
     {
@@ -198,7 +198,7 @@
       "test": "poetry",
       "seed": 42,
       "passed": true,
-      "milliseconds": 2967,
+      "milliseconds": 3382,
       "answer": "Gray clouds weep down their silver thread,\nThe pavement sings beneath the tread.\nA quiet hush where leaves uncurl,\nAnd every window starts to swirl."
     }
   ]

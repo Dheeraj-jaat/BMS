@@ -1,7 +1,12 @@
 {
-  "at": "2026-11-18T13:25:19.942155+00:00",
-  "version": "0.1.5-dev",
-  "textModels": [
+  "at": "2026-11-21T13:41:44.287859+00:00",
+  "version": "0.1.6-dev",
+  "host": {
+    "platform": "darwin",
+    "arch": "arm64",
+    "memoryGB": 16
+  },
+  "text": [
     {
       "id": "qwen3:4b-instruct-2507-q4_K_M",
       "available": true
@@ -23,7 +28,7 @@
       "available": true
     }
   ],
-  "mediaModels": [
+  "media": [
     {
       "id": "flux2-klein-4b",
       "available": true,

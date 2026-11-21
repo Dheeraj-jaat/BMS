@@ -13,6 +13,8 @@ import {mediaSettings} from '../../packages/media/settings.mjs';
 import {editMedia} from '../../packages/media/image.mjs';
 import {extractDocument,validateImport} from '../../packages/documents/import.mjs';
 
+import {conversationRevision, transcript, saveExport} from '../../packages/documents/export.mjs';
+
 const PUBLIC = fileURLToPath(new URL('./public/', import.meta.url));
 const MAX_BODY = 12 * 1024 * 1024;
 async function body(req) {
@@ -41,7 +43,7 @@ export function createApp({ dataRoot, infer = chatLocal, status = modelStatus, i
     if (req.headers.origin && req.headers.origin !== `http://${expectedHost}`) return send(403,{ error: 'Origin rejected.' });
     const url = new URL(req.url, `http://${expectedHost}`);
     if (!url.pathname.startsWith('/api/')) {
-      const files = { '/':'index.html', '/app.js':'app.js', '/style.css':'style.css' };
+      const files = { '/':'index.html', '/app.js':'app.js', '/message.js':'message.js', '/style.css':'style.css' };
       if (req.method !== 'GET' || !files[url.pathname]) return send(404,{ error: 'Not found.' });
       const name = files[url.pathname];
       res.setHeader('Content-Type',name.endsWith('.js') ? 'text/javascript' : name.endsWith('.css') ? 'text/css' : 'text/html');
@@ -54,7 +56,7 @@ export function createApp({ dataRoot, infer = chatLocal, status = modelStatus, i
       if (req.method === 'GET' && url.pathname === '/api/state') {
         const selectedModel = vault.state?.selectedModel || MODEL;
         const model = await status(undefined, selectedModel);
-        return send(200,{ exists:vault.exists, unlocked:vault.unlocked, guest:vault.ephemeral, profile:vault.state?.profile, documents:vault.state?.documents.map(({id,name,text}) => ({id,name,characters:text.length})), messages:vault.state?.messages, audit:vault.state?.audit, busy:!!active, selectedModel, model, image: imageHealth(), media: mediaHealth(), host:{ platform:os.platform(), arch:os.arch(), memoryGB:Math.round(os.totalmem()/1024**3) }, mode:'Local AI · network unrestricted', version:'0.1.5-dev' });
+        return send(200,{ exists:vault.exists, unlocked:vault.unlocked, guest:vault.ephemeral, profile:vault.state?.profile, documents:vault.state?.documents.map(({id,name,text}) => ({id,name,characters:text.length})), messages:vault.state?.messages, conversationRevision:vault.state ? conversationRevision(vault.state.messages) : undefined, audit:vault.state?.audit, busy:!!active, selectedModel, model, image: imageHealth(), media: mediaHealth(), host:{ platform:os.platform(), arch:os.arch(), memoryGB:Math.round(os.totalmem()/1024**3) }, mode:'Local AI · network unrestricted', version:'0.1.6-dev' });
       }
       if (req.method === 'GET' && url.pathname === '/api/features') return send(200,FEATURES);
       if (req.method === 'GET' && url.pathname === '/api/backup') {
@@ -90,8 +92,7 @@ export function createApp({ dataRoot, infer = chatLocal, status = modelStatus, i
       if (!vault.unlocked) return send(423,{error:'Unlock your profile first.'});
       if(['/api/image/export','/api/media/export'].includes(url.pathname)) {
         if(!preview || b.id!==preview.id)return send(409,{error:'Generate media in this session before saving it.'});
-        const destination=path.join(vault.root,'exports',`AI_CORE-${preview.kind || 'image'}-${randomUUID()}.${preview.mime==='audio/wav'?'wav':preview.mime==='video/mp4'?'mp4':'png'}`);
-        atomicWrite(destination,Buffer.from(preview.data,'base64'));
+        const destination=saveExport(vault.root,preview.kind || 'image',preview.mime==='audio/wav'?'wav':preview.mime==='video/mp4'?'mp4':'png',Buffer.from(preview.data,'base64'));
         return send(200,{path:destination});
       }
       if(url.pathname==='/api/backup/create') {
@@ -119,6 +120,17 @@ export function createApp({ dataRoot, infer = chatLocal, status = modelStatus, i
         return send(200,{results});
       }
       if (active) return send(409,{error:'Stop the current answer before changing your workspace.'});
+      if(url.pathname==='/api/conversation/export') {
+        if(!vault.state.messages.length)return send(409,{error:'Start a conversation before exporting it.'});
+        if(b.revision!==conversationRevision(vault.state.messages))return send(409,{error:'Conversation changed. Refresh it before exporting.'});
+        return send(200,{path:saveExport(vault.root,'conversation',b.format,transcript(vault.state.messages,b.format))});
+      }
+      if(url.pathname==='/api/document/export') {
+        const doc=vault.state.documents.find(d=>d.id===b.id);
+        if(!doc)return send(404,{error:'Document not found.'});
+        if(b.revision!==documentRevision(doc))return send(409,{error:'Saved note changed. Reopen it before exporting.'});
+        return send(200,{path:saveExport(vault.root,'note',/\.md$/i.test(doc.name)?'md':'txt',doc.text)});
+      }
       const next = structuredClone(vault.state);
       if (url.pathname === '/api/model/select') {
         if (typeof b.model !== 'string') throw new Error('Choose a supported local model.');

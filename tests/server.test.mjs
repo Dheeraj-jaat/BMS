@@ -305,3 +305,41 @@ test('cancellation keeps the generation slot reserved until the worker exits',as
   assert.equal((await call('chat',{message:'Do not overlap workers'})).status,409);
   release({});await pending;assert.equal((await (await call('state')).json()).busy,false);
 });
+
+test('conversation and saved-note export require exact current revisions and preserve encrypted profile',async t=>{
+ const {call,vault}=await fixture(t);assert.equal((await call('conversation/export',{})).status,423);
+ await call('create',{password});assert.equal((await call('conversation/export',{format:'md'})).status,409);
+ const doc=(await (await call('document',{name:'../../lecture.md',text:'The expedition destination is Kyoto. 🌸\n'})).json()).document;
+ await call('chat',{message:'What is the expedition destination?'});
+ const state=await (await call('state')).json(),bytes=fs.readFileSync(vault.file);
+ for(const format of ['md','txt']){
+  const result=await call('conversation/export',{revision:state.conversationRevision,format});assert.equal(result.status,200);
+  const file=(await result.json()).path;assert.equal(path.dirname(file),path.join(vault.root,'exports'));
+  const content=fs.readFileSync(file,'utf8');assert.match(content,/Kyoto/);assert.match(content,/Retrieved source \[1\]/);assert.ok(content.includes(state.messages[1].model));
+ }
+ const note=await (await call('document/export',{id:doc.id,revision:doc.revision})).json();assert.equal(fs.readFileSync(note.path,'utf8'),doc.text);
+ assert.deepEqual(fs.readFileSync(vault.file),bytes);
+ assert.equal((await call('conversation/export',{revision:'stale',format:'md'})).status,409);
+ assert.equal((await call('conversation/export',{revision:state.conversationRevision,format:'../../html'})).status,400);
+ assert.equal((await call('document/export',{id:doc.id,revision:'stale'})).status,409);
+ assert.equal((await call('document/export',{id:'missing',revision:doc.revision})).status,404);
+ await call('history/clear',{});assert.equal((await call('conversation/export',{revision:state.conversationRevision,format:'md'})).status,409);
+ await call('lock',{});assert.equal((await call('document/export',{id:doc.id,revision:doc.revision})).status,423);
+});
+test('export storage failure preserves vault and produces no partial exports',async t=>{
+ const {call,vault}=await fixture(t);await call('create',{password});await call('chat',{message:'Hello'});
+ const state=await (await call('state')).json(),bytes=fs.readFileSync(vault.file);
+ fs.writeFileSync(path.join(vault.root,'exports'),'occupied');
+ assert.equal((await call('conversation/export',{revision:state.conversationRevision,format:'md'})).status,400);
+ assert.deepEqual(fs.readFileSync(vault.file),bytes);assert.equal(fs.readFileSync(path.join(vault.root,'exports'),'utf8'),'occupied');
+ assert.deepEqual(fs.readdirSync(vault.root).sort(),['exports','profile.aicore']);
+});
+test('exports reject active generation rather than exporting a partial conversation',async t=>{
+ let release,start;const started=new Promise(r=>start=r);
+ const {call}=await fixture(t,{infer:async()=>{start();return new Promise(r=>release=r);}});
+ await call('guest',{});const doc=(await (await call('document',{name:'a.txt',text:'Test'})).json()).document;
+ const pending=call('chat',{message:'Hello'});await started;
+ assert.equal((await call('conversation/export',{format:'txt'})).status,409);
+ assert.equal((await call('document/export',{id:doc.id,revision:doc.revision})).status,409);
+ release('Finished');assert.equal((await pending).status,200);
+});

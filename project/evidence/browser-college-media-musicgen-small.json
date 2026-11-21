@@ -1,0 +1,19 @@
+{
+  "at": "2026-11-21T13:29:29.808Z",
+  "environment": "Headless Chromium, actual local workers and pinned models, isolated guest profile",
+  "results": [
+    {
+      "model": "musicgen-small",
+      "preset": "short",
+      "seed": 42,
+      "seconds": 20.6,
+      "media": {
+        "duration": 5.06
+      },
+      "passed": true,
+      "artifact": "runtime/test-media/college-musicgen-small.wav"
+    }
+  ],
+  "lockCleared": true,
+  "errors": []
+}

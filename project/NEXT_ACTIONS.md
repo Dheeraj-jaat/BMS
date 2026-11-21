@@ -1,5 +1,7 @@
 # Immediate continuation
 
+0. College presentation: use Check AI_CORE.command and docs/demo/COLLEGE_DEMO.md on this tested Mac. Confirm the user's deadline/target machine when they reply; another computer needs separate setup and verification. Version 0.1.6 fixes the delayed-refresh race and adds research/code exports. Do not replace the tested demo with broad unverified integrations immediately before presentation.
+
 1. Broaden video quality and endurance checks across varied prompts/seeds and competing host memory loads. All three LTX presets and real in-app cancel/playback/trim/undo/export now pass on this Mac. Larger/longer presets require separate generation and resource checks.
 2. Broaden model fidelity/format checks. Five-model short suite 25/25 and plan suite 15/15 passed, but ordinary chat can still ignore requested bullet formatting. Preserve failures instead of claiming zero errors.
 3. Complete feature work in the original brief incrementally: full editors, profiles, separate browser, automation and platform/release gates remain incomplete. The in-app checklist now reflects PDF/DOCX extraction and basic creative editing accurately.

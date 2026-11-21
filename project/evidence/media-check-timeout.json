@@ -1,0 +1,8 @@
+{
+  "date": "2026-11-21",
+  "environment": "New headless browser test, real Z-Image then MusicGen",
+  "observed": "Z-Image generation/export passed. The original UI-only wait for the music preview timed out at 550 seconds. That run did not capture the API response, so a model failure versus harness/UI timing issue could not be established.",
+  "followup": "Instrumented the check to capture the generation response before waiting for playback, with a separate 15-second decode deadline. Actual standalone MusicGen then passed in 20.6 seconds. A deterministic image/music/video/image/music switching regression also passed using prior actual generated artifacts. The real image-to-music pair is rerun before completion.",
+  "additionalObservation": "A ModelScope runner waited without an active Python worker and was stopped. Its replacement explicitly confirms request emission before waiting for a generation response. No underlying model diagnosis is inferred from the uninstrumented wait.",
+  "finalVerification": "Explicit request/response checks passed for real Z-Image to MusicGen (29.3/21.3 seconds) and standalone ModelScope (80.1 seconds), with playback and byte-identical exports. Original uninstrumented waits were not reproduced; root cause of those waits remains unestablished."
+}

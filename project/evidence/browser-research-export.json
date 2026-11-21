@@ -1,0 +1,16 @@
+{
+  "at": "2026-11-21T13:00:36.912Z",
+  "checks": [
+    "saved note export preserves exact UTF-8 text",
+    "code displays literally; embedded HTML never renders",
+    "answer and code copy preserve Unicode and indentation",
+    "clipboard denial leaves answer available",
+    "both transcript exports contain model and exact source without losing draft",
+    "cross-tab stale export fails visibly and preserves editor",
+    "chat and note export controls fit desktop/tablet/mobile",
+    "lock clears drafts, code and copy controls",
+    "no browser JavaScript errors"
+  ],
+  "errors": [],
+  "environment": "Headless Chromium; isolated synthetic profile and model response, real API/filesystem/clipboard"
+}

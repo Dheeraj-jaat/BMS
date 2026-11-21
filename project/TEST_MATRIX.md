@@ -16,6 +16,12 @@
 | In-app LTX generation, cancel, playback, trim, undo, export and lock | browser-ltx-video.json | Passing with real generation, seed 17; independent MP4 decode verifies 97 frames/motion |
 | LTX video presets | Per-preset generation evidence | 4/8 seconds at 512 × 320 and 4 seconds at 768 × 480 pass; prior memory failures retained |
 | Resumable download disk budget | tests/download_space_test.py | Passing valid/invalid partial sizes and assembly reserve |
+| Research export fidelity, stale revisions, locked/busy/empty requests, storage failures | tests/exports.test.mjs, tests/server.test.mjs | Passing; exact model/source snapshots and note bytes |
+| Copy code/answer, clipboard denial, literal HTML, cross-tab exports, responsive controls | browser-research-export.json | Passing with synthetic response and real browser/API/filesystem |
+| Delayed state-poll overlap, next draft and reload | browser-refresh.json; refresh-before-fix.json | Reproduced failure; same browser assertion passes after fix |
+| Guest-to-saved conversion, wrong passphrase, independent UI backup/restore | browser-persistence.json | Fresh 2026-11-21 pass with synthetic profiles |
+| Fresh college media checks | browser-college-media-*.json, browser-ltx-video.json, browser-creative-document-upgrade.json | All five creative models generated in the browser; earlier unexplained waits retained in media-check-timeout.json |
+| Media switching and LTX default | browser-media-switching.json | image/music/video/image/music pass with real saved-media fixtures |
 | Syntax | npm run check | Passing |
 | Vault encrypt/save/lock/reopen | tests/vault.test.mjs | Passing |
 | Wrong password / tamper / invalid format | tests/vault.test.mjs | Passing |

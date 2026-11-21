@@ -1,0 +1,13 @@
+{
+  "at": "2026-11-21T13:37:44.999Z",
+  "passed": true,
+  "sequence": [
+    "image",
+    "music",
+    "video",
+    "image",
+    "music"
+  ],
+  "errors": [],
+  "environment": "Headless Chromium; actual prior generated media as fixtures; no new inference"
+}

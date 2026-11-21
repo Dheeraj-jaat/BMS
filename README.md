@@ -2,6 +2,8 @@
 
 A local command center with an encrypted profile, selectable Qwen chat, document text retrieval, and local image/music/video previews. This is a tested development slice, not the complete portable AI computer in the build brief.
 
+For your college presentation, follow [the tested demo walkthrough](docs/demo/COLLEGE_DEMO.md). It includes sample prompts, architecture explanations, troubleshooting and exact scope.
+
 ## Start on this Mac
 
 1. Open **Start AI_CORE.command**. It starts or reuses the local service and opens the workspace in your browser. The model runtime starts automatically.
@@ -23,7 +25,7 @@ The top-right **Model** picker routes to a pinned text model and preserves the c
 
 Straightforward requests such as “Create a seven-day JavaScript study plan” use a validated daily-plan format. The model writes the topics and exercises; the app checks the entry count and supplies sequential headings. This applies to explicit 1–14 day study/practice plans without retrieved excerpts or a custom format. Other requests use ordinary chat. Correct formatting does not establish that the advice is accurate.
 
-The **Creative studio** offers FLUX.2 Klein and Z-Image images, MusicGen instrumentals, and ModelScope/LTX video. Choose the model in the top-right picker, then choose quality/length and an optional repeatable seed inside the studio. New models and presets stay disabled until their pinned files and actual local generation pass. LTX now has verified four- and eight-second presets. It streams its text-encoder layers and bounds video-decoder convolution workspace to fit this 16 GB Mac; generation still takes minutes.
+The **Creative studio** offers FLUX.2 Klein and Z-Image images, MusicGen instrumentals, and ModelScope/LTX video. Choose the model in the top-right picker, then choose quality/length and an optional repeatable seed inside the studio. New models and presets stay disabled until their pinned files and actual local generation pass. LTX now has verified four- and eight-second presets and is preferred when switching to Video if installed. It streams its text-encoder layers and bounds video-decoder convolution workspace to fit this 16 GB Mac; generation still takes minutes.
 
 Image previews support rotation, horizontal flip and square crop. Music/video support trimming, and music supports loudness normalization. Undo retains the last three edits until lock, reload or another generation. Previews stay in memory. **Save media to disk** writes an unencrypted PNG/WAV/MP4 under runtime/user/exports, outside encrypted backups.
 
@@ -60,6 +62,12 @@ runtime/media-venv/bin/python scripts/evaluate-media.py image
 ```
 
 The media installer accepts a media ID (for example `z-image-turbo` or `ltx-video-2b`) or `image`, `music`, `video`. Pass an optional preset ID to `evaluate-media.py`. Install the pinned LTX engine explicitly with `python3 scripts/install-ltx-engine.py`. The document parser requires `pypdf==7.1.0` in runtime/media-venv. Exact local dependency versions are in project/evidence/media-runtime-requirements.txt. The resumable installer uses IPv4 only within its process and verifies complete file hashes before installation. It does not change host network settings.
+
+## Research and code exports
+
+In Ask AI, choose Markdown or plain text and **Save conversation to disk**. Exports include each model ID and the exact retrieved excerpts, scoped to the answer that used them. This preserves provenance, not proof of citation accuracy. Code fences are displayed literally with **Copy code**; **Copy answer** preserves the full original response. Copying writes to the system clipboard.
+
+In Knowledge, **Export saved note** saves its exact text with a .md or .txt extension. Save edits first. Both export types create unique unencrypted files under runtime/user/exports, outside encrypted backups. Exporting refuses stale revisions, missing storage, symlink export directories and active generation.
 
 ## Capabilities
 

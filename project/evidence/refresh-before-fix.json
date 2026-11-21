@@ -1,0 +1,8 @@
+{
+  "date": "2026-11-21",
+  "test": "scripts/evaluate-refresh-browser.mjs",
+  "environment": "Isolated synthetic profile; headless Chromium; deliberately delayed pre-answer state response",
+  "before": "Failed: completed assistant message was absent after 2500 ms because refresh() returned early while a stale poll was in flight.",
+  "fix": "Queue a follow-up state request and let callers await the complete refresh cycle.",
+  "after": "Same assertion passes. Next draft and reload authentication are preserved. See browser-refresh.json."
+}
