@@ -5,6 +5,7 @@ import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { randomBytes, timingSafeEqual, randomUUID, createHash } from 'node:crypto';
 import { Vault, atomicWrite } from '../../packages/vault/vault.mjs';
+import {currentId, currentTitle, chatRevision, libraryRevision, conversationList, changeConversation, clearDocumentConversations} from '../../packages/vault/conversations.mjs';
 import { MODEL, getModel, retrieve, modelStatus, chatLocal } from '../../packages/model-router/router.mjs';
 import { ensureRuntime } from '../../packages/model-router/runtime-service.mjs';
 import { imageStatus, generateImage, mediaStatus, generateMedia } from '../../packages/media/image.mjs';
@@ -53,10 +54,11 @@ export function createApp({ dataRoot, infer = chatLocal, status = modelStatus, i
     if (!['GET','POST'].includes(req.method)) return send(405,{error:'Method not allowed.'});
     let held = false;
     try {
+      if (req.method === 'GET' && url.pathname === '/api/health') return send(200,{service:'AI_CORE',version:'0.1.7-dev'});
       if (req.method === 'GET' && url.pathname === '/api/state') {
         const selectedModel = vault.state?.selectedModel || MODEL;
         const model = await status(undefined, selectedModel);
-        return send(200,{ exists:vault.exists, unlocked:vault.unlocked, guest:vault.ephemeral, profile:vault.state?.profile, documents:vault.state?.documents.map(({id,name,text}) => ({id,name,characters:text.length})), messages:vault.state?.messages, conversationRevision:vault.state ? conversationRevision(vault.state.messages) : undefined, audit:vault.state?.audit, busy:!!active, selectedModel, model, image: imageHealth(), media: mediaHealth(), host:{ platform:os.platform(), arch:os.arch(), memoryGB:Math.round(os.totalmem()/1024**3) }, mode:'Local AI · network unrestricted', version:'0.1.6-dev' });
+        return send(200,{ exists:vault.exists, unlocked:vault.unlocked, guest:vault.ephemeral, profile:vault.state?.profile, documents:vault.state?.documents.map(({id,name,text}) => ({id,name,characters:text.length})), messages:vault.state?.messages, conversationId:vault.state ? currentId(vault.state) : undefined, conversations:vault.state ? conversationList(vault.state) : undefined, libraryRevision:vault.state ? libraryRevision(vault.state) : undefined, chatRevision:vault.state ? chatRevision(vault.state) : undefined, conversationRevision:vault.state ? conversationRevision(vault.state.messages) : undefined, audit:vault.state?.audit, busy:!!active, selectedModel, model, image: imageHealth(), media: mediaHealth(), host:{ platform:os.platform(), arch:os.arch(), memoryGB:Math.round(os.totalmem()/1024**3) }, mode:'Local AI · network unrestricted', version:'0.1.7-dev' });
       }
       if (req.method === 'GET' && url.pathname === '/api/features') return send(200,FEATURES);
       if (req.method === 'GET' && url.pathname === '/api/backup') {
@@ -132,7 +134,12 @@ export function createApp({ dataRoot, infer = chatLocal, status = modelStatus, i
         return send(200,{path:saveExport(vault.root,'note',/\.md$/i.test(doc.name)?'md':'txt',doc.text)});
       }
       const next = structuredClone(vault.state);
-      if (url.pathname === '/api/model/select') {
+      if (['new','open','rename','delete'].some(action => url.pathname === '/api/conversation/'+action)) {
+        if (b.revision !== libraryRevision(next)) return send(409,{error:'Conversations changed in another tab. Refresh the list before trying again.'});
+        changeConversation(next, url.pathname.split('/').at(-1), b);
+        audit(next,'Conversation '+({new:'created',open:'opened',rename:'renamed',delete:'removed'}[url.pathname.split('/').at(-1)]));
+        vault.commit(next);
+      } else if (url.pathname === '/api/model/select') {
         if (typeof b.model !== 'string') throw new Error('Choose a supported local model.');
         const chosen = getModel(b.model);
         const health = await status(undefined, chosen.id);
@@ -165,14 +172,15 @@ export function createApp({ dataRoot, infer = chatLocal, status = modelStatus, i
         const doc={id:b.id,name:b.name,text:b.text};
         next.documents[index]=doc;
         // Old source excerpts must not silently refer to revised text.
-        next.messages=[];audit(next,'Document edited and conversation cleared');vault.commit(next);
+        clearDocumentConversations(next);audit(next,'Document edited and conversations cleared');vault.commit(next);
         return send(200,{ok:true,document:{...doc,revision:documentRevision(doc)}});
       } else if (url.pathname === '/api/document/delete') {
         if (!next.documents.some(d=>d.id===b.id)) throw new Error('Document not found.');
         next.documents=next.documents.filter(d=>d.id!==b.id);
         // Remove derived conversation excerpts as well as the original document.
-        next.messages=[]; audit(next,'Document and conversation references removed'); vault.commit(next);
+        clearDocumentConversations(next); audit(next,'Document and conversation references removed'); vault.commit(next);
       } else if (url.pathname === '/api/history/clear') {
+        if ((next.conversation || next.conversations?.length || b.revision !== undefined) && b.revision !== libraryRevision(next)) return send(409,{error:'Conversation changed. Refresh before clearing it.'});
         next.messages=[]; audit(next,'Conversation cleared'); vault.commit(next);
       } else if (['/api/media/edit','/api/media/undo'].includes(url.pathname)) {
         if(!preview || b.id!==preview.id)return send(409,{error:'This preview changed. Use its current editing controls.'});
@@ -201,6 +209,7 @@ export function createApp({ dataRoot, infer = chatLocal, status = modelStatus, i
           preview={...result,id:randomUUID()};previewHistory=[];return send(200,{...preview,canUndo:false});
         } finally {clearTimeout(timeout);if(active===controller)active=null;}
       } else if (url.pathname === '/api/chat') {
+        if ((next.conversation || next.conversations?.length || b.revision !== undefined) && b.revision !== chatRevision(next)) return send(409,{error:'The conversation changed in another tab. Your draft is still here. Check the conversation before sending again.'});
         if(b.model!==undefined && b.model!==(next.selectedModel || MODEL))return send(409,{error:'The model changed in another tab. Check the model picker and send again.'});
         if (typeof b.message !== 'string' || !b.message.trim() || b.message.length>8000) throw new Error('Enter a message of 1–8,000 characters.');
         const sources = retrieve(b.message,next.documents);
@@ -212,6 +221,7 @@ export function createApp({ dataRoot, infer = chatLocal, status = modelStatus, i
           const answer=await infer(messages,sources,controller.signal,undefined,getModel(next.selectedModel || MODEL).id);
           if (epoch !== generation || !vault.unlocked || controller.signal.aborted) return send(409,{error:'Answer cancelled or profile locked. Nothing was saved.'});
           next.messages=[...messages,{role:'assistant',content:answer,sources,model:next.selectedModel || MODEL}].slice(-200);
+          if (next.conversation?.title === 'New conversation') next.conversation.title = currentTitle({...next,conversation:undefined});
           audit(next,'Local answer saved'); vault.commit(next);
         } finally { clearTimeout(timeout); if (active===controller) active=null; }
       } else return send(404,{error:'Not found.'});

@@ -3,8 +3,29 @@ const $ = id => document.getElementById(id);
 let token = location.hash.slice(1), state = null, view = 'home', sending = false, stateFingerprint='', refreshInFlight=null, refreshAgain=false, activityAt=0;
 if(token)sessionStorage.setItem('ai-core-session',token);else token=sessionStorage.getItem('ai-core-session')||'';
 history.replaceState(null,'',location.pathname);
+let connection = 'checking', conversationWorking = false;
+const chatDrafts = new Map();
+function connectionStatus(problem) {
+  connection = problem || 'ready';
+  $('connection-banner').hidden = !problem;
+  if (!problem) return;
+  $('connection-title').textContent = problem === 'version' ? 'Finish updating your workspace' : problem === 'auth' ? 'Open a fresh workspace window' : 'The local workspace is not responding';
+  $('connection-detail').textContent = problem === 'version'
+    ? 'This window and the running app use different builds. Save or export temporary work in your existing window, then lock it. Open Stop AI_CORE.command followed by Start AI_CORE.command to load the update.'
+    : problem === 'auth'
+    ? 'Open Start AI_CORE.command from your project folder. It opens the current private session. An old bookmark or copied address cannot reconnect by itself.'
+    : 'Your unsent text stays in this tab. Use Check connection to retry. If the service stopped, open Start AI_CORE.command from your project folder, then use the new window.';
+  if ($('unlock-dialog').open) { $('password').value=''; $('password-confirm').value=''; $('unlock-dialog').close(); }
+}
 async function api(route, payload) {
-  const response = await fetch('/api/'+route,{method:payload===undefined?'GET':'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:payload===undefined?undefined:JSON.stringify(payload)});
+  let response;
+  try {
+    response = await fetch('/api/'+route,{method:payload===undefined?'GET':'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:payload===undefined?undefined:JSON.stringify(payload),signal:payload===undefined?AbortSignal.timeout(8000):undefined});
+  } catch {
+    connectionStatus('offline');
+    throw new Error(payload===undefined ? 'Connection interrupted. Your drafts are still here.' : 'Connection interrupted. Check the workspace before retrying: the last action may have completed. Your drafts are still here.');
+  }
+  if(response.status===401){connectionStatus('auth');throw new Error('This window needs a fresh session. Open Start AI_CORE.command.');}
   const data = await response.json();
   if(!response.ok) throw new Error(data.error || 'Request failed.');
   return data;
@@ -24,6 +45,7 @@ function showView(name) {
 }
 function requireUnlock() { if(!state?.unlocked){openUnlock();return false;} return true; }
 function openUnlock() {
+  if(connection!=='ready'){notice('Reconnect using the message above before opening a profile.');return;}
   const exists=state?.exists;
   $('unlock-title').textContent=exists?'Welcome back.':'Create your personal space';
   $('unlock-description').textContent=exists?'Unlock your saved notes and conversations.':'Choose a strong passphrase for your encrypted profile.';
@@ -66,6 +88,7 @@ function render() {
     $('messages').append(box);
   }
   updateExportControls();
+  renderConversations();
   renderDocuments();
   $('audit').replaceChildren();
   for(const event of (state.audit||[]).slice().reverse().slice(0,12)){const row=element('div',undefined,'audit-row');row.append(element('span',event.event),element('time',new Date(event.at).toLocaleString()));$('audit').append(row);}
@@ -75,10 +98,17 @@ async function refresh(){
   refreshInFlight=(async()=>{
     do {
       refreshAgain=false;
-      const wasUnlocked=state?.unlocked,next=await api('state');
+      const previous=state, wasUnlocked=state?.unlocked,next=await api('state');
+      connectionStatus(next.version==='0.1.7-dev'?null:'version');
+      if (wasUnlocked && next.unlocked && previous.conversationId !== next.conversationId) {
+        chatDrafts.set(previous.conversationId,$('message-input').value);
+        $('message-input').value=chatDrafts.get(next.conversationId)||'';
+        $('rename-form').hidden=true;
+      }
       const fingerprint=JSON.stringify(next);state=next;
+      for (const id of chatDrafts.keys()) if (!next.conversations?.some(c=>c.id===id)) chatDrafts.delete(id);
       if(fingerprint!==stateFingerprint){stateFingerprint=fingerprint;render();}
-      if(wasUnlocked&&!state.unlocked){importRequest++;clearImage();resetKnowledge();$('message-input').value='';$('quick-input').value='';notice('Your workspace locked. Unlock it to continue.');}
+      if(wasUnlocked&&!state.unlocked){chatDrafts.clear();$('rename-form').hidden=true;$('conversation-name').value='';importRequest++;clearImage();resetKnowledge();$('message-input').value='';$('quick-input').value='';notice('Your workspace locked. Unlock it to continue.');}
     } while(refreshAgain);
   })();
   try{await refreshInFlight;}finally{refreshInFlight=null;}
@@ -86,11 +116,11 @@ async function refresh(){
 async function guard(fn){try{await fn();}catch(e){notice(e.message);}}
 async function send(message){
   if(!message.trim()||sending||!requireUnlock())return;
-  sending=true;updateExportControls();$('model-select').disabled=true;showView('chat');notice('');$('send').disabled=true;$('cancel').hidden=false;$('chat-hint').textContent='Preparing the local model…'; const startedAt=Date.now(); const progress=setInterval(()=>{$('chat-hint').textContent=`Working locally · ${Math.floor((Date.now()-startedAt)/1000)}s · Stop is available`;},1000);
+  sending=true;updateExportControls();renderConversations();$('model-select').disabled=true;showView('chat');notice('');$('send').disabled=true;$('cancel').hidden=false;$('chat-hint').textContent='Preparing the local model…'; const startedAt=Date.now(); const progress=setInterval(()=>{$('chat-hint').textContent=`Working locally · ${Math.floor((Date.now()-startedAt)/1000)}s · Stop is available`;},1000);
   const pending=element('article',undefined,'message');pending.append(element('span','YOU · SENDING','speaker'),element('div',message));$('messages').append(pending);pending.scrollIntoView({block:'nearest'});
-  try{await api('chat',{message,model:state.selectedModel || state.model.model});if($('message-input').value===message)$('message-input').value='';if($('quick-input').value===message)$('quick-input').value='';await refresh();$('messages').scrollTop=$('messages').scrollHeight;}
+  try{await api('chat',{message,model:state.selectedModel || state.model.model,revision:state.chatRevision});if($('message-input').value===message)$('message-input').value='';if($('quick-input').value===message)$('quick-input').value='';await refresh();$('messages').scrollTop=$('messages').scrollHeight;}
   catch(e){pending.remove();notice(e.message);await refresh();}
-  finally{clearInterval(progress);sending=false;updateExportControls();$('model-select').disabled=!state?.unlocked || !!state?.busy;$('send').disabled=false;$('cancel').hidden=true;$('chat-hint').textContent='Document excerpts are retrieved locally.';}
+  finally{clearInterval(progress);sending=false;updateExportControls();renderConversations();$('model-select').disabled=!state?.unlocked || !!state?.busy;$('send').disabled=false;$('cancel').hidden=true;$('chat-hint').textContent='Document excerpts are retrieved locally.';}
 }
 document.querySelectorAll('[data-view]').forEach(button=>button.addEventListener('click',()=>showView(button.dataset.view)));
 document.querySelectorAll('[data-prompt]').forEach(button=>button.addEventListener('click',()=>{showView('chat');$('message-input').value=button.dataset.prompt;$('message-input').focus();}));
@@ -104,7 +134,7 @@ document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLower
 $('quick-form').onsubmit=e=>{e.preventDefault();guard(()=>send($('quick-input').value));};
 $('chat-form').onsubmit=e=>{e.preventDefault();guard(()=>send($('message-input').value));};
 $('cancel').onclick=()=>guard(async()=>{await api('cancel',{});notice('Stop requested.');});
-$('clear-history').onclick=()=>guard(async()=>{if(!requireUnlock()||!confirm('Clear this conversation? Existing backups are not changed.'))return;await api('history/clear',{});await refresh();});
+$('clear-history').onclick=()=>guard(async()=>{if(!requireUnlock()||!confirm('Clear this conversation? Existing backups are not changed.'))return;await api('history/clear',{revision:state.libraryRevision});await refresh();});
 $('import-file').onchange=e=>guard(async()=>{
   const file=e.target.files[0];e.target.value='';if(!file||importing||!requireUnlock())return;
   const rich=/\.(pdf|docx)$/i.test(file.name);
@@ -127,6 +157,12 @@ $('backup').onclick=()=>guard(async()=>{if(!requireUnlock())return;const backup=
 $('restore-file').onchange=e=>guard(async()=>{const file=e.target.files[0];e.target.value='';if(!file)return;const password=$('password').value;if(password.length<12)throw new Error('Enter the backup passphrase first, then choose the backup.');if(file.size>12*1024*1024)throw new Error('Backup exceeds the prototype limit.');await api('restore',{backup:await file.text(),password});$('password').value='';await refresh();openUnlock();$('unlock-description').textContent='Backup restored. Unlock it using its original passphrase.';});
 document.addEventListener('input',()=>{if(state?.unlocked&&Date.now()-activityAt>30000){activityAt=Date.now();guard(()=>api('activity',{}));}});
 setInterval(()=>{if(!sending&&!document.hidden)guard(refresh);},15000);
+$('retry-connection').onclick=()=>guard(async()=>{
+  $('retry-connection').disabled=true;
+  try { const first=!state;await refresh();if(connection==='ready'){notice('Connection restored.');if(first&&!state.unlocked)openUnlock();} }
+  finally { $('retry-connection').disabled=false; }
+});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)guard(refresh);});
 guard(async()=>{await refresh();if(!state.unlocked)openUnlock();});
 
 function resetKnowledge() {
@@ -150,7 +186,7 @@ function renderDocuments() {
     remove.setAttribute('aria-label','Remove '+doc.name);
     remove.onclick=()=>guard(async()=>{
       if(editorSaving)return;
-      if(!confirm('Remove this document and clear the conversation containing its references? Existing backup copies are not changed.'))return;
+      if(!confirm('Remove this document and clear all AI conversations and their saved source excerpts? Existing backup copies are not changed.'))return;
       await api('document/delete',{id:doc.id});
       if(editingNote?.id===doc.id)resetKnowledge();
       searchResults=null;await refresh();renderDocuments();
@@ -181,7 +217,7 @@ $('close-note').onclick=()=>{if(canLeaveEditor()){noteRequest++;editingNote=null
 for(const id of ['note-name','note-text'])$(id).addEventListener('input',()=>{editorDirty=true;$('editor-status').textContent='Unsaved changes';updateExportControls();});
 $('note-form').onsubmit=async event=>{
   event.preventDefault();if(editorSaving||!requireUnlock())return;
-  if(editingNote?.id&&state.messages?.length&&!confirm('Save this edit and clear the current AI conversation? Old source excerpts will be removed.'))return;
+  if(editingNote?.id&&state.conversations?.some(c=>c.answers>0)&&!confirm('Save this edit and clear all AI conversations? This also removes saved source excerpts. Export any conversations you need first.'))return;
   const request=++noteRequest, draft={...editingNote,name:$('note-name').value,text:$('note-text').value};
   editorSaving=true;updateExportControls();$('save-note').disabled=true;$('note-name').disabled=true;$('note-text').disabled=true;$('editor-error').textContent='';
   try{
@@ -297,3 +333,37 @@ function messageBody(text,codeBlocks) {
     const pre=element('pre'),code=element('code',part.text);pre.append(code);block.append(toolbar,pre);body.append(block);
   }return body;
 }
+
+
+function renderConversations() {
+  const rows=state?.conversations||[];
+  $('conversation-select').replaceChildren();
+  for(const row of rows){const option=element('option',row.title+' · '+row.answers+' answer'+(row.answers===1?'':'s'));option.value=row.id;$('conversation-select').append(option);}
+  $('conversation-select').value=state?.conversationId||'';
+  const blocked=!state?.unlocked || !state?.conversationId || !!state?.busy || sending || conversationWorking;
+  for(const id of ['conversation-select','new-conversation','rename-conversation','delete-conversation'])$(id).disabled=blocked;
+  $('new-conversation').disabled=blocked || rows.length>=20;
+  $('conversation-storage').textContent=state?.unlocked ? `${rows.length}/20 conversations · ${state.guest?'Temporary: all chats disappear on lock.':'Saved in your encrypted profile and included in backups.'} Drafts stay in this tab until lock or reload.` : 'Unlock your workspace to open your conversations.';
+}
+async function conversationAction(action, extra={}) {
+  if(conversationWorking || sending || !requireUnlock())return;
+  conversationWorking=true;renderConversations();
+  try {
+    await api('conversation/'+action,{revision:state.libraryRevision,...extra});
+    await refresh();$('rename-form').hidden=true;notice('');
+    if(action==='new'||action==='open')$('message-input').focus();
+  } catch(e) { await refresh().catch(()=>{});throw e; }
+  finally { conversationWorking=false;renderConversations(); }
+}
+$('new-conversation').onclick=()=>guard(()=>conversationAction('new'));
+$('conversation-select').onchange=e=>guard(()=>conversationAction('open',{id:e.target.value}));
+$('rename-conversation').onclick=()=>{
+  $('conversation-name').value=state.conversations.find(c=>c.id===state.conversationId).title;
+  $('rename-form').hidden=false;$('conversation-name').focus();$('conversation-name').select();
+};
+$('cancel-rename').onclick=()=>{$('rename-form').hidden=true;};
+$('rename-form').onsubmit=e=>{e.preventDefault();guard(()=>conversationAction('rename',{id:state.conversationId,title:$('conversation-name').value}));};
+$('delete-conversation').onclick=()=>guard(async()=>{
+  if(!confirm('Delete this conversation and its draft? Existing backups and exported copies are unchanged.'))return;
+  await conversationAction('delete',{id:state.conversationId});
+});

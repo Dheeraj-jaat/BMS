@@ -1,0 +1,22 @@
+{
+  "at": "2026-11-22T13:07:10.784Z",
+  "checks": [
+    {
+      "prompt": "Remember this synthetic project code: ORBIT-742. Reply with the code only.",
+      "answer": "ORBIT-742",
+      "elapsedMs": 575
+    },
+    {
+      "prompt": "What is 9 times 7? Reply with the number only.",
+      "answer": "63",
+      "elapsedMs": 350
+    },
+    {
+      "prompt": "What project code did I ask you to remember? Reply with the code only.",
+      "answer": "ORBIT-742",
+      "elapsedMs": 549
+    }
+  ],
+  "errors": [],
+  "environment": "Actual local Qwen3 4B inference in headless Chromium; isolated temporary session; two conversations"
+}

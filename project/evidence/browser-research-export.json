@@ -1,5 +1,5 @@
 {
-  "at": "2026-11-21T13:00:36.912Z",
+  "at": "2026-11-22T13:04:36.522Z",
   "checks": [
     "saved note export preserves exact UTF-8 text",
     "code displays literally; embedded HTML never renders",

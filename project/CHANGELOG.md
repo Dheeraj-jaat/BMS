@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.7-dev
+- Added up to 20 named conversations with switching, rename/delete, per-tab drafts and encrypted backup inclusion.
+- Reject stale-tab conversation writes; validate archive limits and guest conversion before storage.
+- Added actionable disconnected/expired-session/build-mismatch recovery without resubmitting actions.
+- Serialize launcher starts/stops, check prerequisites, and clean up owned children on startup timeout.
+- 74 Node tests, eight launcher tests, real conversation-context checks and browser failure-path regressions pass.
+
+
 ## 0.1.6-dev
 - Prefer verified LTX when entering Video, retaining explicit model choices and fallback when unavailable.
 - Fixed a delayed-poll race that could hide completed answers until the next refresh.

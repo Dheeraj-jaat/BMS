@@ -1,0 +1,45 @@
+{
+  "at": "2026-11-22T13:13:57.097417+00:00",
+  "version": "0.1.7-dev",
+  "nodeTests": {
+    "passed": 74,
+    "failed": 0
+  },
+  "launcherTests": {
+    "passed": 8,
+    "failed": 0,
+    "resourceWarnings": 0
+  },
+  "javascriptSyntaxFiles": 42,
+  "pythonSyntax": true,
+  "shellSyntax": true,
+  "experimentalNativeBuildAndAdHocSignature": true,
+  "browserSuites": [
+    "conversations-recovery",
+    "conversations-live (actual Qwen3 inference)",
+    "refresh regression",
+    "research exports and clipboard",
+    "encrypted persistence and restore"
+  ],
+  "freshLiveSmoke": [
+    "arithmetic",
+    "cited retrieval",
+    "encrypted backup/restore",
+    "lock/reopen"
+  ],
+  "liveApp": {
+    "textModelsReady": 5,
+    "creativeModelsReady": 5,
+    "savedProfileBytesUnchanged": true,
+    "browserJavaScriptErrors": 0
+  },
+  "mediaGenerationRerun": false,
+  "mediaReason": "No worker, preset or model changes; previous actual-generation evidence retained.",
+  "limitations": [
+    "Full master brief unfinished",
+    "Native cold-start/file chooser remains experimental",
+    "No independent security review or production signing",
+    "No clean-host, SSD-removal or cross-platform release qualification",
+    "Model accuracy and zero-error operation are not guaranteed"
+  ]
+}

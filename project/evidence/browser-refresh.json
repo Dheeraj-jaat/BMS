@@ -1,5 +1,5 @@
 {
-  "at": "2026-11-21T13:00:37.599Z",
+  "at": "2026-11-22T13:04:34.825Z",
   "passed": true,
   "checks": [
     "Delayed pre-answer poll is followed by a fresh state before send completes",

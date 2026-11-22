@@ -1,5 +1,5 @@
 export const FEATURES = [
-  {name:'Ask AI',status:'Working core',detail:'Selectable local Qwen chat, cancellation, and source excerpts. Answers still need checking.',view:'chat'},
+  {name:'Ask AI',status:'Working core',detail:'Selectable local Qwen chat, up to 20 named conversations, per-tab drafts, cancellation, and source excerpts. Saved profiles include chats in encrypted backups. Answers still need checking.',view:'chat'},
   {name:'Files & knowledge',status:'Partial',detail:'Text/Markdown notes and local PDF/DOCX text imports, with editing, search, retrieval and removal. Imports keep text only; OCR, full file management and malware scanning are missing.',view:'files'},
   {name:'Models',status:'Partial',detail:'Five pinned text choices plus image, music and video models, with a top-right picker, tested creative presets, download status and license links. An in-app installer and cloud providers are not implemented.',view:'models'},
   {name:'Privacy & recovery',status:'Partial',detail:'Encrypted profile, temporary sessions, lock, and encrypted backup/restore. Recovery keys, independent security review, and enforced network modes are missing.',view:'security'},

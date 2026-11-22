@@ -22,6 +22,10 @@
 | Guest-to-saved conversion, wrong passphrase, independent UI backup/restore | browser-persistence.json | Fresh 2026-11-21 pass with synthetic profiles |
 | Fresh college media checks | browser-college-media-*.json, browser-ltx-video.json, browser-creative-document-upgrade.json | All five creative models generated in the browser; earlier unexplained waits retained in media-check-timeout.json |
 | Media switching and LTX default | browser-media-switching.json | image/music/video/image/music pass with real saved-media fixtures |
+| Named conversations, archive validation, legacy read, backup, conflicts and storage failure | tests/conversations.test.mjs | Passing |
+| Library UI, lost response, read timeout, expired session/build mismatch and stale tabs | browser-conversations-recovery.json | Passing |
+| Actual local conversation context separation/restore | browser-conversations-live.json | Three real-model browser turns pass |
+| Concurrent launcher processes, legacy service, start/stop, invalid input and startup failures | tests/launcher_test.py | Eight cases pass |
 | Syntax | npm run check | Passing |
 | Vault encrypt/save/lock/reopen | tests/vault.test.mjs | Passing |
 | Wrong password / tamper / invalid format | tests/vault.test.mjs | Passing |

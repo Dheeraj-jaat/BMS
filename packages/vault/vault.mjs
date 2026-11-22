@@ -1,6 +1,7 @@
 import { randomBytes, scryptSync, createCipheriv, createDecipheriv } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import {validateConversations} from './conversations.mjs';
 
 const AAD = Buffer.from('AI_CORE_VAULT_V1');
 const OPTIONS = { N: 32768, r: 8, p: 1, maxmem: 64 * 1024 * 1024 };
@@ -43,7 +44,12 @@ export function validateState(d) {
   if (!d || d.version !== 1 || typeof d.profile !== 'string' || d.profile.length > 80 || !Array.isArray(d.documents) || !Array.isArray(d.messages) || !Array.isArray(d.audit)) throw new Error('Invalid profile data.');
   if (d.documents.length > 30 || d.messages.length > 200 || d.audit.length > 100) throw new Error('Profile limits exceeded.');
   for (const doc of d.documents) if (typeof doc.id !== 'string' || typeof doc.name !== 'string' || typeof doc.text !== 'string' || doc.text.length > 200000) throw new Error('Invalid document.');
-  for (const m of d.messages) if (!['user','assistant'].includes(m.role) || typeof m.content !== 'string' || m.content.length > 50000 || (m.sources !== undefined && !Array.isArray(m.sources))) throw new Error('Invalid conversation.');
+  validateMessages(d.messages);
+  validateConversations(d, validateMessages);
+}
+function validateMessages(messages) {
+  if (!Array.isArray(messages) || messages.length > 200) throw new Error('Invalid conversation.');
+  for (const m of messages) if (!m || !['user','assistant'].includes(m.role) || typeof m.content !== 'string' || m.content.length > 50000 || (m.sources !== undefined && !Array.isArray(m.sources))) throw new Error('Invalid conversation.');
 }
 export function atomicWrite(file, content) {
   fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
@@ -74,7 +80,12 @@ export class Vault {
     if (this.exists) throw new Error('A vault already exists. Unlock it instead.');
     const salt = randomBytes(16), key = derive(password, salt);
     const data = this.ephemeral ? {...structuredClone(this.state),profile:String(profile).slice(0,80)||'Personal'} : { version: 1, profile: String(profile).slice(0,80) || 'Personal', documents: [], messages: [], audit: [] };
-    try { atomicWrite(this.file, seal(data, key, salt)); } catch (e) { key.fill(0); throw e; }
+    try {
+      validateState(data);
+      const raw=seal(data, key, salt);
+      if (Buffer.byteLength(raw) > 12 * 1024 * 1024) throw new Error('Vault storage limit reached.');
+      atomicWrite(this.file, raw);
+    } catch (e) { key.fill(0); throw e; }
     this.key?.fill(0); this.ephemeral=false; this.key = key; this.salt = salt; this.state = data;
   }
   unlock(password) {

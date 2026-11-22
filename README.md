@@ -63,6 +63,14 @@ runtime/media-venv/bin/python scripts/evaluate-media.py image
 
 The media installer accepts a media ID (for example `z-image-turbo` or `ltx-video-2b`) or `image`, `music`, `video`. Pass an optional preset ID to `evaluate-media.py`. Install the pinned LTX engine explicitly with `python3 scripts/install-ltx-engine.py`. The document parser requires `pypdf==7.1.0` in runtime/media-venv. Exact local dependency versions are in project/evidence/media-runtime-requirements.txt. The resumable installer uses IPv4 only within its process and verifies complete file hashes before installation. It does not change host network settings.
 
+## Conversations and connection recovery
+
+In **Ask AI**, use **New chat**, the **Conversations** picker, **Rename** and **Delete** to organize separate topics. Switching preserves the previous chat automatically. Saved profiles encrypt the whole library and include it in backups; temporary sessions discard all chats on lock or shutdown. Up to 20 conversations are supported, retaining the latest 200 messages each, with a combined 1,000-message / 8 MiB profile-data limit when using the library. Existing profiles open without rewriting their encrypted file.
+
+Unsent chat drafts stay in this browser tab when switching conversations; they are cleared on lock or reload. Tabs share the active conversation, but stale sends and library changes are rejected instead of silently modifying a different chat. Editing or removing a Knowledge note clears **all** conversations to remove saved source excerpts; export chats you need before changing an existing note. Deletion does not change prior backups or exports.
+
+A disconnected window now explains how to recover, keeps unsent text, and offers **Check connection**. Retrying checks status only; it never resends a prompt. If a response was lost, review the history before submitting again because the action may already have completed. An expired session needs **Start AI_CORE.command** and its new window. For a build mismatch, save/export temporary work, lock, then use Stop followed by Start. Concurrent launcher clicks reuse one service; startup failure cleans up the child it started. This does not make old bookmarked ports permanent.
+
 ## Research and code exports
 
 In Ask AI, choose Markdown or plain text and **Save conversation to disk**. Exports include each model ID and the exact retrieved excerpts, scoped to the answer that used them. This preserves provenance, not proof of citation accuracy. Code fences are displayed literally with **Copy code**; **Copy answer** preserves the full original response. Copying writes to the system clipboard.
@@ -74,7 +82,7 @@ In Knowledge, **Export saved note** saves its exact text with a .md or .txt exte
 - One encrypted profile: AES-256-GCM, scrypt-derived key, atomic file replacement.
 - Local Qwen inference through a replaceable Ollama adapter; no cloud route.
 - Create, read, edit, and search text/Markdown notes; import files and retrieve source excerpts alongside model answers.
-- Stale edits are rejected; editing a saved note clears the current conversation to remove outdated source excerpts.
+- Stale edits are rejected; editing or removing a saved note clears all conversations to remove stored source excerpts. Export conversations you need first.
 - Lock, ten-minute idle lock, cancellation, conversation clearing, document deletion.
 - Encrypted local backup creation and restore into an empty data directory.
 - Loopback-only API, per-launch bearer token, Host and Origin validation, CSP, plain-text rendering.
@@ -90,6 +98,7 @@ PDF/DOCX text extraction is supported, but OCR, other Office formats, rich editi
 ```sh
 npm run check
 npm test
+python3 tests/launcher_test.py
 python3 tests/download_space_test.py
 runtime/media-venv/bin/python tests/documents_test.py
 runtime/media-venv/bin/python tests/media_evaluation_test.py

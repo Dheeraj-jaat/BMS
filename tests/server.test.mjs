@@ -143,7 +143,7 @@ test('stale or invalid note edits preserve both the saved note and conversation'
   const {call,vault}=await fixture(t);await call('create',{password});
   const original=(await (await call('document',{name:'a.md',text:'Original note.'})).json()).document;
   const current=(await (await call('document/update',{...original,text:'Newer note.'})).json()).document;
-  await call('chat',{message:'hello'});const before=fs.readFileSync(vault.file);
+  assert.equal((await call('chat',{message:'hello',revision:(await (await call('state')).json()).chatRevision})).status,200);const before=fs.readFileSync(vault.file);
   assert.equal((await call('document/update',{...original,text:'Stale overwrite.'})).status,409);
   assert.equal((await call('document/update',{...current,text:''})).status,400);
   assert.equal((await call('document/update',{...current,name:'invalid.html'})).status,400);

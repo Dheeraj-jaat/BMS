@@ -1,17 +1,17 @@
 {
-  "date": "2026-11-21T13:39:46.376Z",
+  "date": "2026-11-22T13:05:53.249Z",
   "model": "qwen3:4b-instruct-2507-q4_K_M",
   "digest": "0edcdef34593eac1aa2be9c7d06c432dcf81945adca5eca2f27662c18f168ba0",
   "results": [
     {
       "check": "basic arithmetic",
       "passed": true,
-      "elapsedMs": 4221
+      "elapsedMs": 3911
     },
     {
       "check": "retrieval with source citation",
       "passed": true,
-      "elapsedMs": 1036
+      "elapsedMs": 991
     },
     {
       "check": "encrypted backup restored to independent directory",

@@ -1,0 +1,17 @@
+{
+  "at": "2026-11-22T13:08:37.279Z",
+  "checks": [
+    "new/rename/switch keep separate histories and per-tab drafts; titles render literally",
+    "saved library reloads with active conversation; unsent drafts are not persisted",
+    "lost response preserves draft and reconnect reconciles saved answer without resubmitting",
+    "stalled status read times out and a later read recovers",
+    "older running build is detected with save-before-restart instructions",
+    "unauthenticated address explains launcher recovery without a broken passphrase dialog",
+    "stale-tab send is rejected and its draft returns with its original conversation",
+    "conversation controls fit desktop/tablet/mobile",
+    "delete removes only selected conversation and opens remaining chat",
+    "lock clears library/drafts; correct unlock restores saved remaining chat"
+  ],
+  "errors": [],
+  "environment": "Headless Chromium; synthetic local answers; real service, vault encryption and browser interactions"
+}

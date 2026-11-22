@@ -1,3 +1,19 @@
+# Demonstration verification — 22 November 2026
+
+Build **0.1.7-dev** adds named conversations and connection/launcher recovery. On this Mac, 74 Node tests, eight Python launcher tests, syntax in 42 JavaScript files, Python/shell syntax and the experimental native build/ad-hoc signature pass. No dependencies or model weights changed.
+
+- Browser checks pass new/rename/switch/delete, separate drafts, encrypted persistence, lock/unlock, literal titles and layouts at 390/700/1440 pixels.
+- A completed request with a lost response reconciles on reconnect without repeating inference. Stalled reads time out. Expired sessions and old service builds show recovery instructions. A stale tab cannot send into another conversation.
+- Actual Qwen3 inference passes three browser turns across two conversations, including recalling the original topic after switching back. A fresh default-model arithmetic/cited-answer/encrypted-backup smoke also passes.
+- Existing refresh-race, research export/copy and independent-profile backup/restore browser suites pass again. Creative generation implementations are unchanged; their latest actual-generation evidence is dated below, not newly generated in this update.
+- Three simultaneous launcher processes reuse one service in an isolated test. Old-service compatibility, start/stop, lock timeout, invalid session addresses, old Node versions, early exit and owned-child timeout cleanup are covered. HTTP error responses are explicitly closed; the final launcher suite emits no resource warnings.
+
+The locked, idle live service was upgraded; saved profile ciphertext remained byte-identical. Preflight reports all five text and five creative models ready, with all catalog presets available. These are bounded tests, not a guarantee of zero errors. The complete roadmap and production release gates remain open.
+
+New evidence: `browser-conversations-recovery.json`, `browser-conversations-live.json`, `maintenance-0.1.7.json`, `continuation-0.1.7.json`, and the conversation/launcher test files.
+
+---
+
 # Demonstration verification — 21 November 2026
 
 Build **0.1.6-dev**, tested on this Apple M4 / 16 GB Mac using the local browser interface. The live app was restarted only while locked/idle; its saved profile bytes were unchanged. The refreshed page loads all ten model choices without JavaScript errors. Check AI_CORE.command passes service, runtime, model and preset readiness.

@@ -1,6 +1,6 @@
 # Immediate continuation
 
-0. College presentation: use Check AI_CORE.command and docs/demo/COLLEGE_DEMO.md on this tested Mac. Confirm the user's deadline/target machine when they reply; another computer needs separate setup and verification. Version 0.1.6 fixes the delayed-refresh race and adds research/code exports. Do not replace the tested demo with broad unverified integrations immediately before presentation.
+0. College presentation: use Check AI_CORE.command and docs/demo/COLLEGE_DEMO.md on this tested Mac. Confirm the user's deadline/target machine when they reply; another computer needs separate setup and verification. Version 0.1.7 adds tested named conversations and connection/launcher recovery, alongside the earlier research/code exports. Do not replace the tested demo with broad unverified integrations immediately before presentation.
 
 1. Broaden video quality and endurance checks across varied prompts/seeds and competing host memory loads. All three LTX presets and real in-app cancel/playback/trim/undo/export now pass on this Mac. Larger/longer presets require separate generation and resource checks.
 2. Broaden model fidelity/format checks. Five-model short suite 25/25 and plan suite 15/15 passed, but ordinary chat can still ignore requested bullet formatting. Preserve failures instead of claiming zero errors.
@@ -9,7 +9,7 @@
 # Next actions
 
 1. Expand model evaluations to longer multi-turn, coding, multilingual and adversarial source cases. Short three-turn plan fixtures pass, but general answer and citation quality remain unverified.
-2. Extend browser coverage to accessibility, multi-tab editing, and longer sessions. Notes now support creation, reading, editing, and content search with failure-path tests.
+2. Extend browser coverage to accessibility and longer sessions. Library/reconnect/stale-tab sends now have regression coverage; improve the conservative all-conversations-cleared-on-note-edit policy only with tracked source dependencies and deletion tests. Notes now support creation, reading, editing, and content search with failure-path tests.
 3. Resolve native cold-start/file-access behavior with an explicit storage chooser and real clean-host tests. Keep it experimental until these pass.
 4. Replace the development vault format with reviewed envelope encryption, separate wrapped data keys, recovery keys, and tested migration/rollback.
 5. Implement the separate browser workspace with profile isolation and explicit network/device/sharing policy; test normal/failure paths.
