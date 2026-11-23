@@ -55,6 +55,8 @@ function openUnlock() {
   if(!$('unlock-dialog').open)$('unlock-dialog').showModal();
 }
 function render() {
+  $('locked-banner').hidden=state.unlocked;
+  $('lock').replaceChildren(document.createTextNode(state.unlocked?'Lock workspace ':'Open workspace '),element('span','⌘ L'));
   const choices = state.model.models || [{id:state.model.model,label:'Qwen3 4B · Everyday chat',available:state.model.available}];
   $('model-select').replaceChildren(); $('model-catalog').replaceChildren();
   for (const model of choices) {
@@ -129,7 +131,8 @@ $('explore').onclick=()=>$('unlock-dialog').close();
 $('try-guest').onclick=()=>guard(async()=>{await api('guest',{});$('password').value='';$('password-confirm').value='';$('unlock-dialog').close();await refresh();notice('Temporary session: chats and imported notes are not saved. Locking, idle timeout, or stopping the service discards them.');showView('chat');$('message-input').focus();});
 $('unlock-form').onsubmit=async e=>{e.preventDefault();$('unlock-error').textContent='';const password=$('password').value;if(!state.exists&&password!==$('password-confirm').value){$('unlock-error').textContent='The passphrases do not match.';return;}$('unlock-submit').disabled=true;try{await api(state.exists?'unlock':'create',{password,profile:$('profile-input').value});$('password').value='';$('password-confirm').value='';$('unlock-dialog').close();notice('');await refresh();}catch(e){$('unlock-error').textContent=e.message;}finally{$('unlock-submit').disabled=false;}};
 async function lock(){importRequest++;resetKnowledge();await api('lock',{});$('password').value='';$('password-confirm').value='';await refresh();openUnlock();}
-$('lock').onclick=()=>guard(lock);
+$('lock').onclick=()=>state?.unlocked?guard(lock):openUnlock();
+$('unlock-workspace').onclick=openUnlock;
 document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='l'){e.preventDefault();guard(lock);}});
 $('quick-form').onsubmit=e=>{e.preventDefault();guard(()=>send($('quick-input').value));};
 $('chat-form').onsubmit=e=>{e.preventDefault();guard(()=>send($('message-input').value));};
@@ -253,6 +256,7 @@ $('stop-image').onclick=()=>guard(async()=>{await api('cancel',{});notice('Gener
 $('export-image').onclick=()=>guard(async()=>{if(!imagePreview)return;const result=await api('media/export',{id:imagePreview.id});notice('Unencrypted media saved: '+result.path);});
 
 function updateRuntimePill(){
+  if(!state?.unlocked){$('runtime-pill').textContent='Workspace locked';return;}
   const media=(state?.media || []).find(m=>m.id===$('media-model').value);
   $('runtime-pill').textContent=view==='studio'?(media?.available?'● '+$('media-kind').value+' model ready':'Media model not ready'):(state.model.available?'● Local model ready':state.model.connected?'Model not installed':'Runtime not running');
 }

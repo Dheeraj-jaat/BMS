@@ -1,3 +1,18 @@
+# Demonstration verification — 23 November 2026
+
+Build **0.1.7-dev** was tried in the visible app and through isolated browser tests. Typing, sending a real question, receiving 42 and typing another draft worked; the visible browser recorded no warnings/errors. Locked controls now have an explicit **Open workspace** action and accurate status.
+
+- All five text models: 25/25 fresh citation, arithmetic, code, plan and poetry cases.
+- All five creative models: fresh real browser generation. Z-Image 27.3 s, MusicGen 20.8 s, ModelScope 73.6 s, LTX fast 67.5 s; FLUX preview also passed. These runs use fast/short presets, not every preset.
+- Browser regressions: conversation/recovery, retained drafts, PDF/DOCX imports, citations, copy/export, encrypted backup/restore, media editing/playback and lock clearing passed.
+- Application checks: 74 Node tests, eight launcher tests, seven document-parser tests and syntax in 42 JavaScript files passed. Experimental native package rebuilt and ad-hoc signature verified.
+
+**Unresolved intermittent issue:** two earlier FLUX UI runs exceeded the 180-second deadline. Direct worker and full browser retries passed while kept awake. Sleep events were observed, but causation is unproven. Keep the Mac awake with its lid open for the demo. These results do not establish zero errors or completion of the full roadmap.
+
+Evidence: [consolidated test record](../../project/evidence/hands-on-test-2026-11-23.json) and [retained image timeouts](../../project/evidence/image-preview-timeout-2026-11-23.json). No saved user profile or external SSD data was changed.
+
+---
+
 # Demonstration verification — 22 November 2026
 
 Build **0.1.7-dev** adds named conversations and connection/launcher recovery. On this Mac, 74 Node tests, eight Python launcher tests, syntax in 42 JavaScript files, Python/shell syntax and the experimental native build/ad-hoc signature pass. No dependencies or model weights changed.

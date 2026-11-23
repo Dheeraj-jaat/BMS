@@ -1,0 +1,41 @@
+{
+  "date": "2026-11-23",
+  "version": "0.1.7-dev",
+  "scope": "Hands-on testing, isolated regression tests and locked-state usability fix",
+  "visibleBrowser": {
+    "temporaryGuest": true,
+    "typedQuestion": "What is 17 + 25? Reply with the number only.",
+    "observedAnswer": "42",
+    "subsequentDraftAccepted": true,
+    "warningsAndErrors": [],
+    "automationNote": "Initial text wait hit underlying three-second CUA deadline; subsequent accessibility snapshot confirmed completed answer."
+  },
+  "checks": {
+    "nodeTests": 74,
+    "launcherTests": 8,
+    "documentParserTests": 7,
+    "javascriptSyntaxFiles": 42,
+    "textModelCasesPassed": 25,
+    "textModelsGenerated": 5,
+    "creativeModelsGenerated": 5,
+    "nativeBuildAndAdHocSignature": "passed"
+  },
+  "evidence": [
+    "multi-model-evaluation.json",
+    "browser-conversations-recovery.json",
+    "browser-refresh.json",
+    "browser-persistence.json",
+    "browser-research-export.json",
+    "browser-edit-controls.json",
+    "browser-creative-document-upgrade.json",
+    "browser-college-media.json",
+    "browser-ltx-video.json",
+    "image-preview-timeout-2026-11-23.json"
+  ],
+  "unresolved": [
+    "Two initial FLUX browser runs exceeded 180 seconds; awake direct-worker and full-browser retries passed. Sleep was observed but causation is unproven.",
+    "Only fast/short creative presets regenerated in this pass.",
+    "Full feature brief and production release gates remain incomplete."
+  ],
+  "dataHandling": "Synthetic temporary guest and isolated test profiles; no saved user profile or SSD writes."
+}

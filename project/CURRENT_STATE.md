@@ -1,3 +1,13 @@
+# Current state — 2026-11-23
+
+Version 0.1.7-dev. User requested hands-on testing. All ten installed models produced fresh outputs: 25/25 short cases across five text models, plus real FLUX, Z-Image, MusicGen, ModelScope and LTX browser generation. Latest measured times: Z-Image 27.3 s, MusicGen 20.8 s, ModelScope 73.6 s, LTX fast 67.5 s. This pass used fast/short creative presets; longer presets retain their prior dated evidence.
+
+The actual visible app accepted a typed arithmetic question and returned 42, then accepted another draft. Browser warnings/errors were empty. Temporary synthetic guest data only; no saved user profile or external SSD data changed. Fixed confusing locked-state presentation: an explicit Open workspace banner/action and accurate Workspace locked status now explain disabled controls. The locked-state browser regression passes.
+
+Fresh checks pass: 74 Node tests, eight launcher tests without resource warnings, seven document-parser tests, syntax in 42 JavaScript files, and rebuilt experimental native package/ad-hoc signature. Browser suites cover conversation/recovery, delayed refresh, encrypted persistence/backup/restore, research/copy/export, imports/citations, media editing/playback/export and lock clearing. See hands-on-test-2026-11-23.json for evidence links.
+
+Two initial FLUX UI runs exceeded the 180-second wait; the instrumented second run observed the request but no response within its deadline. A direct worker retry passed in 21.6 s, and the full UI rerun with temporary idle-sleep prevention passed. Mac sleep events occurred in the testing window, but their causal role is unproven. Both failures remain recorded in image-preview-timeout-2026-11-23.json. Keep the Mac awake with its lid open during the demonstration; successful retries do not prove the timeouts cannot recur. Full roadmap, general model quality and production release gates remain incomplete.
+
 # Current state — 2026-11-22
 
 Version 0.1.7-dev. Ask AI now supports up to 20 named conversations, with new/open/rename/delete, separate histories, per-tab unsent drafts and encrypted backup inclusion. Current messages remain in their existing state field; optional library metadata/archives are validated on commit/restore. Legacy profiles open without rewriting ciphertext. Limits: latest 200 messages per chat, 1,000 across the library and 8 MiB profile data when using the library. Guest sessions discard all chats on lock. Editing/deleting an existing note clears the entire library to remove saved source excerpts; UI warning and confirmations explain this. Prior backups/exports stay unchanged.

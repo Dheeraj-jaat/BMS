@@ -1,6 +1,8 @@
 # Changelog
 
 ## 0.1.7-dev
+- Clarify locked controls with an Open workspace banner and accurate locked status; verified in the actual browser.
+- Repeat real generation across all ten models and retain two intermittent image timeouts alongside passing retries.
 - Added up to 20 named conversations with switching, rename/delete, per-tab drafts and encrypted backup inclusion.
 - Reject stale-tab conversation writes; validate archive limits and guest conversion before storage.
 - Added actionable disconnected/expired-session/build-mismatch recovery without resubmitting actions.

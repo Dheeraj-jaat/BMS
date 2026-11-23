@@ -16,7 +16,10 @@ page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
 const passed=name=>{checks.push(name);console.log('PASS',name);};
 const password='synthetic browser conversation passphrase';
 try {
- await page.goto(base+'/#'+app.token);await page.locator('#try-guest').click();
+ await page.goto(base+'/#'+app.token);await page.locator('#explore').click();
+ await page.locator('#locked-banner').waitFor();assert.equal(await page.locator('#runtime-pill').textContent(),'Workspace locked');
+ await page.locator('#unlock-workspace').click();await page.locator('#try-guest').click();
+ await page.locator('#locked-banner').waitFor({state:'hidden'});assert.equal(await page.locator('#locked-banner').isVisible(),false);passed('locked workspace has an explicit open action and accurate status');
  await page.locator('#message-input').fill('Research in Kyoto 🌸');await page.locator('#send').click();await page.locator('.message.assistant').waitFor();
  const first=await page.locator('#conversation-select').inputValue();
  await page.locator('#rename-conversation').click();await page.locator('#conversation-name').fill('Research <b>🌸</b>');await page.getByRole('button',{name:'Save name',exact:true}).click();await page.locator('#rename-form').waitFor({state:'hidden'});

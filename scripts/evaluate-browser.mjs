@@ -42,7 +42,12 @@ try{
 
  await page.locator('#model-select').selectOption('studio:flux2-klein-4b');
  await page.locator('#media-preset').selectOption('fast');await page.locator('#media-seed').fill('42');
- await page.locator('#image-prompt').fill('A red ceramic mug on a blue wooden table, natural window light');await page.locator('#generate-image').click();
+ await page.locator('#image-prompt').fill('A red ceramic mug on a blue wooden table, natural window light');
+ const mediaResponse=page.waitForResponse(r=>r.url().endsWith('/api/media'),{timeout:180000}).catch(()=>null);
+ const mediaRequest=page.waitForRequest(r=>r.url().endsWith('/api/media'),{timeout:10000});
+ await page.locator('#generate-image').click();await mediaRequest;console.log('FLUX generation request received');
+ const response=await mediaResponse;if(!response)throw new Error('FLUX response deadline exceeded');
+ if(!response.ok())throw new Error('FLUX API: '+(await response.json()).error);
  await page.locator('#image-result').waitFor({state:'visible',timeout:180000});
  await page.waitForFunction(()=>document.querySelector('#generated-image').naturalWidth===512);passed('real FLUX preview in app');
  const original=await page.locator('#generated-image').getAttribute('src');
@@ -55,5 +60,5 @@ try{
  await page.locator('#lock').click();await page.waitForFunction(()=>document.querySelector('#unlock-dialog').open);assert.equal(await page.locator('#generated-image').getAttribute('src'),null);passed('lock clears preview');
  assert.deepEqual(errors,[]);passed('no browser JavaScript errors');
  fs.writeFileSync('project/evidence/browser-creative-document-upgrade.json',JSON.stringify({at:new Date().toISOString(),checks,errors,environment:'Headless Chromium, isolated temporary profile, actual local models and parsers'},null,2));
-} catch(error){console.error('UI verification failed:',error.message.replace(/http:\/\/127\.0\.0\.1:[^\s]+/g,'[local app]'));process.exitCode=1;}
+} catch(error){console.log('Synthetic test status:',await page.locator('#notice').textContent());console.log('Controls:',await page.evaluate(()=>({kind:document.querySelector('#media-kind').value,model:document.querySelector('#media-model').value,preset:document.querySelector('#media-preset').value,valid:document.querySelector('#image-form').checkValidity(),disabled:document.querySelector('#generate-image').disabled})));console.error('UI verification failed:',error.message.replace(/http:\/\/127\.0\.0\.1:[^\s]+/g,'[local app]'));process.exitCode=1;}
 finally{await browser.close();app.lock();app.server.closeAllConnections();await new Promise(r=>app.server.close(r));fs.rmSync(root,{recursive:true,force:true});}

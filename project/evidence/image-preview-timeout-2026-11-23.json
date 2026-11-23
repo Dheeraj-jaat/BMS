@@ -1,0 +1,33 @@
+{
+  "at": "2026-11-23T05:36:03.295642+00:00",
+  "test": "scripts/evaluate-browser.mjs",
+  "passed": false,
+  "failedStage": "FLUX preview did not become visible within 180 seconds",
+  "passedBeforeFailure": [
+    "model switching and draft",
+    "Qwen3.5 answer and next draft",
+    "PDF and DOCX imports",
+    "search",
+    "cited answer",
+    "transcript export"
+  ],
+  "cause": "Repeated Mac sleep periods were observed during this testing window. Direct worker and full UI reruns while kept awake passed. Sleep is a plausible contributor; exact cause of the earlier two waits is not proven.",
+  "instrumentedRetry": {
+    "requestArrived": true,
+    "formValid": true,
+    "responseDeadlineSeconds": 180,
+    "result": "Timed out awaiting API response; test cleanup cancelled its worker"
+  },
+  "directWorkerRetry": {
+    "passed": true,
+    "seconds": 21.6,
+    "width": 512,
+    "height": 512,
+    "peakMemoryGB": 2.87
+  },
+  "fullBrowserRetryWithIdleSleepPrevented": {
+    "passed": true,
+    "evidence": "browser-creative-document-upgrade.json"
+  },
+  "powerSleepObserved": true
+}

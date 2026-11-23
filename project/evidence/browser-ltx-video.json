@@ -1,5 +1,5 @@
 {
-  "at": "2026-11-21T12:59:43.362Z",
+  "at": "2026-11-23T12:49:50.424Z",
   "checks": [
     "cancel real LTX worker and release generation controls",
     "real LTX generation and native video playback inside app",
@@ -13,7 +13,7 @@
     "height": 320,
     "duration": 4.041667
   },
-  "generatedSeconds": 77.7,
+  "generatedSeconds": 67.5,
   "seed": 17,
   "environment": "Headless Chromium, isolated temporary profile, real LTX generation and editing"
 }

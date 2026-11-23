@@ -1,0 +1,42 @@
+{
+  "at": "2026-11-23T12:48:40.278Z",
+  "environment": "Headless Chromium, actual local workers and pinned models, isolated guest profile",
+  "results": [
+    {
+      "model": "z-image-turbo",
+      "preset": "fast",
+      "seed": 42,
+      "seconds": 27.3,
+      "media": {
+        "width": 512,
+        "height": 512
+      },
+      "passed": true,
+      "artifact": "runtime/test-media/college-z-image-turbo.png"
+    },
+    {
+      "model": "musicgen-small",
+      "preset": "short",
+      "seed": 42,
+      "seconds": 20.8,
+      "media": {
+        "duration": 5.06
+      },
+      "passed": true,
+      "artifact": "runtime/test-media/college-musicgen-small.wav"
+    },
+    {
+      "model": "modelscope-t2v",
+      "preset": "short",
+      "seed": 42,
+      "seconds": 73.6,
+      "media": {
+        "duration": 2.125
+      },
+      "passed": true,
+      "artifact": "runtime/test-media/college-modelscope-t2v.mp4"
+    }
+  ],
+  "lockCleared": true,
+  "errors": []
+}

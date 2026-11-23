@@ -4,7 +4,7 @@ Use the browser launcher on the tested M4 Mac with 16 GB RAM. This is a local AI
 
 ## Before presenting
 
-1. Connect power, keep this project on internal storage, and close memory-heavy programs. No SSD is needed for this development checkout. Do not move just the launcher: it needs the project and runtime directories.
+1. Connect power, keep the Mac awake with its lid open during generation, keep this project on internal storage, and close memory-heavy programs. No SSD is needed for this development checkout. Do not move just the launcher: it needs the project and runtime directories.
 2. Open **Start AI_CORE.command** from the project folder. Reuse the opened browser window. Old bookmarked localhost ports can stop working after a restart; the launcher opens the current authenticated session.
 3. Open **Check AI_CORE.command** for a service/model/storage readiness report, or check **Models & runtime** in the app. All ten installed models should be marked ready. Choose **Try a temporary session** for a clean demonstration; use an encrypted profile if you need to retain notes and conversations. Temporary data is discarded on lock or shutdown.
 4. Run `npm run check` and `npm test` from the project directory. The repeatable real-model checks are `node scripts/evaluate-models.mjs`; they take around two minutes on this Mac. Do not run model evaluations while generating media in another session.

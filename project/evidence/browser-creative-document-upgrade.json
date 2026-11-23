@@ -1,5 +1,5 @@
 {
-  "at": "2026-11-21T12:56:54.595Z",
+  "at": "2026-11-23T12:46:37.432Z",
   "checks": [
     "typing and model switch retain draft",
     "Qwen3.5 real answer preserves next draft",
