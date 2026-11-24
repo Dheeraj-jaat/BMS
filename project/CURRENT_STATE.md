@@ -1,3 +1,11 @@
+# Current state — 2026-11-24
+
+Product display name is now **BMS — Built in Management System**, for Divyan Choudhary (23bcon1995) and Nikhil Sharma (23bcon1996), JECRC University Semester 7. The existing AI_CORE_PROJECT directory, vault authenticated format, environment names, health identifier and old shortcuts remain compatible. New Start/Stop/Check BMS launchers and BMS Experimental.app are available. Saved data and the external SSD were not changed.
+
+Academic deliverables are in sibling outputs/BMS_Submission: 20-page report (DOCX/PDF), 19-slide editable PowerPoint with speaker notes, seven direct screenshots and source credits. Official JECRC logo/campus assets are attributed. Real Qwen citation, FLUX image and LTX video runs were captured with synthetic public demo content. All pages/slides were rendered and reviewed; caption overlap and font fallback were corrected. Unspecified branch and guide are omitted.
+
+Rename checks: 74 Node tests, eight launcher tests, 43 JavaScript syntax files, native build/ad-hoc signature, real screenshot flows without browser errors, and artifact structural checks pass. The report cites dated earlier 89-test/all-ten-model evidence, distinguishes prototype scope and retains known intermittent image timeouts. No full-roadmap or production-completion claim is made. See docs/demo/BMS_SUBMISSION.md and project/evidence/bms-submission-2026-11-24.json.
+
 # Current state — 2026-11-23
 
 Version 0.1.7-dev. User requested hands-on testing. All ten installed models produced fresh outputs: 25/25 short cases across five text models, plus real FLUX, Z-Image, MusicGen, ModelScope and LTX browser generation. Latest measured times: Z-Image 27.3 s, MusicGen 20.8 s, ModelScope 73.6 s, LTX fast 67.5 s. This pass used fast/short creative presets; longer presets retain their prior dated evidence.

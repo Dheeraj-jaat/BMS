@@ -1,6 +1,8 @@
 # Changelog
 
 ## 0.1.7-dev
+- Rename visible product and launchers to BMS while preserving legacy storage/runtime compatibility.
+- Add reproducible real screenshot capture and a JECRC academic report/presentation package with dated evidence.
 - Clarify locked controls with an Open workspace banner and accurate locked status; verified in the actual browser.
 - Repeat real generation across all ten models and retain two intermittent image timeouts alongside passing retries.
 - Added up to 20 named conversations with switching, rename/delete, per-tab drafts and encrypted backup inclusion.

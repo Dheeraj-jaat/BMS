@@ -91,9 +91,9 @@ def main(argv=None, root=None):
                 time.sleep(1.25)
                 if connection(session):
                     raise RuntimeError('The workspace is still stopping. Wait a moment and retry.')
-                print('AI_CORE stopped. Encrypted profiles remain on disk; temporary sessions are discarded.')
+                print('BMS stopped. Encrypted profiles remain on disk; temporary sessions are discarded.')
             else:
-                print('No running AI_CORE browser workspace was found.')
+                print('No running BMS browser workspace was found.')
             return
         if not existing:
             node = shutil.which('node')
@@ -114,7 +114,7 @@ def main(argv=None, root=None):
                 if existing:
                     break
                 if child.poll() is not None:
-                    raise RuntimeError('AI_CORE exited during startup. See runtime/workspace.log.')
+                    raise RuntimeError('BMS exited during startup. See runtime/workspace.log.')
                 time.sleep(0.25)
             if not existing:
                 # Reap only this launch's child, so a later retry cannot create an orphan duplicate.
@@ -127,7 +127,7 @@ def main(argv=None, root=None):
                 raise RuntimeError('Startup did not finish. See runtime/workspace.log. No profile was changed.')
         if not args.no_open:
             subprocess.run(['/usr/bin/open', existing[0]], check=True)
-    print('AI_CORE is ready in your browser. Use Stop AI_CORE.command to stop it safely.')
+    print('BMS is ready in your browser. Use Stop BMS.command to stop it safely.')
 
 
 if __name__ == '__main__':
@@ -137,6 +137,6 @@ if __name__ == '__main__':
         if isinstance(error, urllib.error.HTTPError):
             error.close()
         # Exception strings from URL/subprocess failures can contain the private session URL.
-        raise SystemExit('AI_CORE could not finish this launch. Check the project is available and retry; see runtime/workspace.log.') from None
+        raise SystemExit('BMS could not finish this launch. Check the project is available and retry; see runtime/workspace.log.') from None
     except RuntimeError as error:
         raise SystemExit(str(error)) from None

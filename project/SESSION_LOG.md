@@ -145,3 +145,14 @@ Found confusing locked controls while the runtime badge said a model was ready. 
 All five text models passed 25/25 real short cases. Fresh browser generation passed for all five creative models; Z-Image/MusicGen/ModelScope/LTX took 27.3/20.8/73.6/67.5 seconds. Tests include real preview/playback, editing, cancellation, export and lock clearing as recorded per suite. Research, conversations/recovery, refresh, persistence/restore and media edit suites also passed. Final application checks: 74 Node, eight launcher, seven document-parser tests and 42 JavaScript syntax files; native package rebuilt and ad-hoc signature verified.
 
 Preserved two initial FLUX UI deadline failures and improved request/response diagnostics. Direct worker retry passed in 21.6 seconds; full UI rerun with temporary caffeinate passed. Sleep events were observed but exact cause is unproven. No timeout was hidden or assertion loosened. Added awake/lid-open demo advice. No saved user profile or SSD writes. Full feature brief and release gates remain unfinished.
+
+
+## 2026-11-23–24 — BMS rename and academic submission
+
+Completed the user-requested report and PowerPoint, using the supplied expansion, authors, roll numbers and Semester 7/JECRC identity. Changed UI, model self-description, transcript exports and launcher display names to BMS; retained compatibility-sensitive AI_CORE identifiers, folder paths, vault format and old launchers. Built and verified the experimental native bundle. No user profile migration, SSD write or new model installation.
+
+Captured seven screenshots from an isolated real application with public synthetic notes, actual Qwen retrieval/citation, FLUX generation and LTX generation/playback. Capture checks report no browser errors. Initial screenshot positioning clipped the generated outputs; scrolling and repeating the real capture corrected the evidence. Official university logo and campus photograph are attributed. Unused candidate assets were excluded.
+
+Report: 20 pages, editable DOCX and rendered PDF. Presentation: 19 editable slides, native chart and notes on every slide. Inspected all rendered pages/slides. Corrected a title-style border, a slide font fallback and an overlapping image-credit caption; final renders pass visual inspection. Verified names/rolls, file integrity, counts and notes. Kept earlier timeout evidence and unfinished roadmap scope visible.
+
+Application verification after rename: 74 Node tests, eight launcher tests, 43 JS syntax files, real screenshot flows, native build and ad-hoc signature. The previously recorded seven parser tests and all-ten-model checks are cited with their original date rather than claimed as newly repeated. Artifact builder is compiled; source diff whitespace check passes.

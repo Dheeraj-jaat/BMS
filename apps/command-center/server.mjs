@@ -50,7 +50,7 @@ export function createApp({ dataRoot, infer = chatLocal, status = modelStatus, i
       res.setHeader('Content-Type',name.endsWith('.js') ? 'text/javascript' : name.endsWith('.css') ? 'text/css' : 'text/html');
       return res.end(fs.readFileSync(path.join(PUBLIC,name)));
     }
-    if (!equal(req.headers.authorization,`Bearer ${token}`)) return send(401,{ error: 'Open AI_CORE using its launcher.' });
+    if (!equal(req.headers.authorization,`Bearer ${token}`)) return send(401,{ error: 'Open BMS using its launcher.' });
     if (!['GET','POST'].includes(req.method)) return send(405,{error:'Method not allowed.'});
     let held = false;
     try {
@@ -64,7 +64,7 @@ export function createApp({ dataRoot, infer = chatLocal, status = modelStatus, i
       if (req.method === 'GET' && url.pathname === '/api/backup') {
         if (!vault.unlocked) return send(423,{error:'Unlock your profile first.'});
         if (vault.ephemeral) return send(409,{error:'Temporary sessions have no saved vault. Create an encrypted profile before exporting a backup.'});
-        res.setHeader('Content-Disposition','attachment; filename="AI_CORE-backup.aicore"'); res.setHeader('Content-Type','application/octet-stream');
+        res.setHeader('Content-Disposition','attachment; filename="BMS-backup.aicore"'); res.setHeader('Content-Type','application/octet-stream');
         return res.end(fs.readFileSync(vault.file));
       }
       if (req.method !== 'POST') return send(404,{error:'Not found.'});
@@ -100,7 +100,7 @@ export function createApp({ dataRoot, infer = chatLocal, status = modelStatus, i
       if(url.pathname==='/api/backup/create') {
         if(vault.ephemeral)return send(409,{error:'Save this temporary session as an encrypted profile before making a backup.'});
         const raw=fs.readFileSync(vault.file);
-        const destination=path.join(vault.root,'backups',`AI_CORE-${new Date().toISOString().replace(/[:.]/g,'-')}-${randomBytes(4).toString('hex')}.aicore`);
+        const destination=path.join(vault.root,'backups',`BMS-${new Date().toISOString().replace(/[:.]/g,'-')}-${randomBytes(4).toString('hex')}.aicore`);
         atomicWrite(destination,raw);
         if(!fs.readFileSync(destination).equals(raw))throw new Error('Backup verification failed. Keep the original profile and retry on healthy storage.');
         return send(200,{ok:true,path:destination,bytes:raw.length});
@@ -245,7 +245,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     else {
       fs.mkdirSync(root,{recursive:true,mode:0o700});
       fs.writeFileSync(path.join(root,'session.json'),JSON.stringify({url}),{mode:0o600});
-      console.log('AI_CORE started. Open runtime/user/session.json locally for the private session URL.');
+      console.log('BMS started. Open runtime/user/session.json locally for the private session URL.');
     }
   });
   app.server.on('shutdown',()=>{runtimePromise.then(r=>r.stop());app.server.close();setTimeout(()=>process.exit(0),1000).unref();});

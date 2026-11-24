@@ -11,10 +11,10 @@ function connectionStatus(problem) {
   if (!problem) return;
   $('connection-title').textContent = problem === 'version' ? 'Finish updating your workspace' : problem === 'auth' ? 'Open a fresh workspace window' : 'The local workspace is not responding';
   $('connection-detail').textContent = problem === 'version'
-    ? 'This window and the running app use different builds. Save or export temporary work in your existing window, then lock it. Open Stop AI_CORE.command followed by Start AI_CORE.command to load the update.'
+    ? 'This window and the running app use different builds. Save or export temporary work in your existing window, then lock it. Open Stop BMS.command followed by Start BMS.command to load the update.'
     : problem === 'auth'
-    ? 'Open Start AI_CORE.command from your project folder. It opens the current private session. An old bookmark or copied address cannot reconnect by itself.'
-    : 'Your unsent text stays in this tab. Use Check connection to retry. If the service stopped, open Start AI_CORE.command from your project folder, then use the new window.';
+    ? 'Open Start BMS.command from your project folder. It opens the current private session. An old bookmark or copied address cannot reconnect by itself.'
+    : 'Your unsent text stays in this tab. Use Check connection to retry. If the service stopped, open Start BMS.command from your project folder, then use the new window.';
   if ($('unlock-dialog').open) { $('password').value=''; $('password-confirm').value=''; $('unlock-dialog').close(); }
 }
 async function api(route, payload) {
@@ -25,7 +25,7 @@ async function api(route, payload) {
     connectionStatus('offline');
     throw new Error(payload===undefined ? 'Connection interrupted. Your drafts are still here.' : 'Connection interrupted. Check the workspace before retrying: the last action may have completed. Your drafts are still here.');
   }
-  if(response.status===401){connectionStatus('auth');throw new Error('This window needs a fresh session. Open Start AI_CORE.command.');}
+  if(response.status===401){connectionStatus('auth');throw new Error('This window needs a fresh session. Open Start BMS.command.');}
   const data = await response.json();
   if(!response.ok) throw new Error(data.error || 'Request failed.');
   return data;
@@ -84,7 +84,7 @@ function render() {
   $('messages').replaceChildren();
   if(!state.messages?.length)$('messages').append(element('p','A fresh page. Ask a question or bring in a note.','empty'));
   for(const m of state.messages||[]) {
-    const box=element('article',undefined,'message '+m.role);box.append(element('span',m.role==='user'?'YOU':'AI_CORE · '+(m.model || 'Qwen3 4B'),'speaker'),messageBody(m.content,m.role==='assistant'));
+    const box=element('article',undefined,'message '+m.role);box.append(element('span',m.role==='user'?'YOU':'BMS · '+(m.model || 'Qwen3 4B'),'speaker'),messageBody(m.content,m.role==='assistant'));
     if(m.role==='assistant')box.append(copyButton('Copy answer',m.content));
     if(m.sources?.length){const sources=element('details',undefined,'sources');sources.append(element('summary','Retrieved source excerpts · verify model citations'));for(const s of m.sources){sources.append(element('strong',`[${s.citation}] ${s.name} · characters ${s.offset+1}–${s.offset+s.text.length}`),element('blockquote',s.text));const openSource=element('button','Open source note','text-button');openSource.onclick=()=>guard(async()=>{showView('files');await openNote(s.documentId);});sources.append(openSource);}box.append(sources);}
     $('messages').append(box);

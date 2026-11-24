@@ -1,0 +1,31 @@
+{
+  "date": "2026-11-24",
+  "product": "BMS \u2014 Built in Management System",
+  "reportPages": 20,
+  "slides": 19,
+  "slidesWithSpeakerNotes": 19,
+  "realScreenshots": 7,
+  "checks": {
+    "nodeTests": 74,
+    "launcherTests": 8,
+    "javascriptSyntaxFiles": 43,
+    "nativeBuild": "passed; ad-hoc signing only",
+    "realCapture": "Qwen cited answer, FLUX image, LTX video; no browser errors",
+    "visualReview": "All 20 report pages and 19 slides inspected; caption corrected"
+  },
+  "scope": "Academic documentation and display rename; original roadmap remains incomplete; no saved profile or SSD changes",
+  "files": {
+    "BMS_Project_Presentation.pptx": {
+      "bytes": 2064656,
+      "sha256": "c341398352274f39fb2b3ed960ad9c0d3d176ad61a70a03dd3b8181cea4ab912"
+    },
+    "BMS_Project_Report.docx": {
+      "bytes": 1862809,
+      "sha256": "9b1ef2b646047450f5ee4576e846f3fd6b31cc242a50018e6249c5f839856e80"
+    },
+    "BMS_Project_Report.pdf": {
+      "bytes": 1257423,
+      "sha256": "dad66872a02f8699ae86206e13c32efab40d19f248ff32d8a56eebe94bff3769"
+    }
+  }
+}

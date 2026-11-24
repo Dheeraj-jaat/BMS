@@ -15,4 +15,4 @@ let stopping=false;
 const stop=()=>{stopping=true;child.kill('SIGTERM');};
 process.on('SIGINT',stop);process.on('SIGTERM',stop);
 child.on('exit',code=>{fs.closeSync(log);process.exitCode=stopping?0:(code??1);});
-console.log('AI_CORE local runtime starting. Cloud features disabled. Close this terminal with Ctrl+C to stop.');
+console.log('BMS local runtime starting. Cloud features disabled. Close this terminal with Ctrl+C to stop.');

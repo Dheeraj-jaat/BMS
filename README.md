@@ -1,17 +1,21 @@
-# AI_CORE — development preview
+# BMS — development preview
+
+**BMS — Built in Management System.** Renamed for the JECRC University Semester 7 project by Divyan Choudhary (23bcon1995) and Nikhil Sharma (23bcon1996). Legacy internal storage identifiers, `.aicore` backups and old launcher shortcuts remain compatible.
 
 A local command center with an encrypted profile, selectable Qwen chat, document text retrieval, and local image/music/video previews. This is a tested development slice, not the complete portable AI computer in the build brief.
 
 For your college presentation, follow [the tested demo walkthrough](docs/demo/COLLEGE_DEMO.md). It includes sample prompts, architecture explanations, troubleshooting and exact scope.
 
+Academic files: [submission details](docs/demo/BMS_SUBMISSION.md), including the report and presentation in the sibling BMS_Submission directory.
+
 ## Start on this Mac
 
-1. Open **Start AI_CORE.command**. It starts or reuses the local service and opens the workspace in your browser. The model runtime starts automatically.
+1. Open **Start BMS.command**. It starts or reuses the local service and opens the workspace in your browser. The model runtime starts automatically.
 2. Choose **Try a temporary session** to use chat immediately without setting a passphrase. Temporary chats and imports are kept in memory until lock, timeout, or service shutdown.
 3. For saved work, create an encrypted profile using a unique passphrase of at least 12 characters. Keep it safe: this development version has no password-reset or recovery-key flow.
 4. In **Knowledge**, import a .txt, .md, .pdf or .docx file or choose **New note**. Open any note to read or edit it; **Search notes** searches names and contents. Save before locking. Then ask questions in **Ask AI**. examples/cedar.md is a harmless sample.
 5. Use **Privacy & recovery** to create an encrypted backup from a saved profile. The app shows its exact local path; copy it to another drive for recovery from drive loss.
-6. Open **Stop AI_CORE.command** when finished. Saved encrypted data stays on disk.
+6. Open **Stop BMS.command** when finished. Saved encrypted data stays on disk.
 
 Host prerequisites: Node.js >=22, Python 3, and Ollama. This Mac already has them. Qwen3 4B Instruct 2507 (Q4_K_M) is downloaded and verified under runtime/models. The launcher does not automatically download software/models. It binds only to 127.0.0.1 and does not open a public service.
 
@@ -69,7 +73,7 @@ In **Ask AI**, use **New chat**, the **Conversations** picker, **Rename** and **
 
 Unsent chat drafts stay in this browser tab when switching conversations; they are cleared on lock or reload. Tabs share the active conversation, but stale sends and library changes are rejected instead of silently modifying a different chat. Editing or removing a Knowledge note clears **all** conversations to remove saved source excerpts; export chats you need before changing an existing note. Deletion does not change prior backups or exports.
 
-A disconnected window now explains how to recover, keeps unsent text, and offers **Check connection**. Retrying checks status only; it never resends a prompt. If a response was lost, review the history before submitting again because the action may already have completed. An expired session needs **Start AI_CORE.command** and its new window. For a build mismatch, save/export temporary work, lock, then use Stop followed by Start. Concurrent launcher clicks reuse one service; startup failure cleans up the child it started. This does not make old bookmarked ports permanent.
+A disconnected window now explains how to recover, keeps unsent text, and offers **Check connection**. Retrying checks status only; it never resends a prompt. If a response was lost, review the history before submitting again because the action may already have completed. An expired session needs **Start BMS.command** and its new window. For a build mismatch, save/export temporary work, lock, then use Stop followed by Start. Concurrent launcher clicks reuse one service; startup failure cleans up the child it started. This does not make old bookmarked ports permanent.
 
 ## Research and code exports
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 import pathlib, subprocess, shutil, plistlib
 root = pathlib.Path(__file__).resolve().parents[1]
-app = root / 'releases' / 'AI_CORE Experimental.app'
+app = root / 'releases' / 'BMS Experimental.app'
 mac = app / 'Contents' / 'MacOS'
 resources = app / 'Contents' / 'Resources' / 'source'
 mac.mkdir(parents=True, exist_ok=True)
@@ -12,8 +12,8 @@ for name in ['apps/command-center','packages/vault','packages/model-router','pac
 for name in ['generate-image.py','generate-media.py','media_settings.py','ltx_worker.py','ltx_text_encoder.py','ltx_decode.py','edit-media.py','extract-document.py']:
     shutil.copy2(root/'scripts'/name,resources/'scripts'/name)
 with (app/'Contents'/'Info.plist').open('wb') as f:
-    plistlib.dump({'CFBundleIdentifier':'local.aicore.development','CFBundleName':'AI_CORE','CFBundleExecutable':'AI_CORE','CFBundlePackageType':'APPL','CFBundleShortVersionString':'0.1.7','CFBundleVersion':'6','LSMinimumSystemVersion':'13.0','NSHighResolutionCapable':True,'NSAppTransportSecurity':{'NSAllowsLocalNetworking':True}},f)
-subprocess.run(['swiftc','-O','-framework','Cocoa','-framework','WebKit',str(root/'apps/launcher/main.swift'),'-o',str(mac/'AI_CORE')],check=True)
+    plistlib.dump({'CFBundleIdentifier':'local.aicore.development','CFBundleName':'BMS','CFBundleExecutable':'BMS','CFBundlePackageType':'APPL','CFBundleShortVersionString':'0.1.7','CFBundleVersion':'7','LSMinimumSystemVersion':'13.0','NSHighResolutionCapable':True,'NSAppTransportSecurity':{'NSAllowsLocalNetworking':True}},f)
+subprocess.run(['swiftc','-O','-framework','Cocoa','-framework','WebKit',str(root/'apps/launcher/main.swift'),'-o',str(mac/'BMS')],check=True)
 subprocess.run(['codesign','--force','--sign','-',str(app)],check=True)
 subprocess.run(['codesign','--verify','--deep','--strict',str(app)],check=True)
 print('Built and verified ad-hoc development signature:',app)

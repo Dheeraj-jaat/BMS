@@ -1,12 +1,12 @@
-# AI_CORE: college demonstration
+# BMS: college demonstration
 
-Use the browser launcher on the tested M4 Mac with 16 GB RAM. This is a local AI workspace built with JavaScript and Python. AI_CORE provides model routing, document retrieval, encrypted storage, UI, resource scheduling and media integration. Qwen, FLUX, Z-Image, MusicGen and LTX are third-party models, not models trained by this project.
+Use the browser launcher on the tested M4 Mac with 16 GB RAM. This is a local AI workspace built with JavaScript and Python. BMS provides model routing, document retrieval, encrypted storage, UI, resource scheduling and media integration. Qwen, FLUX, Z-Image, MusicGen and LTX are third-party models, not models trained by this project.
 
 ## Before presenting
 
 1. Connect power, keep the Mac awake with its lid open during generation, keep this project on internal storage, and close memory-heavy programs. No SSD is needed for this development checkout. Do not move just the launcher: it needs the project and runtime directories.
-2. Open **Start AI_CORE.command** from the project folder. Reuse the opened browser window. Old bookmarked localhost ports can stop working after a restart; the launcher opens the current authenticated session.
-3. Open **Check AI_CORE.command** for a service/model/storage readiness report, or check **Models & runtime** in the app. All ten installed models should be marked ready. Choose **Try a temporary session** for a clean demonstration; use an encrypted profile if you need to retain notes and conversations. Temporary data is discarded on lock or shutdown.
+2. Open **Start BMS.command** from the project folder. Reuse the opened browser window. Old bookmarked localhost ports can stop working after a restart; the launcher opens the current authenticated session.
+3. Open **Check BMS.command** for a service/model/storage readiness report, or check **Models & runtime** in the app. All ten installed models should be marked ready. Choose **Try a temporary session** for a clean demonstration; use an encrypted profile if you need to retain notes and conversations. Temporary data is discarded on lock or shutdown.
 4. Run `npm run check` and `npm test` from the project directory. The repeatable real-model checks are `node scripts/evaluate-models.mjs`; they take around two minutes on this Mac. Do not run model evaluations while generating media in another session.
 5. If you will show video, allow roughly two minutes for a four-second LTX clip and three minutes for eight seconds. Generate and explicitly export a sample before the presentation as a fallback. Label a previously generated sample honestly.
 
@@ -31,7 +31,7 @@ For encrypted persistence, create a profile using your own passphrase, save a ha
 ## If something fails during the demonstration
 
 - A disconnected request: use **Check connection**. It reads status without resending the previous action. Check the history before retrying a prompt: a lost response can still mean the answer was saved.
-- A blank/stale browser or expired session: open **Start AI_CORE.command** again and use its current tab. Do not type an old localhost port manually. If the app says the build differs, save/export temporary work and lock before using Stop followed by Start.
+- A blank/stale browser or expired session: open **Start BMS.command** again and use its current tab. Do not type an old localhost port manually. If the app says the build differs, save/export temporary work and lock before using Stop followed by Start.
 - A long generation: read the elapsed-time indicator; video takes minutes on this hardware. Stop it if needed. Text and creative jobs are serialized within the workspace.
 - A model is disabled: inspect **Models & runtime**; normal launch never downloads missing weights. The full setup is already installed on this Mac, but copying source alone to another computer is insufficient.
 - Clipboard denied: select the text and use the browser's Copy command. Answer and code text stay visible.

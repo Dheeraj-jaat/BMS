@@ -15,9 +15,9 @@ export function transcript(messages, format) {
   if(!['md','txt'].includes(format))throw new Error('Choose Markdown or plain text.');
   const markdown=format==='md', heading=(text,level=2)=>markdown?'#'.repeat(level)+' '+text:text;
   const quote=text=>markdown?literal(text):text;
-  const parts=[heading('AI_CORE conversation',1),'Local conversation export. Source numbers apply only to the answer immediately above them. Retrieved excerpts are not proof that an answer is correct.'];
+  const parts=[heading('BMS conversation',1),'Local conversation export. Source numbers apply only to the answer immediately above them. Retrieved excerpts are not proof that an answer is correct.'];
   messages.forEach((message,index)=>{
-    parts.push(heading(`${index+1}. ${message.role==='user'?'You':'AI_CORE answer'}`));
+    parts.push(heading(`${index+1}. ${message.role==='user'?'You':'BMS answer'}`));
     if(message.model)parts.push('Model:\n'+quote(message.model));
     parts.push(quote(message.content));
     for(const source of message.sources || []){
@@ -38,7 +38,7 @@ export function saveExport(root, kind, extension, content) {
   const dir=path.join(root,'exports');
   try { fs.mkdirSync(dir,{mode:0o700}); } catch(error) { if(error.code!=='EEXIST')throw error; }
   if(!fs.lstatSync(dir).isDirectory())throw new Error('Export folder must be a regular directory, not a link.');
-  const destination=path.join(dir,`AI_CORE-${kind}-${randomUUID()}.${extension}`);
+  const destination=path.join(dir,`BMS-${kind}-${randomUUID()}.${extension}`);
   atomicWrite(destination,content);
   return destination;
 }
