@@ -1,6 +1,6 @@
 # BMS — development preview
 
-**BMS — Built in Management System.** Renamed for the JECRC University Semester 7 project by Divyan Choudhary (23bcon1995) and Nikhil Sharma (23bcon1996). Legacy internal storage identifiers, `.aicore` backups and old launcher shortcuts remain compatible.
+**BMS — Built in Management System.** Renamed for the JECRC University Semester 7 project by Dheeraj (23bcon1452) and Nikhil Sharma (23bcon1996). Legacy internal storage identifiers, `.aicore` backups and old launcher shortcuts remain compatible.
 
 A local command center with an encrypted profile, selectable Qwen chat, document text retrieval, and local image/music/video previews. This is a tested development slice, not the complete portable AI computer in the build brief.
 
