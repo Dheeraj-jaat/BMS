@@ -66,7 +66,7 @@ hp=sec.header.paragraphs[0];hp.text='BMS  |  Built in Management System';hp.styl
 fp=sec.footer.paragraphs[0];fp.alignment=WD_ALIGN_PARAGRAPH.RIGHT
 r=fp.add_run('JECRC University  •  Semester 7     |     ');r.font.size=Pt(9)
 fld=OxmlElement('w:fldSimple');fld.set(qn('w:instr'),'PAGE');fp._p.append(fld)
-D.core_properties.title='BMS Built in Management System Project Report';D.core_properties.author='Divyan Choudhary and Nikhil Sharma';D.core_properties.subject='JECRC University Semester 7 Major Project';D.core_properties.keywords='BMS, local AI, document retrieval, creative media'
+D.core_properties.title='BMS Built in Management System Project Report';D.core_properties.author='Dheeraj and Nikhil Sharma';D.core_properties.subject='JECRC University Semester 7 Major Project';D.core_properties.keywords='BMS, local AI, document retrieval, creative media'
 page_titles=[]
 def para(t="",style=None):return D.add_paragraph(t,style)
 def heading(t):D.add_heading(t,level=2)
@@ -106,14 +106,14 @@ p=para('Built in Management System','Subtitle');p.alignment=1
 p=para('Major Project Report');p.alignment=1;p.runs[0].bold=True
 p=para('A local AI workspace for conversation\ndocument research and creative media');p.alignment=1
 para('')
-for txt,bold in [('Submitted by',True),('Divyan Choudhary  |  Roll No 23bcon1995',False),('Nikhil Sharma  |  Roll No 23bcon1996',False),('Semester 7',True),('JECRC University',True)]:
+for txt,bold in [('Submitted by',True),('Dheeraj  |  Roll No 23bcon1452',False),('Nikhil Sharma  |  Roll No 23bcon1996',False),('Semester 7',True),('JECRC University',True)]:
  p=para(txt);p.alignment=1;p.runs[0].bold=bold
 p=para('');p.alignment=1;p.add_run().add_picture(str(A/'jecrc-campus-courtyard-render.png'),width=Inches(2.2))
 p=para('Development prototype 0.1.7  •  November 2026','Caption');p.alignment=1
 p=para('Logo and campus photograph from JECRC University [R11].','Caption');p.alignment=1
 
 pg('Abstract')
-para('BMS, or Built in Management System, brings local AI conversation, personal document research and creative media generation into one browser-based workspace. It is presented as a Semester 7 major project by Divyan Choudhary and Nikhil Sharma at JECRC University. The project addresses the practical difficulty of using separate model tools while keeping track of prompts, source notes, generated files and model readiness.')
+para('BMS, or Built in Management System, brings local AI conversation, personal document research and creative media generation into one browser-based workspace. It is presented as a Semester 7 major project by Dheeraj and Nikhil Sharma at JECRC University. The project addresses the practical difficulty of using separate model tools while keeping track of prompts, source notes, generated files and model readiness.')
 para('The implemented system uses a local Node.js service, an HTML/CSS/JavaScript interface, an Ollama text runtime and Python creative workers. Five Qwen text models support conversation, coding assistance and creative writing. Five creative models generate images, instrumental music and short video clips. The workspace also provides named conversations, text and Markdown notes, PDF and DOCX text extraction, keyword retrieval with source excerpts, encrypted saved profiles, backup and restore, and explicit exports.')
 para('Verification combines automated application tests, browser workflows and actual local model inference. The recorded 23 November 2026 test pass includes 74 Node tests, eight launcher tests, seven document-parser tests and 25 short tasks across five text models. All ten installed models produced output. These results establish the demonstrated workflows on the tested Apple M4 Mac with 16 GB memory; they do not establish general model accuracy or compatibility with every computer.')
 para('The system remains a development prototype. Two earlier image requests exceeded their test deadline before awake retries passed, and the cause remains unproven. Network isolation, multiple saved profiles, full editing suites and production release qualification are future work. BMS integrates existing models; it does not claim to train foundation models. This report explains the implemented architecture, workflows, engineering changes, measured results and remaining limitations. [R1, R2]')
@@ -255,7 +255,7 @@ para('BMS demonstrates that a personal AI workspace can combine local conversati
 para('The tested prototype produced output from five text and five creative models. The recorded application, launcher and parser suites passed 89 automated tests, and the text suite passed 25 short cases. Browser tests and direct use confirmed typing, source-based answers, media preview and recovery workflows. The report also retains the earlier image timeouts and distinguishes successfully tested behaviour from unfinished roadmap items.')
 para('For a college demonstration, the strongest outcome is a working end-to-end sequence: open BMS, select a model, import a note, obtain a cited answer, generate media and export the result. This sequence makes the integration work visible and lets an examiner inspect model identity, source material and storage behaviour. A finished production release requires additional work on reliability, isolation, independent review and deployment.')
 heading('Team and academic context')
-para('Submitted by Divyan Choudhary, Roll No 23bcon1995, and Nikhil Sharma, Roll No 23bcon1996, Semester 7, JECRC University.')
+para('Submitted by Dheeraj, Roll No 23bcon1452, and Nikhil Sharma, Roll No 23bcon1996, Semester 7, JECRC University.')
 heading('Acknowledgement of external components')
 para('The project builds on pretrained models and open-source runtimes maintained by their respective authors. Their contribution is acknowledged through the model catalogue, licence inventory and references. The university logo and campus photograph identify the academic institution and remain the property of their respective owners. No institutional certification or approval is implied by the artwork.')
 heading('Submission contents')
@@ -276,7 +276,7 @@ D.save(OUT/'BMS_Project_Report.docx')
 
 # Editable slide deck
 P=Presentation();P.slide_width=PI(13.333);P.slide_height=PI(7.5)
-P.core_properties.title='BMS — Built in Management System';P.core_properties.author='Divyan Choudhary and Nikhil Sharma';P.core_properties.subject='JECRC University Semester 7 Major Project'
+P.core_properties.title='BMS — Built in Management System';P.core_properties.author='Dheeraj and Nikhil Sharma';P.core_properties.subject='JECRC University Semester 7 Major Project'
 C={'bg':'F7F7F2','ink':'18352C','muted':'536252','green':'DDE7D3','accent':'B22332','line':'CCD5C7','white':'FFFFFF','dark':'132C25'}
 def rgb(h):return PC.from_string(C.get(h,h))
 def rect(s,x,y,w,h,fill,line=None,radius=False):
@@ -310,9 +310,9 @@ s=new('','BMS / BUILT IN MANAGEMENT SYSTEM',True)
 rect(s,.55,.76,2.5,1.18,'white',radius=True);img(s,'jecrc-logo-official.png',.7,.84,2.2,1.0)
 tx(s,'BMS',.55,2.17,5.2,1.15,78,'white',True);tx(s,'Built in\nManagement System',.55,3.35,5.3,1.4,31,'white',True)
 tx(s,'A local AI workspace',.55,4.85,5.1,.5,23,'green')
-tx(s,'Divyan Choudhary  •  23bcon1995\nNikhil Sharma  •  23bcon1996',.55,5.66,5.7,.9,19,'white')
+tx(s,'Dheeraj  •  23bcon1452\nNikhil Sharma  •  23bcon1996',.55,5.66,5.7,.9,19,'white')
 img(s,'01-overview.png',6.35,1.6,6.45,4.7);tx(s,'Semester 7  |  JECRC University',6.45,6.43,6,.4,17,'green')
-notes(s,'Introduce the project as BMS, Built in Management System. Explain that it is a local AI workspace for conversations, selected documents and creative media. Introduce Divyan Choudhary and Nikhil Sharma with the supplied roll numbers. The application screenshot is real. The university logo comes from its official website; it is not an institutional approval badge.')
+notes(s,'Introduce the project as BMS, Built in Management System. Explain that it is a local AI workspace for conversations, selected documents and creative media. Introduce Dheeraj and Nikhil Sharma with the supplied roll numbers. The application screenshot is real. The university logo comes from its official website; it is not an institutional approval badge.')
 
 s=new('Why build one local workspace?')
 card(s,.55,1.9,3.85,3.65,'Scattered tools','Chat, notes and media tasks can require separate applications and repeated context.')
@@ -402,9 +402,9 @@ notes(s,'The full report contains the numbered references and exact asset source
 
 s=new('Thank you','BMS / BUILT IN MANAGEMENT SYSTEM',True)
 tx(s,'Questions and live demonstration',.65,2.25,11.6,1.0,37,'white',True)
-tx(s,'Divyan Choudhary  |  23bcon1995\nNikhil Sharma  |  23bcon1996',.65,4.0,9,1.25,25,'green')
+tx(s,'Dheeraj  |  23bcon1452\nNikhil Sharma  |  23bcon1996',.65,4.0,9,1.25,25,'green')
 tx(s,'JECRC University  •  Semester 7',.65,5.75,10,.5,23,'white')
 notes(s,'Invite questions about architecture, data flow, model selection, evidence, memory constraints and recovery. Open the application for the prepared demonstration. If asked whether every roadmap feature is complete, explain that this is the tested local workspace prototype and identify the remaining work clearly.')
 P.save(OUT/'BMS_Project_Presentation.pptx')
-(OUT/'README.txt').write_text('BMS — Built in Management System\nJECRC University • Semester 7\nDivyan Choudhary • 23bcon1995\nNikhil Sharma • 23bcon1996\n\nBMS_Project_Report.docx: editable report\nBMS_Project_Report.pdf: printable report\nBMS_Project_Presentation.pptx: editable slides with speaker notes\nassets/: real screenshots, official institutional assets and source records\n\nOpen Start BMS.command in the existing AI_CORE_PROJECT directory to launch the application. Existing folder names and .aicore backups remain for compatibility. The report describes a development prototype and distinguishes demonstrated features from future work.\n')
+(OUT/'README.txt').write_text('BMS — Built in Management System\nJECRC University • Semester 7\nDheeraj • 23bcon1452\nNikhil Sharma • 23bcon1996\n\nBMS_Project_Report.docx: editable report\nBMS_Project_Report.pdf: printable report\nBMS_Project_Presentation.pptx: editable slides with speaker notes\nassets/: real screenshots, official institutional assets and source records\n\nOpen Start BMS.command in the existing AI_CORE_PROJECT directory to launch the application. Existing folder names and .aicore backups remain for compatibility. The report describes a development prototype and distinguishes demonstrated features from future work.\n')
 print('Built report and',len(P.slides),'editable slides')
