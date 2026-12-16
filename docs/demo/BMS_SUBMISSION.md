@@ -1,6 +1,6 @@
 # BMS academic submission
 
-BMS means **Built in Management System**. Authors: Divyan Choudhary (23bcon1995) and Nikhil Sharma (23bcon1996), JECRC University, Semester 7. Degree, branch and guide were not provided and are omitted.
+BMS means **Built in Management System**. Authors: Dheeraj (23bcon1452) and Nikhil Sharma (23bcon1996), JECRC University, Semester 7. Degree, branch and guide were not provided and are omitted.
 
 The sibling directory `../BMS_Submission` contains the final 20-page DOCX/PDF report, 19-slide PPTX with speaker notes, real screenshots, official JECRC assets/source credits, and a ZIP bundle. These describe the verified development prototype, not completion of the full master brief.
 
