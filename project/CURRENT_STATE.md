@@ -1,6 +1,6 @@
 # Current state — 2026-11-24
 
-Product display name is now **BMS — Built in Management System**, for Divyan Choudhary (23bcon1995) and Nikhil Sharma (23bcon1996), JECRC University Semester 7. The existing AI_CORE_PROJECT directory, vault authenticated format, environment names, health identifier and old shortcuts remain compatible. New Start/Stop/Check BMS launchers and BMS Experimental.app are available. Saved data and the external SSD were not changed.
+Product display name is now **BMS — Built in Management System**, for Dheeraj (23bcon1452) and Nikhil Sharma (23bcon1996), JECRC University Semester 7. The existing AI_CORE_PROJECT directory, vault authenticated format, environment names, health identifier and old shortcuts remain compatible. New Start/Stop/Check BMS launchers and BMS Experimental.app are available. Saved data and the external SSD were not changed.
 
 Academic deliverables are in sibling outputs/BMS_Submission: 20-page report (DOCX/PDF), 19-slide editable PowerPoint with speaker notes, seven direct screenshots and source credits. Official JECRC logo/campus assets are attributed. Real Qwen citation, FLUX image and LTX video runs were captured with synthetic public demo content. All pages/slides were rendered and reviewed; caption overlap and font fallback were corrected. Unspecified branch and guide are omitted.
 
